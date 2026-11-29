@@ -44,12 +44,14 @@ export function cleanPayments(v: unknown): PaymentIn[] {
   });
 }
 
-type Setting = { rate: number; mode: 'incl' | 'excl'; cafe: string; gstin: string; maxDiscountPct: number };
+type Setting = { rate: number; mode: 'incl' | 'excl'; cafe: string; gstin: string; maxDiscountPct: number; prefix: string };
 async function settings(c: Db | Tx): Promise<Setting> {
-  const r = await c.query<{ key: string; value: unknown }>("select key, value from setting where key in ('gstRate','gstMode','cafe','gstin','maxDiscountPct')");
+  const r = await c.query<{ key: string; value: unknown }>("select key, value from setting where key in ('gstRate','gstMode','cafe','gstin','maxDiscountPct','invoicePrefix')");
   const m = new Map(r.rows.map((x) => [x.key, x.value]));
-  const rate = Number(m.get('gstRate') ?? 5);
-  return { rate: Number.isFinite(rate) && rate >= 0 && rate < 100 ? rate : 5, mode: m.get('gstMode') === 'excl' ? 'excl' : 'incl', cafe: String(m.get('cafe') ?? 'Kaadu Café'), gstin: String(m.get('gstin') ?? ''), maxDiscountPct: Number(m.get('maxDiscountPct') ?? 25) };
+  const rate = Number(m.get('gstRate') ?? 0);
+  const prefix = String(m.get('invoicePrefix') ?? 'TOCB-');
+  return { rate: Number.isFinite(rate) && rate >= 0 && rate < 100 ? rate : 0, mode: m.get('gstMode') === 'excl' ? 'excl' : 'incl', cafe: String(m.get('cafe') ?? 'The Organic Café & Bakehouse'), gstin: String(m.get('gstin') ?? ''),
+    maxDiscountPct: Number(m.get('maxDiscountPct') ?? 25), prefix: /^[A-Z]{1,6}-$/.test(prefix) ? prefix : 'TOCB-' };
 }
 
 type OrderRow = { id: string; token: number; kind: string; phone: string; place_id: string; assigned_place: string | null };
@@ -82,7 +84,7 @@ async function writeBill(c: Tx, a: { idem: string; place: string; orders: OrderR
   const paid = pays.reduce((s, p) => s + p.amount, 0);
   if (paid !== calc.total) throw new HttpError(409, 'amount_mismatch', 'The payments do not add up to the bill total', { total: calc.total, paid });
   const n = await c.query<{ last_no: number }>('update invoice_counter set last_no = last_no + 1 where id = 1 returning last_no');
-  const no = 'KC-' + String(n.rows[0]!.last_no).padStart(4, '0');
+  const no = st.prefix + String(n.rows[0]!.last_no).padStart(4, '0');
   const phone = a.orders.find((o) => o.phone)?.phone ?? '';
   await c.query(
     `insert into bill (no, idem_key, place_id, sub_paise, discount_paise, discount_type, discount_value, discount_reason, base_paise, gst_paise, cgst_paise, sgst_paise, round_off_paise, total_paise, gst_rate, gst_mode, cafe, gstin, phone, kinds, tokens, created_by)

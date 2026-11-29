@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1F3A2B">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Scan, order and relax. Kaadu Café, Bandipur · Mysuru.">
+<meta name="description" content="Scan, order and relax. The Organic Café &amp; Bakehouse, Gokulam · Mysuru.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231F3A2B'/%3E%3Cpath d='M16 24C16 24 8 20 8 13.5a8 8 0 0 1 16 0C24 20 16 24 16 24Z' fill='%236E9A5B'/%3E%3C/svg%3E">
-<title>Kaadu Café · Order</title>
+<title>TOCB · Order</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --forest: #1F3A2B; --moss: #6E9A5B; --leaf: #DCE7D2;
-  --mist: #F1F3EC; --turmeric: #E3A536; --firefly: #F6D27A;
+  /* TOCB menu card: deep green headings, mustard bands, cream paper */
+  --forest: #234B3F; --moss: #6E9A5B; --leaf: #E9E0BE;
+  --mist: #FBF7EC; --turmeric: #D4B04E; --firefly: #E9D48C;
   --bark: #6B4F3A; --muted: #4E6354; --dark: #111A14;
   --card: #FFFFFF; --line: #E3EADB;
   /* accessible variants (all checked >= 4.5:1 for text, >= 3:1 for UI parts) */
@@ -541,7 +542,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
   <main class="wl-body">
     <div class="wl-logo"><svg width="64" height="64" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1F3A2B" stroke="#6E9A5B" stroke-width="0.8"/><path d="M14 21C14 21 7 17.5 7 11.5A7 7 0 0 1 21 11.5C21 17.5 14 21 14 21Z" fill="#0D1510"/><path d="M14 19C14 19 9 16 9 11.5A5 5 0 0 1 19 11.5C19 16 14 19 14 19Z" fill="#2F5A3E"/><path d="M12 11Q11.5 9.5 12 8M14 10Q13.5 8.5 14 7M16 11Q16.5 9.5 16 8" stroke="#6E9A5B" stroke-width="1" stroke-linecap="round" fill="none"/><path d="M14 21L14 23M11 23Q14 24.5 17 23" stroke="#6E9A5B" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg></div>
     <p class="wl-hi" data-t>Welcome to</p>
-    <h1 class="wl-title" tabindex="-1" data-title translate="no">Kaadu <span>Café</span></h1>
+    <h1 class="wl-title" tabindex="-1" data-title translate="no">Organic <span>Café &amp; Bakehouse</span></h1>
     <div class="wl-where"><div class="table-chip" id="wl-where"></div></div>
     <p class="wl-kit" id="wl-kit" role="status"></p>
     <fieldset class="wl-grp"><legend data-t>Choose your language</legend>
@@ -569,8 +570,8 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
           <path d="M11 23Q14 24.5 17 23" stroke="#6E9A5B" stroke-width="1.2" stroke-linecap="round" fill="none"/>
         </svg>
         <div>
-          <h1 class="logo-text" translate="no">Kaadu <span>Café</span></h1>
-          <div class="sub-text" translate="no">Bandipur · Mysuru</div>
+          <h1 class="logo-text" translate="no">Organic <span>Café &amp; Bakehouse</span></h1>
+          <div class="sub-text" translate="no">Gokulam · Mysuru</div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:2px;">
@@ -667,7 +668,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 
   <header class="status-hdr">
     <div>
-      <div class="status-logo" translate="no">Kaadu <span>Café</span></div>
+      <div class="status-logo" translate="no">Organic <span>Café &amp; Bakehouse</span></div>
       <div class="status-sub" data-place-chip>Table 06</div>
     </div>
     <div class="table-chip" id="st-token">Token #18</div>
@@ -1053,7 +1054,7 @@ function openBell(o, demo) {
   bellDemo = !!demo; const [h, p] = bellCopy(o);
   $('#bell-h').textContent = h; $('#bell-p').textContent = p;
   $('#bell-ok').textContent = t('Got it'); $('#bell [data-action=bell-view]').textContent = t('See my order');
-  bellFrom = document.activeElement; bellTitle = document.title; document.title = h + ' · Kaadu Café';
+  bellFrom = document.activeElement; bellTitle = document.title; document.title = h + ' · The Organic Café & Bakehouse';
   $$('.screen').forEach(x => { x.inert = true; }); b.hidden = false;
   requestAnimationFrame(() => b.classList.add('open')); $('#bell-ok').focus();
   try { navigator.vibrate && navigator.vibrate([220, 110, 220, 110, 420]); } catch (e) {}

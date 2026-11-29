@@ -40,7 +40,7 @@ export async function webRoutes(app0: FastifyInstance, webDir: string): Promise<
     const t = (req.params as { t: string }).t;
     const place = verifyPlaceToken(t, app.config.qrSecret);
     reply.header('referrer-policy', 'no-referrer');
-    if (!place) return reply.status(403).type('text/html; charset=utf-8').send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Kaadu Café</title><body style="font-family:sans-serif;padding:32px"><h2>This code is not valid</h2><p>Please scan the code on your table or bay again, or order at the counter.</p>');
+    if (!place) return reply.status(403).type('text/html; charset=utf-8').send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>The Organic Café &amp; Bakehouse</title><body style="font-family:sans-serif;padding:32px"><h2>This code is not valid</h2><p>Please scan the code on your table again, or order at the counter.</p>');
     return send(reply, path.join(root, 'customer.html'), { role: 'guest', place, token: t });
   });
 

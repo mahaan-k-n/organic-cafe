@@ -9,13 +9,25 @@ type Menu = {
   sets: Array<{ id: string; name: string; desc?: string; price: number; prep: number; eat: number }>;
   tables: string[]; bays: string[];
   builders: Record<string, unknown>; thali: unknown;
+  /** Table labels shown to staff and guests ("Ground 1"); the id stays short for the QR code. */
+  tableLabels?: Record<string, string>;
+  /** Places that are not tables: [id, kind, label]. Defaults to the counter only. */
+  extraPlaces?: Array<[string, string, string]>;
+  /** Opening stock for counted goods: [item id, stock, batch, shelf days]. */
+  stock?: Array<[string, number, string, number]>;
+  /** Settings that differ from the café defaults below (the test fixture uses this for the old Kaadu values). */
+  settings?: Record<string, unknown>;
 };
 
-export const DEFAULT_SETTINGS: Record<string, unknown> = { cafe: 'Kaadu Café', gstRate: 5, gstMode: 'incl', gstin: '', googleReviewUrl: '', banStart: 21, maxDiscountPct: 25 };
+/** The menu the café runs on. Tests pass their own fixture instead. */
+export const MENU_FILE = new URL('../data/menu.json', import.meta.url);
+
+// GST is 0 until the owner and their accountant confirm the rate; the card prices are final prices.
+export const DEFAULT_SETTINGS: Record<string, unknown> = { cafe: 'The Organic Café & Bakehouse', address: 'Gokulam 3rd Stage, Mysuru', invoicePrefix: 'TOCB-', gstRate: 0, gstMode: 'incl', gstin: '', googleReviewUrl: '', banStart: 21, maxDiscountPct: 25 };
 
 /** Loads the sample menu, places and defaults. Safe to run twice: existing rows are left alone, so owner edits survive a reseed. */
-export async function seedMenu(db: Db): Promise<{ items: number }> {
-  const m: Menu = JSON.parse(fs.readFileSync(new URL('../data/menu.json', import.meta.url), 'utf8'));
+export async function seedMenu(db: Db, file: URL | string = MENU_FILE): Promise<{ items: number }> {
+  const m: Menu = JSON.parse(fs.readFileSync(file, 'utf8'));
   return tx(db, async (c) => {
     let sort = 0;
     for (const [id, name] of Object.entries(m.cats)) await c.query('insert into menu_category (id, name, sort) values ($1, $2, $3) on conflict (id) do nothing', [id, name, sort++]);
@@ -27,15 +39,15 @@ export async function seedMenu(db: Db): Promise<{ items: number }> {
     }
     for (const s of m.sets) await c.query('insert into group_set (id, name, description, price_paise, prep_min, eat_min) values ($1,$2,$3,$4,$5,$6) on conflict (id) do nothing', [s.id, s.name, s.desc ?? '', s.price * 100, s.prep, s.eat]);
     let n = 0;
-    for (const t of m.tables) await c.query("insert into place (id, kind, label, sort) values ($1, 'table', $2, $3) on conflict (id) do nothing", [t, t, n++]);
-    for (const b of m.bays) await c.query("insert into place (id, kind, label, sort) values ($1, 'bay', $2, $3) on conflict (id) do nothing", [b, 'Parking ' + b, n++]);
-    await c.query("insert into place (id, kind, label, sort) values ('COUNTER', 'counter', 'Counter', $1), ('GRP', 'group', 'Bus group', $2) on conflict (id) do nothing", [n++, n++]);
+    for (const t of m.tables) await c.query("insert into place (id, kind, label, sort) values ($1, 'table', $2, $3) on conflict (id) do nothing", [t, m.tableLabels?.[t] ?? t, n++]);
+    for (const b of m.bays ?? []) await c.query("insert into place (id, kind, label, sort) values ($1, 'bay', $2, $3) on conflict (id) do nothing", [b, 'Parking ' + b, n++]);
+    for (const [id, kind, label] of m.extraPlaces ?? [['COUNTER', 'counter', 'Counter']]) await c.query('insert into place (id, kind, label, sort) values ($1, $2, $3, $4) on conflict (id) do nothing', [id, kind, label, n++]);
     for (const [k, v] of Object.entries(m.builders)) await c.query('insert into builder_def (key, def) values ($1, $2) on conflict (key) do nothing', [k, JSON.stringify(v)]);
     await c.query("insert into builder_def (key, def) values ('thali', $1) on conflict (key) do nothing", [JSON.stringify(m.thali)]);
-    // sample stock for the packaged goods; real numbers come from the processing unit
-    for (const [id, stock, batch, shelf] of [['chips', 24, 'BC-1102', 60], ['jackfruit', 8, 'JH-0420', 25], ['pickle', 15, 'MP-0311', 180]] as const)
+    // opening stock for counted goods (bakery, shop); the counter keeps it current after that
+    for (const [id, stock, batch, shelf] of m.stock ?? [])
       await c.query('insert into pack_stock (item_id, stock, batch, shelf_days, made_on) values ($1,$2,$3,$4,current_date) on conflict (item_id) do nothing', [id, stock, batch, shelf]);
-    for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) await c.query('insert into setting (key, value) values ($1, $2) on conflict (key) do nothing', [k, JSON.stringify(v)]);
+    for (const [k, v] of Object.entries({ ...DEFAULT_SETTINGS, ...m.settings })) await c.query('insert into setting (key, value) values ($1, $2) on conflict (key) do nothing', [k, JSON.stringify(v)]);
     return { items: m.menu.length };
   });
 }

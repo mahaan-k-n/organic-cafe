@@ -1,4 +1,4 @@
-/* Kaadu remote adapter.
+/* TOCB remote adapter (from the Kaadu build).
    core.js is the stand-in "backend" the screens were built against. When a page is served by the real backend it carries window.KC_REMOTE,
    and this file turns that stand-in into a thin client:
      - reads: the server's data is mirrored into core's own data shape (rupees, millisecond times), so every screen keeps working unchanged;
@@ -221,7 +221,7 @@
     if ($('#kcr-login')) { if (msg) $('#kcr-login-msg').textContent = msg; return; }
     const w = document.createElement('div'); w.id = 'kcr-login';
     w.style.cssText = 'position:fixed;inset:0;background:rgba(18,26,20,.94);z-index:100000;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif';
-    w.innerHTML = '<form style="background:#fff;border-radius:18px;padding:28px;width:min(92vw,340px);box-shadow:0 20px 60px rgba(0,0,0,.4)" autocomplete="off"><h2 style="margin:0 0 4px;font-size:22px">Kaadu Café staff</h2><p style="margin:0 0 16px;color:#666;font-size:14px">Sign in with your name and PIN.</p>' +
+    w.innerHTML = '<form style="background:#fff;border-radius:18px;padding:28px;width:min(92vw,340px);box-shadow:0 20px 60px rgba(0,0,0,.4)" autocomplete="off"><h2 style="margin:0 0 4px;font-size:22px">The Organic Café &amp; Bakehouse staff</h2><p style="margin:0 0 16px;color:#666;font-size:14px">Sign in with your name and PIN.</p>' +
       '<label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Login name</label><input id="kcr-h" autocapitalize="none" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;margin-bottom:12px">' +
       '<label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">PIN</label><input id="kcr-p" type="password" inputmode="numeric" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;margin-bottom:12px">' +
       '<p id="kcr-login-msg" role="alert" style="color:#b3261e;min-height:20px;margin:0 0 8px;font-size:14px"></p><button style="width:100%;padding:13px;border:0;border-radius:10px;background:#1f5e3c;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Sign in</button></form>';

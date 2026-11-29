@@ -3,17 +3,17 @@ services:
   db:
     image: postgres:16
     environment:
-      POSTGRES_USER: kaadu
+      POSTGRES_USER: tocb
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
-      POSTGRES_DB: kaadu
+      POSTGRES_DB: tocb
     volumes: [dbdata:/var/lib/postgresql/data]
-    healthcheck: { test: ["CMD-SHELL", "pg_isready -U kaadu"], interval: 5s, retries: 10 }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U tocb"], interval: 5s, retries: 10 }
     restart: unless-stopped
   api:
     build: .
     depends_on: { db: { condition: service_healthy } }
     environment:
-      DATABASE_URL: postgres://kaadu:${DB_PASSWORD}@db:5432/kaadu
+      DATABASE_URL: postgres://tocb:${DB_PASSWORD}@db:5432/tocb
       NODE_ENV: production
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       TRUST_PROXY: ${TRUST_PROXY:-true}

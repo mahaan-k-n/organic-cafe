@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kaadu Café · Counter</title>
+<title>TOCB · Counter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -263,7 +263,7 @@ dialog::backdrop { background: rgba(17,26,20,.6); }
 .emb .toplink { display: none !important; }
 </style><script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('emb');</script>
 </head><body>
-<header class="top on-dark"><h1 class="brand">Kaadu <span>Café</span><small>Counter · owner · cashier</small></h1>
+<header class="top on-dark"><h1 class="brand">Organic <span>Café &amp; Bakehouse</span><small>Counter · owner · cashier</small></h1>
 <div class="stats" aria-label="Today">
 <div class="stat"><b class="num" id="s-open">0</b>open orders</div><div class="stat"><b class="num" id="s-wait">0 min</b>longest wait</div><div class="stat"><b class="num" id="s-free">0</b>tables free</div>
 <div class="stat"><b class="num" id="s-orders">0</b>orders today</div><div class="stat"><b class="num" id="s-sales">₹0</b>sales</div><div class="stat"><b class="num" id="s-rating">–</b>rating</div><div class="stat"><b class="num" id="s-clock">–</b>time</div>
@@ -496,7 +496,7 @@ function sideHTML() {
 function invoiceHTML(b, kind) {
   const net = b.base, gstRows = `<tr><td>Taxable value</td><td class="r num">${inr(net)}</td></tr><tr><td>CGST ${b.rate / 2}%</td><td class="r num">${inr(b.cgst)}</td></tr><tr><td>SGST ${b.rate / 2}%</td><td class="r num">${inr(b.sgst)}</td></tr>`;
   const who = b.kinds && b.kinds.includes('counter') ? 'Counter sale' : KC.label(b.place);
-  return `<div class="inv"><h2>${esc(b.cafe || 'Kaadu Café')}</h2><p class="c">Bandipur · Mysuru</p><p class="c">GSTIN: ${b.gstin ? esc(b.gstin) : 'to be added in Settings'}</p><hr>
+  return `<div class="inv"><h2>${esc(b.cafe || 'The Organic Café & Bakehouse')}</h2><p class="c">Gokulam · Mysuru</p><p class="c">GSTIN: ${b.gstin ? esc(b.gstin) : 'to be added in Settings'}</p><hr>
     <div style="display:flex;justify-content:space-between;gap:8px"><span>${b.no === 'DRAFT' ? 'Bill preview' : 'Bill ' + esc(b.no)}</span><span>${when(b.at || Date.now())}</span></div>
     <div>${esc(who)}${b.tokens && b.tokens.length ? ' · ' + b.tokens.map(t => '#' + t).join(' ') : ''}</div><hr>
     <table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>${b.items.map(i => `<tr><td>${esc(i.name)}</td><td class="r num">${i.qty}</td><td class="r num">${inr(i.qty * i.price)}</td></tr>`).join('')}</tbody></table><hr>
@@ -579,7 +579,7 @@ function hourBars(r) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales per hour today, in rupees">${g}</svg>`;
 }
 function daySummary(r) {
-  return [`Kaadu Café · day summary · ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`, `Sales ${inr(r.sales)} from ${r.bills} bills (average ${inr(r.avgBill)})`, `Cash ${inr(r.modes.cash)} · UPI ${inr(r.modes.upi)} · Card ${inr(r.modes.card)}`, `GST in sales ${inr(r.gst)} · Discounts ${inr(r.discounts)}`,
+  return [`The Organic Café & Bakehouse · day summary · ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`, `Sales ${inr(r.sales)} from ${r.bills} bills (average ${inr(r.avgBill)})`, `Cash ${inr(r.modes.cash)} · UPI ${inr(r.modes.upi)} · Card ${inr(r.modes.card)}`, `GST in sales ${inr(r.gst)} · Discounts ${inr(r.discounts)}`,
     `Orders ${r.orders}, still open ${r.open}`, `Kitchen: average cook ${r.avgPrep || '–'} min, average wait ${r.avgWait || '–'} min, ${r.slow} order${r.slow === 1 ? '' : 's'} over 15 min`, `Guests: rating ${r.reviews ? r.rating + ' from ' + r.reviews : 'none yet'} · free coffees given ${r.redeemed} · driver meals ${r.drivers}`,
     'Top sellers: ' + (r.top.slice(0, 5).map(t => t.qty + '× ' + t.name).join(', ') || 'none yet')].join('\n');
 }

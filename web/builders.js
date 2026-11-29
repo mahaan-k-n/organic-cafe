@@ -1,4 +1,4 @@
-/* Kaadu Café · "make it your way" builders (dosa, coffee, sandwich).
+/* TOCB · "make it your way" builders (dosa, coffee, sandwich).
    Choices live in the item id (see KC.BUILDERS in core.js); this file draws the live picture and the option chips.
    Loaded before the page script: nothing here touches page globals until a function is called. */
 const BKEYS = ['dosa', 'coffee', 'sandwich'];

@@ -8,7 +8,7 @@ import { LINES, backlog, eatMin, etaMin, queueAhead, spanOf, waitMin, workOf } f
 import { signPlace, verifyPlaceToken } from '../src/qr.ts';
 import { Limiter } from '../src/limits.ts';
 
-const data = JSON.parse(fs.readFileSync(new URL('../data/menu.json', import.meta.url), 'utf8'));
+const data = JSON.parse(fs.readFileSync(new URL('./fixtures/kaadu-menu.json', import.meta.url), 'utf8'));
 const catalog: Catalog = {
   items: new Map<string, Resolved>(data.menu.map((m: any) => [m.id, { id: m.id, name: m.name, kn: m.kn ?? null, desc: m.desc, price: m.price * 100, cat: m.cat, veg: m.veg !== false, prep: m.prep, eat: m.eat, pack: !!m.pack, custom: false, soldOut: false, backAt: null, active: true }])),
   sets: new Map<string, Resolved>(data.sets.map((s: any) => [s.id, { id: s.id, name: s.name, kn: null, desc: s.desc, price: s.price * 100, cat: 'group', veg: true, prep: s.prep, eat: s.eat, pack: false, custom: false, soldOut: false, backAt: null, active: true }])),
@@ -17,7 +17,7 @@ const catalog: Catalog = {
 
 // The prototype's own engine, loaded as-is, is the reference: the server must price and time every dish exactly the same way.
 function loadPrototype() {
-  const src = fs.readFileSync(new URL('../../app/core.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../web/core.js', import.meta.url), 'utf8');
   const store: Record<string, string> = {}; const win: any = { localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } };
   win.window = win; win.addEventListener = () => {}; win.BroadcastChannel = class { postMessage() {} addEventListener() {} };
   vm.runInNewContext(src, { ...win, document: {}, location: { search: '' }, console, Date, Math, JSON, setTimeout, setInterval: () => 0, clearInterval() {} });

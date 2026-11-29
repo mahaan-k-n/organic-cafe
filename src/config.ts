@@ -24,7 +24,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     env: mode,
     port: num(env.PORT, 3000),
-    databaseUrl: databaseUrl || 'postgres://kaadu:kaadu@localhost:5432/kaadu',
+    databaseUrl: databaseUrl || 'postgres://tocb:tocb@localhost:5432/tocb',
     cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : mode === 'production',
     sessionIdleHours: num(env.SESSION_IDLE_HOURS, 8),
     sessionAbsoluteHours: num(env.SESSION_ABSOLUTE_HOURS, 16),

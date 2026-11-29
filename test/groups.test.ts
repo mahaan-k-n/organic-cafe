@@ -123,7 +123,7 @@ test('rush score: formula cases', () => {
 });
 
 test('forecast matches the prototype for every weekday and closing time', () => {
-  const src = fs.readFileSync(new URL('../../app/core.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../web/core.js', import.meta.url), 'utf8');
   const store: Record<string, string> = {}; const win: any = { localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } };
   win.window = win; win.addEventListener = () => {}; win.BroadcastChannel = class { postMessage() {} addEventListener() {} };
   vm.runInNewContext(src, { ...win, document: {}, location: { search: '' }, console, Date, Math, JSON, setTimeout, setInterval: () => 0, clearInterval() {} });

@@ -27,7 +27,7 @@ declare module 'fastify' {
 
 export { HttpError, bad, str, obj };
 
-const COOKIE = 'kaadu_sid';
+const COOKIE = 'tocb_sid';
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 export type App = FastifyInstance & { db: Db; config: Config; routeList: Array<{ method: string; url: string }> };

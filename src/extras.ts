@@ -50,14 +50,15 @@ export async function receiptText(db: Db, orderId: string): Promise<string> {
   const o = (await db.query<{ token: number; created_at: Date; bill_no: string | null; total_paise: number }>('select token, created_at, bill_no, total_paise from orders where id = $1', [orderId])).rows[0];
   if (!o) throw new HttpError(404, 'not_found', 'Order not found');
   const when = o.created_at.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
-  const head = ['Kaadu Cafe, Bandipur - Mysuru', `Order #${o.token} - ${when}`, ''];
+  const st = new Map((await db.query<{ key: string; value: unknown }>("select key, value from setting where key in ('cafe','address')")).rows.map((x) => [x.key, String(x.value)]));
+  const head = [[st.get('cafe') ?? 'The Organic Café & Bakehouse', st.get('address')].filter(Boolean).join(', '), `Order #${o.token} - ${when}`, ''];
   if (o.bill_no) {
     const b = (await viewBill(db, o.bill_no, true))!;
     return [...head, `Invoice ${b.no}${b.gstin ? ' - GSTIN ' + b.gstin : ''}`, ...b.items.map((i) => `${i.qty} x ${i.name}  ${rs(i.qty * i.unitPaise)}`), '',
-      ...(b.discount ? [`Discount: -${rs(b.discount)}`] : []), `${b.gstMode === 'incl' ? 'Includes' : 'Plus'} GST ${b.rate}%: ${rs(b.gst)}`, `Total: ${rs(b.total)}`, 'Thank you for stopping by!'].join('\n');
+      ...(b.discount ? [`Discount: -${rs(b.discount)}`] : []), ...(b.rate > 0 ? [`${b.gstMode === 'incl' ? 'Includes' : 'Plus'} GST ${b.rate}%: ${rs(b.gst)}`] : []), `Total: ${rs(b.total)}`, 'Thank you for stopping by!'].join('\n');
   }
   const items = (await db.query<{ name: string; qty: number; unit_price_paise: number }>('select name, qty, unit_price_paise from order_item where order_id = $1 order by id', [orderId])).rows;
-  return [...head, ...items.map((i) => `${i.qty} x ${i.name}  ${rs(i.qty * i.unit_price_paise)}`), '', `Total: ${rs(o.total_paise)}`, 'Prices as per menu. The GST invoice is issued when you pay.', 'Thank you for stopping by!'].join('\n');
+  return [...head, ...items.map((i) => `${i.qty} x ${i.name}  ${rs(i.qty * i.unit_price_paise)}`), '', `Total: ${rs(o.total_paise)}`, 'Prices as per menu. The invoice is issued when you pay.', 'Thank you for stopping by!'].join('\n');
 }
 
 /** Records a request to send a receipt. Nothing is sent from here: a WhatsApp or email provider is connected at deploy time. */

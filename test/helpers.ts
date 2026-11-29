@@ -11,6 +11,9 @@ import { buildApp } from '../src/app.ts';
 import type { App } from '../src/app.ts';
 import { ensureOwner, seedMenu } from '../src/seed.ts';
 
+/** The engine tests run on the original Kaadu sample menu, so they keep checking the same proven behaviour; the café's real menu has its own tests. */
+export const KAADU_FIXTURE = new URL('./fixtures/kaadu-menu.json', import.meta.url);
+
 const freePort = () => new Promise<number>((res) => { const s = net.createServer(); s.listen(0, () => { const p = (s.address() as net.AddressInfo).port; s.close(() => res(p)); }); });
 
 export type Harness = {
@@ -27,7 +30,7 @@ export async function start(opts: { seed?: boolean } = {}): Promise<Harness> {
   const cfg = { ...loadConfig({ NODE_ENV: 'test', DATABASE_URL: `postgres://kaadu:kaadu@localhost:${port}/kaadu` }) };
   const db = createPool(cfg.databaseUrl);
   await migrate(db);
-  if (opts.seed !== false) { await seedMenu(db); await ensureOwner(db, 'owner', 'Dhanya', '482916'); }
+  if (opts.seed !== false) { await seedMenu(db, KAADU_FIXTURE); await ensureOwner(db, 'owner', 'Dhanya', '482916'); }
   const app = await buildApp(db, cfg);
   const req: Harness['req'] = async (method, url, o = {}) => {
     const r = await app.inject({ method: method as 'GET', url, payload: o.body as object | undefined, headers: { ...(o.cookie ? { cookie: o.cookie } : {}), ...(o.headers ?? {}) } });

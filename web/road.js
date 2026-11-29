@@ -1,4 +1,4 @@
-/* Kaadu Café · "road ahead" card (guest status screen).
+/* TOCB · "road ahead" card (guest status screen).
    ALL ROUTE DATA BELOW IS SAMPLE DATA for the demo. Set ROAD.confirmed = true only after Dhanya confirms the café's location,
    the route, the forest-gate rule and its current timings. Loaded before the page script; nothing here runs until called. */
 const ROAD = {

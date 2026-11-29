@@ -31,7 +31,7 @@ const settleReq = (body: Record<string, unknown>, cookie = cashier) => h.req('PO
 
 // The prototype's own bill maths is the reference.
 function loadPrototype() {
-  const src = fs.readFileSync(new URL('../../app/core.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../web/core.js', import.meta.url), 'utf8');
   const store: Record<string, string> = {}; const win: any = { localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } };
   win.window = win; win.addEventListener = () => {}; win.BroadcastChannel = class { postMessage() {} addEventListener() {} };
   vm.runInNewContext(src, { ...win, document: {}, location: { search: '' }, console, Date, Math, JSON, setTimeout, setInterval: () => 0, clearInterval() {} });
