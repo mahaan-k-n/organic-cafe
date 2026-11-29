@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import type { Db, Tx } from './db.ts';
 import { tx } from './db.ts';
 import { HttpError, bad } from './http.ts';
+import { dietBanner } from './diet.ts';
+import type { Diet } from './diet.ts';
 import { announce } from './events.ts';
 import { markPaid } from './paid.ts';
 import { ticketHealth } from './floor.ts';
@@ -13,6 +15,8 @@ import type { LoadItem, OpenOrder, Work } from './load.ts';
 export type CartLine = { id: string; qty: number };
 export type OrderInput = {
   placeId: string; mode: 'dine' | 'take'; idem: string; note: string; car: string; budget: number; phone: string;
+  /** The guest's dietary passport; shown on the kitchen ticket. */
+  diet?: Diet;
   items: CartLine[]; source: 'guest' | 'staff'; createdBy?: string | null;
 };
 
@@ -37,19 +41,22 @@ export function cleanCart(raw: unknown): CartLine[] {
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-export function requestHash(i: Pick<OrderInput, 'placeId' | 'mode' | 'note' | 'car' | 'budget' | 'phone' | 'items'>): string {
-  return crypto.createHash('sha256').update(JSON.stringify([i.placeId, i.mode, i.note, i.car, i.budget, i.phone, i.items, null])).digest('hex');
+export function requestHash(i: Pick<OrderInput, 'placeId' | 'mode' | 'note' | 'car' | 'budget' | 'phone' | 'items' | 'diet'>): string {
+  // the last slot held the removed group details (always null); a diet takes it, so orders without one hash as before
+  return crypto.createHash('sha256').update(JSON.stringify([i.placeId, i.mode, i.note, i.car, i.budget, i.phone, i.items, i.diet && Object.keys(i.diet).length ? i.diet : null])).digest('hex');
 }
 
 export type OrderItemView = { id: string; name: string; detail: string; cat: string; qty: number; unitPaise: number; pack: boolean };
 export type OrderView = {
   id: string; token: number; place: string; assignedPlace: string | null; kind: string; mode: string; status: string; note: string; car: string;
+  diet: Diet; dietBanner: string[];
   total: number; items: OrderItemView[]; createdAt: string; billNo: string | null; ackAt: string | null; cookAt: string | null; readyAt: string | null; servedAt: string | null;
   etaMin: number; aheadOfYou: number; queue: { ahead: Array<{ token: number; status: string }>; cooking: number } | null; health: { mins: number; level: 'ok' | 'slow' | 'late' };
 };
 
 type OrderRow = {
   id: string; token: number; place_id: string; assigned_place: string | null; kind: string; mode: string; status: string; note: string; car: string;
+  diet: Diet | null;
   total_paise: number; work_k: string; work_b: string; span_min: string; created_at: Date; bill_no: string | null; ack_at: Date | null; cook_at: Date | null; ready_at: Date | null; served_at: Date | null;
 };
 
@@ -108,7 +115,7 @@ function buildView(open: OpenOrder[], row: OrderRow, itemRows: Array<Record<stri
   const ahead = aheadList.length;
   const items: OrderItemView[] = itemRows.map((i) => ({ id: i.item_id, name: i.name, detail: i.detail, cat: i.cat, qty: i.qty, unitPaise: i.unit_price_paise, pack: i.is_pack }));
   return {
-    id: row.id, token: row.token, place: row.place_id, assignedPlace: row.assigned_place, kind: row.kind, mode: row.mode, status: row.status, note: row.note, car: row.car,
+    id: row.id, token: row.token, place: row.place_id, assignedPlace: row.assigned_place, kind: row.kind, mode: row.mode, status: row.status, note: row.note, diet: row.diet ?? {}, dietBanner: dietBanner(row.diet ?? {}), car: row.car,
     total: row.total_paise, items, createdAt: row.created_at.toISOString(), billNo: row.bill_no, ackAt: iso(row.ack_at), cookAt: iso(row.cook_at), readyAt: iso(row.ready_at), servedAt: iso(row.served_at),
     etaMin: eta, aheadOfYou: ahead,
     queue: live ? { ahead: aheadList.map((x) => ({ token: x.token ?? 0, status: x.status })), cooking: aheadList.filter((x) => x.status === 'cooking').length } : null, health: ticketHealth(row, now),
@@ -186,9 +193,9 @@ export async function placeOrderTx(c: Tx, input: OrderInput): Promise<{ id: stri
     const token = tok.rows[0]!.last_token;
 
     const ins = await c.query<{ id: string }>(
-      `insert into orders (order_day, token, place_id, kind, mode, status, idem_key, request_hash, note, car, budget_min, phone, total_paise, work_k, work_b, span_min, source, created_by, ready_at)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18, $19) returning id`,
-      [day, token, place.id, kind, input.mode, cookable ? 'new' : 'ready', input.idem, hash, input.note, input.car, input.budget, input.phone, total, work.k, work.b, spanOf(load), input.source, input.createdBy ?? null, cookable ? null : new Date()],
+      `insert into orders (order_day, token, place_id, kind, mode, status, idem_key, request_hash, note, car, budget_min, phone, total_paise, work_k, work_b, span_min, source, created_by, ready_at, diet)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18, $19, $20) returning id`,
+      [day, token, place.id, kind, input.mode, cookable ? 'new' : 'ready', input.idem, hash, input.note, input.car, input.budget, input.phone, total, work.k, work.b, spanOf(load), input.source, input.createdBy ?? null, cookable ? null : new Date(), JSON.stringify(input.diet ?? {})],
     );
     const id = ins.rows[0]!.id;
     for (const p of priced) {

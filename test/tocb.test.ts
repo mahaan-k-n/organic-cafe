@@ -92,3 +92,22 @@ test('lunch dishes (soups to rice bowls, and pizza) are refused before lunch and
   assert.equal((await h.req('PATCH', '/api/staff/settings', { cookie: owner, body: { lunchFrom: 30 } })).status, 400);
   await setLunch(0);
 });
+
+test('dietary passport: the guest diet travels with the order and the kitchen sees a banner', async () => {
+  const diet = { vegan: true, noOnionGarlic: true, glutenFree: true, milk: 'oat', spice: 'mild' };
+  const o = await h.req('POST', '/api/orders', { body: { t: code('F05'), idem: key(), mode: 'dine', items: [{ id: 'pumpkin', qty: 1 }, { id: 'cappuccino', qty: 1 }], diet } });
+  assert.equal(o.status, 201, o.raw);
+  assert.deepEqual(o.body.order.dietBanner, ['VEGAN', 'GLUTEN-FREE', 'NO ONION / GARLIC', 'OAT MILK', 'MILD']);
+  const k = await h.req('GET', '/api/staff/kitchen', { cookie: owner });
+  const t = JSON.stringify(k.body);
+  assert.match(t, /NO ONION \/ GARLIC/);
+  const g = await h.req('GET', `/api/orders/${o.body.order.id}`);
+  assert.deepEqual(g.body.order.diet, { vegan: true, glutenFree: true, noOnionGarlic: true, milk: 'oat', spice: 'mild' });
+  // cow milk is the default and is not printed; unknown keys or values are refused
+  const cow = await h.req('POST', '/api/orders', { body: { t: code('F06'), idem: key(), mode: 'dine', items: [{ id: 'latte', qty: 1 }], diet: { milk: 'cow', eggFree: true } } });
+  assert.deepEqual(cow.body.order.dietBanner, ['NO EGG']);
+  for (const bad of [{ keto: true }, { milk: 'soy' }, { vegan: 'yes' }, { spice: 'extra' }, 'vegan'])
+    assert.equal((await h.req('POST', '/api/orders', { body: { t: code('F06'), idem: key(), mode: 'dine', items: [{ id: 'latte', qty: 1 }], diet: bad } })).status, 400, JSON.stringify(bad));
+  const by = new Map((await h.req('GET', '/api/menu')).body.items.map((i: any) => [i.id, i]));
+  assert.equal((by.get('cappuccino') as any).onionGarlic, 'no'); assert.equal((by.get('rajma') as any).onionGarlic, 'ask');
+});

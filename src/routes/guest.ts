@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { bad, HttpError, obj, str } from '../http.ts';
 import { loadCatalog } from '../items.ts';
+import { cleanDiet } from '../diet.ts';
 import { cleanCart, placeOrder, quote, viewOrder } from '../orders.ts';
 import type { OrderView } from '../orders.ts';
 import { verifyPlaceToken } from '../qr.ts';
@@ -35,13 +36,13 @@ export async function guestRoutes(app0: FastifyInstance): Promise<void> {
       app.db.query<{ item_id: string; stock: number }>('select item_id, stock from pack_stock'),
     ]);
     const stockOf = new Map(stock.rows.map((s) => [s.item_id, s.stock]));
-    const full = await app.db.query('select id, was_price_paise, spice, allergens, includes, popular, chef_pick, back_at, tags, kcal, protein_g, lunch from menu_item');
+    const full = await app.db.query('select id, was_price_paise, spice, allergens, includes, popular, chef_pick, back_at, tags, kcal, protein_g, lunch, onion_garlic from menu_item');
     const extra = new Map(full.rows.map((r) => [r.id, r]));
     const items = [...cat.items.values()].filter((i) => i.active).map((i) => {
       const x = extra.get(i.id);
       return { id: i.id, name: i.name, nameKn: i.kn, desc: i.desc, pricePaise: i.price, wasPricePaise: x?.was_price_paise ?? null, cat: i.cat, veg: i.veg, prep: i.prep, eat: i.eat, pack: i.pack,
         spice: x?.spice ?? 0, allergens: x?.allergens ?? [], includes: x?.includes ?? [], popular: !!x?.popular, chefPick: !!x?.chef_pick, soldOut: i.soldOut, backAt: i.backAt,
-        tags: x?.tags ?? [], kcal: x?.kcal ?? null, protein: x?.protein_g ?? null, lunch: !!x?.lunch,
+        tags: x?.tags ?? [], kcal: x?.kcal ?? null, protein: x?.protein_g ?? null, lunch: !!x?.lunch, onionGarlic: x?.onion_garlic ?? 'ask',
         ...(i.pack ? { stock: stockOf.get(i.id) ?? 0 } : {}) };
     });
     reply.header('cache-control', 'no-cache');
@@ -99,7 +100,7 @@ export async function guestRoutes(app0: FastifyInstance): Promise<void> {
     const budget = b.budget === undefined || b.budget === null ? 0 : b.budget;
     if (typeof budget !== 'number' || !Number.isInteger(budget) || budget < 0 || budget > 240) throw bad('invalid', 'budget must be minutes from 0 to 240');
     if (b.group !== undefined) throw bad('invalid', 'Group and bus orders are not taken here');
-    const out = await placeOrder(app.db, { placeId: p.id, mode, idem, note, car, budget, phone, items: cleanCart(b.items), source: 'guest' });
+    const out = await placeOrder(app.db, { placeId: p.id, mode, idem, note, car, budget, phone, items: cleanCart(b.items), diet: cleanDiet(b.diet), source: 'guest' });
     const order = await viewOrder(app.db, out.id);
     reply.status(out.replayed ? 200 : 201);
     return { order, replayed: out.replayed };

@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { audit } from '../audit.ts';
 import { bad, HttpError, obj, str } from '../http.ts';
 import { need, FRONT, STAFF } from '../guards.ts';
+import { cleanDiet } from '../diet.ts';
 import { cleanCart, placeOrder, venueDay, viewDay, viewOrder, withPhones } from '../orders.ts';
 import { signPlace } from '../qr.ts';
 import type { App } from '../app.ts';
@@ -35,7 +36,7 @@ export async function orderRoutes(app0: FastifyInstance): Promise<void> {
     const phone = b.phone === undefined || b.phone === null ? '' : str(b.phone, 'phone', 0, 10);
     if (phone && !/^[6-9][0-9]{9}$/.test(phone)) throw bad('invalid_phone', 'Please enter a 10-digit mobile number');
     if (b.group !== undefined) throw bad('invalid', 'Group and bus orders are not taken here');
-    const out = await placeOrder(app.db, { placeId: place, mode, idem, note, car, budget: 0, phone, items: cleanCart(b.items), source: 'staff', createdBy: req.user!.id });
+    const out = await placeOrder(app.db, { placeId: place, mode, idem, note, car, budget: 0, phone, items: cleanCart(b.items), diet: cleanDiet(b.diet), source: 'staff', createdBy: req.user!.id });
     if (!out.replayed) await audit(app.db, { actorId: req.user!.id, actorRole: req.user!.role, action: 'order.create', entity: 'order', entityId: out.id, detail: { place }, ip: req.ip });
     reply.status(out.replayed ? 200 : 201);
     return { order: await viewOrder(app.db, out.id), replayed: out.replayed };

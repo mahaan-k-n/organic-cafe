@@ -483,6 +483,28 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 /* TOCB card marks */
 .tag.diet { background: #E6EFD9; color: #2F5A2B; }
 .tag.kcal { background: transparent; color: var(--muted); padding-left: 0; }
+/* TOCB dietary passport */
+.diet-btn { min-height: 44px; border-radius: 22px; border: 1.5px solid #CFDCC3; background: var(--card); display: inline-flex; align-items: center; gap: 6px; padding: 0 14px 0 11px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
+.diet-btn .ic { width: 18px; height: 18px; color: #2F7A3A; flex: none; }
+.diet-btn.on { background: #E6EFD9; border-color: #7FAF6A; color: #22502A; }
+.tag.fit.yes { background: #DDEFD3; color: #1F5A26; font-weight: 700; }
+.tag.fit.adapt { background: #FBF0CF; color: #7A5A10; font-weight: 600; }
+.tag.fit.no { background: #F6E1DD; color: #8A2E22; font-weight: 600; }
+.item-card:has(.tag.fit.no) { opacity: .62; }
+.dh { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 8px; }
+.dchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dchip { min-height: 40px; border-radius: 20px; border: 1.5px solid #CFDCC3; background: var(--card); padding: 6px 14px; font-weight: 600; font-size: 14px; color: var(--ink, #1F2A22); display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.2; transition: background .15s, border-color .15s, transform .12s; }
+.dchip small { font-weight: 500; font-size: 11.5px; color: var(--muted); }
+.dchip.on { background: var(--forest); border-color: var(--forest); color: #FFF8E4; }
+.dchip.on small { color: #DCE7D2; }
+.donly { margin-top: 18px; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; border-radius: 14px; border: 1.5px solid #CFDCC3; background: var(--card); padding: 0 14px; font-weight: 600; }
+.donly .trk { width: 38px; height: 22px; border-radius: 11px; background: #C9D4BE; position: relative; transition: background .15s; }
+.donly .trk::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.donly[aria-checked="true"] .trk { background: #2F7A3A; }
+.donly[aria-checked="true"] .trk::after { transform: translateX(16px); }
+.dcount { margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+.drow { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+.btn-ghost { background: transparent; border: 1.5px solid #CFDCC3; border-radius: 12px; min-height: 44px; padding: 0 18px; font-weight: 600; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -572,7 +594,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 
     <div class="chips-wrap" id="chips-wrap">
       <div class="srow"><div class="search"><label class="sr-only" for="menu-q" data-t>Search the menu</label><input id="menu-q" type="search" placeholder="Search dishes" data-tp autocomplete="off" enterkeyhint="search"></div>
-        <button class="veg-sw press" type="button" role="switch" aria-checked="false" id="veg-sw" data-action="veg"><span class="vm" aria-hidden="true"></span><span data-t>No egg</span><span class="trk" aria-hidden="true"></span></button></div>
+        <button class="diet-btn press" type="button" id="diet-btn" data-action="diet" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14zm0 0 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="diet-label" data-t>My diet</span></button></div>
       <div class="chips" id="chips" role="group" aria-label="Menu categories"></div>
     </div>
     <div id="menu-list"></div>
@@ -732,7 +754,7 @@ const KIND = (KC.REMOTE && window.KC_REMOTE.placeKind) || (PLACE === 'GRP' ? 'gr
 const state = {
   cart: store.get('cart', {}), cat: 'all', mode: store.get('mode', 'dine'), placing: false,
   idem: store.get('idem', null), order: store.get('order', null),
-  budget: store.get('budget', 0), lang: store.get('lang', 'en'), veg: store.get('veg', false), welcomed: store.get('welcomed', 0), showAll: false, waiterUntil: 0, q: '', phone: store.get('phone', ''), reqUntil: {},
+  budget: store.get('budget', 0), lang: store.get('lang', 'en'), veg: store.get('veg', false), diet: store.get('diet', {}), welcomed: store.get('welcomed', 0), showAll: false, waiterUntil: 0, q: '', phone: store.get('phone', ''), reqUntil: {},
   g: store.get('g', { name: '', vehicle: '', driver: '', head: 20, sets: { gs1: 20 } }),
 };
 const $ = (s, r = document) => r.querySelector(s);
@@ -881,6 +903,10 @@ const SPICE = ['Not spicy', 'Mild', 'Medium', 'Hot'];
 const DIET_NAMES = { vegan: 'Vegan', seasonal: 'Seasonal', 'vegan-option': 'Vegan option' };
 function tagsHTML(it) {
   const tg = [];
+  const f = fitOf(it);
+  if (f.level === 'yes') tg.push(`<span class="tag fit yes">✓ ${t('Fits your diet')}</span>`);
+  else if (f.level === 'adapt') tg.push(`<span class="tag fit adapt">${t('Made for you')}: ${f.notes.map(n => t(n)).join(', ')}</span>`);
+  else if (f.level === 'no') tg.push(`<span class="tag fit no">${t('Not for your diet')}: ${f.notes.map(n => t(n)).join(', ')}</span>`);
   if (it.pop) tg.push(`<span class="tag pop">★ ${t('Popular')}</span>`);
   if (it.chef) tg.push(`<span class="tag chef">${t("Chef's pick")}</span>`);
   if (it.spice > 0) tg.push(`<span class="tag spice">${t(SPICE[it.spice] + ' spice')}</span>`);
@@ -914,7 +940,7 @@ const menuSigOf = v => v.items.concat(v.combos).map(m => m.id + (isSold(m) ? 'x'
 function visibleItems() {
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   const hay = m => (m.name + ' ' + (m.kn || '') + ' ' + m.desc + ' ' + CATS[m.cat]).toLowerCase();
-  const base = MENU.filter(m => (!state.veg || m.veg !== false) && (!words.length || words.every(w => hay(m).includes(w))));
+  const base = MENU.filter(m => (!state.veg || !dietOn() || fitOf(m).level !== 'no') && (!words.length || words.every(w => hay(m).includes(w))));
   let items = base.filter(m => m.cat !== 'combo' && (state.cat === 'all' || m.cat === state.cat));
   let combos = state.cat === 'all' ? base.filter(m => m.cat === 'combo') : [];
   const afterSearch = items.length + combos.length;
@@ -1047,6 +1073,62 @@ function closeSheet() {
   $$('.screen').forEach(x => { x.inert = false; });
   if (sheetFrom && document.contains(sheetFrom)) sheetFrom.focus();
   sheetFrom = null;
+}
+// ───────────────────────── DIETARY PASSPORT (TOCB) ─────────────────────────
+// Set once, kept on the phone, sent with every order so the kitchen ticket shows it as a banner.
+const DIET_FLAGS = [['vegan', 'Vegan'], ['dairyFree', 'No dairy'], ['eggFree', 'No egg'], ['glutenFree', 'Gluten-free'], ['noOnionGarlic', 'No onion & garlic'], ['nutFree', 'No nuts, sesame or soy']];
+const MILKS = [['cow', 'Cow'], ['oat', 'Oat'], ['almond', 'Almond']];
+const SPICES = [['mild', 'Mild', 'Gentle, for most visitors'], ['medium', 'Medium', 'A warm kick'], ['hot', 'Indian hot', 'As spicy as home']];
+const dietOn = () => DIET_FLAGS.some(([k]) => state.diet[k]);
+function dietPayload() {
+  const d = {}; DIET_FLAGS.forEach(([k]) => { if (state.diet[k]) d[k] = true; });
+  if (state.diet.milk && state.diet.milk !== 'cow') d.milk = state.diet.milk;
+  if (state.diet.spice) d.spice = state.diet.spice;
+  return d;
+}
+const milkName = () => ({ oat: 'oat milk', almond: 'almond milk' })[state.diet.milk] || 'plant milk';
+// How a dish fits: yes, can be made to fit (with notes), or not, with the reason.
+function fitOf(it) {
+  const d = state.diet; if (!it || it.custom || it.cat === 'combo' || !dietOn()) return { level: 'none', notes: [] };
+  const al = it.allergens || [], tg = it.tags || [], no = [], adapt = [];
+  const milkDrink = (it.cat === 'hot' || it.cat === 'coffee') && al.includes('dairy') && al.every(a => a === 'dairy') && !/lassi|buttermilk/i.test(it.name);
+  if (d.vegan || d.dairyFree) {
+    if (tg.includes('vegan') || (!d.vegan && !al.includes('dairy'))) { /* fits */ }
+    else if (milkDrink) adapt.push('with ' + milkName());
+    else if (tg.includes('vegan-option')) adapt.push(d.vegan ? 'vegan version' : 'without dairy');
+    else no.push(d.vegan ? 'not vegan' : 'has dairy');
+  }
+  if ((d.eggFree || d.vegan) && it.veg === false) no.push('has egg');
+  if (d.glutenFree && al.includes('gluten')) no.push('has gluten');
+  if (d.nutFree && al.includes('nuts')) no.push('has nuts, sesame or soy');
+  if (d.noOnionGarlic) { if (it.og === 'yes') no.push('has onion & garlic'); else if (it.og !== 'no') adapt.push('ask without onion & garlic'); }
+  if (no.length) return { level: 'no', notes: [...new Set(no)] };
+  return adapt.length ? { level: 'adapt', notes: adapt } : { level: 'yes', notes: [] };
+}
+function dietLabel() {
+  // vegan already means no dairy and no egg, so the label does not repeat them
+  const on = DIET_FLAGS.filter(([k]) => state.diet[k] && !(state.diet.vegan && (k === 'dairyFree' || k === 'eggFree'))).map(([, n]) => n);
+  const el = $('#diet-label'); if (!el) return;
+  el.textContent = on.length ? (on.length > 2 ? t(on[0]) + ' +' + (on.length - 1) : on.map(n => t(n)).join(' · ')) : t('My diet');
+  $('#diet-btn').classList.toggle('on', on.length > 0);
+}
+function saveDiet() {
+  Object.keys(state.diet).forEach(k => state.diet[k] === undefined && delete state.diet[k]);
+  store.set('diet', state.diet); dietLabel();
+  if (!$('#sheet').hidden && $('#sheet-card [data-diet-sheet]')) $('#sheet-card').innerHTML = dietSheetHTML();
+  menuSig = ''; renderMenu(false);
+}
+function dietSheetHTML() {
+  const d = state.diet, chip = (act, k, label, on, sub) => `<button type="button" class="dchip press${on ? ' on' : ''}" data-action="${act}" data-k="${k}" aria-pressed="${!!on}">${on ? '✓ ' : ''}${t(label)}${sub ? `<small>${t(sub)}</small>` : ''}</button>`;
+  const fits = dietOn() ? MENU.filter(m => m.cat !== 'combo' && fitOf(m).level !== 'no').length : MENU.length;
+  return `<div data-diet-sheet><h2 id="sheet-title">${t('Your dietary passport')}</h2>
+    <p class="item-desc">${t('Set it once. We mark every dish for you, and the kitchen sees it on your order.')}</p>
+    <h3 class="dh">${t('I eat')}</h3><div class="dchips">${DIET_FLAGS.map(([k, n]) => chip('dflag', k, n, d[k])).join('')}</div>
+    <h3 class="dh">${t('Milk in my drinks')}</h3><div class="dchips">${MILKS.map(([k, n]) => chip('dmilk', k, n, (d.milk || 'cow') === k)).join('')}</div>
+    <h3 class="dh">${t('Spice')}</h3><div class="dchips">${SPICES.map(([k, n, sub]) => chip('dspice', k, n, d.spice === k, sub)).join('')}</div>
+    <button type="button" class="donly press" role="switch" aria-checked="${state.veg}" data-action="donly"><span>${t('Only show dishes that fit me')}</span><span class="trk" aria-hidden="true"></span></button>
+    <p class="dcount num">${dietOn() ? t('{n} dishes fit you', { n: fits }) : t('Pick what you eat to see what fits')}</p>
+    <div class="drow"><button type="button" class="btn-ghost press" data-action="dclear">${t('Clear')}</button><button type="button" class="btn-gold press" data-action="ddone" data-autofocus>${t('Done')}</button></div></div>`;
 }
 function detailHTML(it) {
   const sold = isSold(it), n = state.cart[it.id] || 0;
@@ -1235,7 +1317,7 @@ async function placeOrder() {
   const rawPhone = $('#phone-input').value.trim();
   if (rawPhone && !KC.validPhone(rawPhone)) { state.placing = false; refreshPlaceBtn(); $('#cart-msg').textContent = 'Enter a 10-digit mobile number, or leave it empty.'; $('#phone-input').focus(); return; }
   const note = $('#special-note').value.trim().slice(0, 200), car = $('#car-input').value.trim().slice(0, 40);
-  const payload = { idem: state.idem || newKey(), place: PLACE, kind: KIND, mode: state.mode, note, car: KIND === 'bay' ? car : '', budget: state.budget, items: cartItems(), phone: rawPhone ? KC.phoneKey(rawPhone) : '' };
+  const payload = { idem: state.idem || newKey(), place: PLACE, kind: KIND, mode: state.mode, note, car: KIND === 'bay' ? car : '', budget: state.budget, items: cartItems(), phone: rawPhone ? KC.phoneKey(rawPhone) : '', diet: dietPayload() };
   const r = await KC.submit(payload);
   state.placing = false;
   if (r.ok) finishPlaced(r.order, false);
@@ -1553,7 +1635,13 @@ document.addEventListener('click', async e => {
     case 'langtoggle': setLang(state.lang === 'kn' ? 'en' : 'kn'); { const n = $('#lang-btn'); if (n) n.focus(); } break;
     case 'wmode': state.mode = b.dataset.mode; store.set('mode', state.mode); renderWelcome(); break;
     case 'start': state.welcomed = Date.now(); store.set('welcomed', state.welcomed); renderMenu(false); show('menu', true); break;
-    case 'veg': state.veg = !state.veg; store.set('veg', state.veg); $('#veg-sw').setAttribute('aria-checked', String(state.veg)); renderMenu(false); say(state.veg ? 'Showing dishes without egg.' : 'Showing all dishes.'); break;
+    case 'diet': openSheet(dietSheetHTML(), b); break;
+    case 'dflag': { const k = b.dataset.k; if (state.diet[k]) delete state.diet[k]; else state.diet[k] = true; if (k === 'vegan' && state.diet.vegan) { state.diet.dairyFree = true; state.diet.eggFree = true; if (!state.diet.milk || state.diet.milk === 'cow') state.diet.milk = 'oat'; } saveDiet(); break; }
+    case 'dmilk': state.diet.milk = b.dataset.k; saveDiet(); break;
+    case 'dspice': state.diet.spice = state.diet.spice === b.dataset.k ? undefined : b.dataset.k; saveDiet(); break;
+    case 'donly': state.veg = !state.veg; store.set('veg', state.veg); saveDiet(); break;
+    case 'dclear': state.diet = {}; state.veg = false; store.set('veg', false); saveDiet(); break;
+    case 'ddone': closeSheet(); break;
     case 'demoafter': demoAfterMeal(); break;
     case 'demobell': demoBell(); break;
     case 'democlock': store.set('demoClock', b.dataset.v); renderStatus(true); break;
@@ -1618,7 +1706,7 @@ function applyLang() {
   $$('[data-t]').forEach(el => { if (!el.dataset.en) el.dataset.en = el.textContent.trim(); el.textContent = t(el.dataset.en); });
   $$('[data-tp]').forEach(el => { if (!el.dataset.en) el.dataset.en = el.getAttribute('placeholder'); el.setAttribute('placeholder', t(el.dataset.en)); });
   const lb = $('#lang-btn'); lb.textContent = state.lang === 'kn' ? 'English' : 'ಕನ್ನಡ'; lb.lang = state.lang === 'kn' ? 'en' : 'kn';
-  $('#veg-sw').setAttribute('aria-checked', String(state.veg));
+  dietLabel();
   setPlace(); renderWelcome(); renderTimeCard(); renderChips(); renderMenu(false); updateDock();
   if ($('#screen-cart').classList.contains('active')) renderCart();
   if ($('#screen-thali').classList.contains('active')) renderThali();

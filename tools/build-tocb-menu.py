@@ -215,6 +215,8 @@ for cat, rows in M.items():
         if 'P' in flags: it['pop'] = True
         if kcal is not None: it['kcal'] = kcal; it['protein'] = prot
         if cat in LUNCH: it['lunch'] = True
+        # onion and garlic: plainly absent in drinks, bakes, smoothie bowls and sweet breakfasts; everything else is 'ask' until the owner marks it
+        it['og'] = 'no' if cat in ('hot', 'coffee', 'juice', 'bake', 'bowl', 'addon') or iid in ('fruitbowl', 'muesli', 'pancakes', 'ftoast') else 'ask'
         if cat in ('bake',): it['pack'] = True; it['est'] = True
         if cat == 'addon': it['prep'] = 0
         menu.append(it)

@@ -74,6 +74,7 @@ h1, h2 { font-weight: inherit; }
 .badge.take { background: #3A2C09; color: var(--firefly); border-color: var(--turmeric); }
 .note { font-size: 19px; font-weight: 700; border-radius: 10px; padding: 8px 12px; background: #3A3210; color: var(--firefly); border: 1px solid var(--turmeric); }
 .note.allergy { background: var(--redbg); color: #FFD2CE; border-color: var(--red); }
+.note.diet { margin: 0 0 8px; letter-spacing: .02em; }
 .acts { display: flex; gap: 8px; align-items: stretch; }
 .acts .btn.ghost { flex: 0 0 auto; }
 .empty { color: var(--muted); font-size: 16px; padding: 10px 6px; }
@@ -152,6 +153,7 @@ function ticket(o) {
   const items = (stn === 'all' ? ['k', 'b', 'p'] : [stn]).filter(k => by[k].length).map(k =>
     `${stn === 'all' ? `<div class="stl">${k === 'p' ? 'Counter' : STN[k]}</div>` : ''}${by[k].map(i => `<div class="line"><b class="num">${i.qty}×</b>${esc(i.name)}${(((KC.byId(i.id) || {}).includes || []).length || (KC.byId(i.id) || {}).custom) ? `<div class="sub" style="font-size:.8em;opacity:.8;font-weight:400">${esc(KC.byId(i.id).desc)}</div>` : ''}</div>`).join('')}`).join('');
   const badges = [grp ? 'Group order' : '', take ? 'Takeaway' : '', o.kind === 'bay' ? 'Car / parking' : '', o.budget ? `Guest has ${o.budget} min` : ''].filter(Boolean).map(b => `<span class="badge${b === 'Takeaway' ? ' take' : ''}">${esc(b)}</span>`).join('');
+  const diet = (o.dietBanner || []).length ? `<div class="note allergy diet" role="note">DIET: ${o.dietBanner.map(esc).join(' · ')}</div>` : '';
   const note = o.note ? `<div class="note${ALLERGY.test(o.note) ? ' allergy' : ''}">${ALLERGY.test(o.note) ? 'ALLERGY / DIET: ' : 'Note: '}${esc(o.note)}</div>` : '';
   const act = o.status === 'new' ? `<button class="btn cook" type="button" data-act="adv" data-id="${o.id}" data-fk="a${o.id}">Start cooking</button>`
     : o.status === 'cooking' ? `<button class="btn go" type="button" data-act="adv" data-id="${o.id}" data-fk="a${o.id}">Ready</button>`
@@ -159,7 +161,7 @@ function ticket(o) {
   const undo = o.status !== 'new' ? `<button class="btn ghost" type="button" data-act="back" data-id="${o.id}" data-fk="b${o.id}" >Undo<span class="sr-only"> order ${o.token}</span></button>` : '';
   return `<article class="ticket ${h.level}" data-tid="${o.id}" aria-label="Order ${o.token}, ${esc(where)}"><div class="t-top"><span class="tok num">#${o.token}</span><span class="where">${where}<small>${sub}</small></span></div>
     <div class="timer"><span class="t num" data-timer>${mmss(o)}</span><span class="lvl ${h.level}" data-lvl>${HL[h.level]}</span></div>
-    ${badges ? `<div class="badges">${badges}</div>` : ''}<div class="items">${items}</div>${note}<div class="acts">${act}${undo}</div></article>`;
+    ${badges ? `<div class="badges">${badges}</div>` : ''}${diet}<div class="items">${items}</div>${note}<div class="acts">${act}${undo}</div></article>`;
 }
 function build() {
   const d = KC.db(), os = d.orders.filter(o => ['new', 'cooking', 'ready'].includes(o.status) && mine(o));
@@ -176,7 +178,7 @@ function render() {
   $$('[data-act=stn]', sb).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === stn)));
   const act = document.activeElement, fk = act && act.dataset && act.dataset.fk;
   const os = d.orders.filter(o => ['new', 'cooking', 'ready'].includes(o.status) && mine(o));
-  const sig = stn + '|' + os.map(o => o.id + o.status + (o.assignedTable || '') + (o.note || '') + o.items.map(i => i.id + i.qty)).join(',') + '|' + Object.keys(d.soldOut).join(',') + '|' + d.settings.serverUp;
+  const sig = stn + '|' + os.map(o => o.id + o.status + (o.assignedTable || '') + (o.note || '') + (o.dietBanner || []).join() + o.items.map(i => i.id + i.qty)).join(',') + '|' + Object.keys(d.soldOut).join(',') + '|' + d.settings.serverUp;
   if (sig === lastSig) { chrome(); return; }
   const fresh = os.filter(o => o.status === 'new' && known && !known.has(o.id));
   lastSig = sig; $('#board').innerHTML = build();

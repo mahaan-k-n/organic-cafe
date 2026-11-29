@@ -52,7 +52,7 @@
     const items = v.items.map(mapItem), cook = items.filter((i) => !i.pack);
     let work = { k: 0, b: 0 }, span = 8;
     try { work = KC.workOf(cook, v.kind === 'group'); span = Math.max(0, ...cook.map((i) => (KC.byId(i.id) || { prep: 0 }).prep)) + 2; } catch (e) { /* unknown item: the server's ETA still shows */ }
-    const o = { id: v.id, token: v.token, place: v.place, kind: v.kind, mode: v.mode, note: v.note || '', car: v.car || '', items, total: rupees(v.total), createdAt: ms(v.createdAt),
+    const o = { id: v.id, token: v.token, place: v.place, kind: v.kind, mode: v.mode, note: v.note || '', car: v.car || '', diet: v.diet || {}, dietBanner: v.dietBanner || [], items, total: rupees(v.total), createdAt: ms(v.createdAt),
       phone: v.phone || '', status: v.status, work, span, etaSrv: v.etaMin, etaAt: Date.now(), aheadSrv: v.aheadOfYou, billNo: v.billNo || undefined };
     if (v.assignedPlace) o.assignedTable = v.assignedPlace;
     if (v.ackAt) o.ackAt = ms(v.ackAt); if (v.cookAt) o.cookAt = ms(v.cookAt); if (v.readyAt) o.readyAt = ms(v.readyAt); if (v.servedAt) o.servedAt = ms(v.servedAt);
@@ -108,7 +108,7 @@
       if (!t) { t = { id: i.id, veg: true }; KC.MENU.push(t); }
       Object.assign(t, { name: i.name, kn: i.nameKn || t.kn, desc: i.desc || t.desc || '', price: rupees(i.pricePaise), was: i.wasPricePaise == null ? undefined : rupees(i.wasPricePaise), cat: i.cat, veg: i.veg !== undefined ? i.veg : t.veg,
         prep: i.prep, eat: i.eat, pack: !!i.pack, spice: i.spice === undefined ? t.spice : i.spice, allergens: i.allergens || t.allergens || [], pop: i.popular, chef: i.chefPick,
-        tags: i.tags || [], kcal: i.kcal == null ? null : i.kcal, protein: i.protein == null ? null : i.protein, lunch: !!i.lunch });
+        tags: i.tags || [], kcal: i.kcal == null ? null : i.kcal, protein: i.protein == null ? null : i.protein, lunch: !!i.lunch, og: i.onionGarlic || 'ask' });
     }
     for (let k = KC.MENU.length - 1; k >= 0; k--) if (!seen.has(KC.MENU[k].id)) KC.MENU.splice(k, 1);   // taken off the menu on the server
   }
@@ -356,6 +356,7 @@
     KC.billByNo = (no) => G.bills[no] || null;
     KC.submit = async (o) => {
       const body = { t: R.token, idem: o.idem, mode: o.mode, note: o.note || '', car: o.car || '', budget: o.budget || 0, items: o.items, phone: o.phone || '' };
+      if (o.diet && Object.keys(o.diet).length) body.diet = o.diet;
       if (o.group) body.group = { name: o.group.name, vehicle: o.group.vehicle, driver: o.group.driver, headcount: o.group.headcount };
       const r = await act('POST', '/api/orders', body);
       if (!r.ok) {
