@@ -11,7 +11,6 @@ import { Limiter } from '../src/limits.ts';
 const data = JSON.parse(fs.readFileSync(new URL('./fixtures/kaadu-menu.json', import.meta.url), 'utf8'));
 const catalog: Catalog = {
   items: new Map<string, Resolved>(data.menu.map((m: any) => [m.id, { id: m.id, name: m.name, kn: m.kn ?? null, desc: m.desc, price: m.price * 100, cat: m.cat, veg: m.veg !== false, prep: m.prep, eat: m.eat, pack: !!m.pack, custom: false, soldOut: false, backAt: null, active: true }])),
-  sets: new Map<string, Resolved>(data.sets.map((s: any) => [s.id, { id: s.id, name: s.name, kn: null, desc: s.desc, price: s.price * 100, cat: 'group', veg: true, prep: s.prep, eat: s.eat, pack: false, custom: false, soldOut: false, backAt: null, active: true }])),
   builders: data.builders, thali: data.thali,
 };
 
@@ -75,7 +74,7 @@ test('tampered or malformed built-dish ids are refused', () => {
 });
 
 test('work, span and wait match the prototype for an empty kitchen', () => {
-  const cases = [[{ id: 'idli', qty: 1 }], [{ id: 'idli', qty: 2 }, { id: 'filtercoffee', qty: 2 }], [{ id: 'gs1', qty: 30 }]];
+  const cases = [[{ id: 'idli', qty: 1 }], [{ id: 'idli', qty: 2 }, { id: 'filtercoffee', qty: 2 }]];
   for (const c of cases) {
     const ids = c.map((l) => ({ id: l.id, qty: l.qty }));
     const load = ids.map((l) => { const r = resolveItem(l.id, catalog); if (!r) return null; return { cat: r.cat, prep: r.prep, qty: l.qty, pack: r.pack }; }).filter(Boolean) as any[];

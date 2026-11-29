@@ -1,7 +1,7 @@
 import type { Db } from './db.ts';
 import { venueDay } from './orders.ts';
 
-const KIND_LABEL = `case when o.kind = 'bay' then 'Car / parking' when o.kind = 'group' then 'Bus / group' when o.kind = 'counter' then 'Counter sale' when o.mode = 'take' then 'Takeaway' else 'Dine-in' end`;
+const KIND_LABEL = `case when o.kind = 'bay' then 'Car / parking' when o.kind = 'counter' then 'Counter sale' when o.mode = 'take' then 'Takeaway' else 'Dine-in' end`;
 
 /** The owner's report for one day, built only from bills and orders so it matches the till. Money in paise. */
 export async function dayReport(db: Db, dayIn?: string) {
@@ -17,10 +17,9 @@ export async function dayReport(db: Db, dayIn?: string) {
     db.query<{ prep: string | null; wait: string | null; slow: string }>(`select round(avg(extract(epoch from ready_at - cook_at) / 60) filter (where cook_at is not null and ready_at is not null)::numeric, 1) prep,
         round(avg(extract(epoch from ready_at - created_at) / 60) filter (where ready_at is not null and status <> 'cancelled')::numeric, 1) wait,
         count(*) filter (where ready_at is not null and status <> 'cancelled' and extract(epoch from ready_at - created_at) / 60 > 15) slow from orders where order_day = $1`, [day]),
-    db.query<{ drivers: string; rating: string | null; reviews: string; redeemed: string; customers: string }>(`select
-        (select coalesce(sum(g.driver_meals), 0) from order_group g join orders o on o.id = g.order_id where o.order_day = $1 and o.status <> 'cancelled') drivers,
+    db.query<{ rating: string | null; reviews: string; redeemed: string; customers: string }>(`select
         (select round(avg(stars)::numeric, 1) from review) rating, (select count(*) from review) reviews,
-        (select coalesce(sum(redeemed), 0) from customer) redeemed, (select count(*) from customer) customers`, [day]),
+        (select coalesce(sum(redeemed), 0) from customer) redeemed, (select count(*) from customer) customers`),
   ]);
   const n = Number(b.rows[0]!.n), sales = Number(b.rows[0]!.sales);
   return {
@@ -31,6 +30,6 @@ export async function dayReport(db: Db, dayIn?: string) {
     kinds: Object.fromEntries(kinds.rows.map((r) => [r.k, Number(r.n)])),
     orders: Number(ord.rows[0]!.n), open: Number(ord.rows[0]!.open),
     avgPrep: Number(timing.rows[0]!.prep ?? 0), avgWait: Number(timing.rows[0]!.wait ?? 0), slow: Number(timing.rows[0]!.slow),
-    drivers: Number(extra.rows[0]!.drivers), rating: Number(extra.rows[0]!.rating ?? 0), reviews: Number(extra.rows[0]!.reviews), redeemed: Number(extra.rows[0]!.redeemed), customers: Number(extra.rows[0]!.customers),
+    rating: Number(extra.rows[0]!.rating ?? 0), reviews: Number(extra.rows[0]!.reviews), redeemed: Number(extra.rows[0]!.redeemed), customers: Number(extra.rows[0]!.customers),
   };
 }

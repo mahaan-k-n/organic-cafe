@@ -146,7 +146,6 @@ th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color:
 <div class="tabs" role="tablist" aria-label="Staff views">
   <button class="tab" role="tab" id="tab-floor" aria-selected="true" aria-controls="panel" data-tab="floor">Floor</button>
   <button class="tab" role="tab" id="tab-kitchen" aria-selected="false" aria-controls="panel" data-tab="kitchen">Kitchen <span class="badge" id="b-kitchen" hidden></span></button>
-  <button class="tab" role="tab" id="tab-groups" aria-selected="false" aria-controls="panel" data-tab="groups">Groups &amp; drivers</button>
   <button class="tab" role="tab" id="tab-insights" aria-selected="false" aria-controls="panel" data-tab="insights">Rush &amp; supply</button>
   <button class="tab" role="tab" id="tab-guests" aria-selected="false" aria-controls="panel" data-tab="guests">Guests &amp; rewards <span class="badge" id="b-guests" hidden></span></button>
 </div>
@@ -219,7 +218,7 @@ function floorHTML() {
   const legend = `<div class="legend" aria-label="Colour key">${[['free', '#B9CDA9'], ['browsing', '#E3A536'], ['ordered', '#1F3A2B'], ['waiting', '#9B2F2F'], ['dining', '#4A7A38'], ['clearing', '#6B4F3A']].map(([k, c]) => `<span><i class="sw" style="background:${c}"></i>${STATE_TXT[k]}</span>`).join('')}</div>`;
   return `<p class="sub">This floor view needs no cameras. A table turns busy when a guest scans its QR and orders, and it turns free when you mark the bill paid and the table cleared.</p>${legend}
     <h2 class="h2">Tables</h2><div class="grid">${KC.TABLES.map(card).join('')}</div>
-    <h2 class="h2">Parking bays</h2><p class="sub">Guests who order from the car. Seat them at a free table when they walk in.</p><div class="grid">${KC.BAYS.map(card).join('')}</div>`;
+    ${KC.BAYS.length ? `<h2 class="h2">Parking bays</h2><p class="sub">Guests who order from the car. Seat them at a free table when they walk in.</p><div class="grid">${KC.BAYS.map(card).join('')}</div>` : ''}`;
 }
 
 // ── Kitchen ──
@@ -255,22 +254,6 @@ function kitchenHTML() {
 }
 
 // ── Groups ──
-function groupsHTML() {
-  const d = KC.db(), gs = d.orders.filter(o => o.kind === 'group').sort((a, b) => b.createdAt - a.createdAt);
-  const rows = gs.map(o => `<tr><td>${new Date(o.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td><td><b>${esc(o.group.name)}</b><br>${esc(o.group.vehicle || '—')}${o.group.driver ? ' · ' + esc(o.group.driver) : ''}</td><td class="num">${o.group.headcount}</td><td>${itemsText(o)}</td><td class="num">${inr(o.total)}</td><td>${o.group.driverMeals ? o.group.driverMeals + ' free' : '—'}</td><td>${o.status === 'paid' ? 'Paid' : o.status === 'new' ? 'New' : o.status === 'cooking' ? 'Cooking' : o.status === 'ready' ? 'Ready' : 'Served, pay at counter'}${o.status === 'served' ? `<br><button class="btn pri" type="button" data-act="paygrp" data-id="${o.id}" data-fk="pg${o.id}">Bill paid</button>` : ''}</td></tr>`).join('');
-  const drv = Object.entries(d.drivers).sort((a, b) => b[1].brought - a[1].brought).map(([v, r]) => `<tr><td><b>${esc(r.name)}</b><br>${esc(r.veh || v)}</td><td>${esc(r.op)}</td><td class="num">${r.visits}</td><td class="num">${r.brought}</td><td class="num">${r.free}</td></tr>`).join('');
-  return `<p class="sub">Bus and tour halts. One person orders for the whole group, the kitchen sees one ticket, and the driver's incentive is tracked without paper.</p>
-    <div class="callout"><b>Driver rule:</b> one free meal at ${KC.DRIVER_FREE_AT}+ people, two (driver and cleaner) at ${KC.DRIVER_FREE_AT * 2}+. Change the numbers once the owner decides the real rule.</div>
-    <h2 class="h2">Today's group orders</h2>${rows ? `<div class="wrap-x"><table><thead><tr><th>Time</th><th>Group</th><th>People</th><th>Order</th><th>Total</th><th>Driver meal</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="empty">No group orders yet. Open the customer app with <b>?g=1</b> to place one.</p>'}
-    <h2 class="h2">Regular drivers</h2><div class="wrap-x"><table><thead><tr><th>Driver</th><th>Operator</th><th>Visits</th><th>Passengers brought</th><th>Free meals given</th></tr></thead><tbody>${drv}</tbody></table></div>
-    <p class="note">Sample drivers are demo data. Real ones are added automatically from the vehicle number on each group order.</p>`;
-}
-
-// ── Guests: reviews, rewards, receipts ──
-let lookup = '', lookupDone = false;
-const maskP = p => '•••• ' + String(p).slice(-4);
-const maskE = to => to.includes('@') ? to.replace(/^(.).*(@.*)$/, '$1•••$2') : maskP(to);
-const when = ts => new Date(ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 function guestsHTML() {
   const d = KC.db(), ov = KC.overview();
   const rv = [...d.reviews].sort((a, b) => b.at - a.at).map(r => `<tr class="${r.stars < 4 ? 'low' : ''}"><td>${when(r.at)}</td><td>#${r.token} · ${KC.label(r.place)}</td><td><span class="stars-t" aria-hidden="true">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span> <span class="sr-only">${r.stars} of 5 stars</span></td><td>${esc(r.text) || '<span class="dim">No comment</span>'}</td><td>${r.stars < 4 ? '<b>Private. Follow up</b>' : 'Invited to share on Google'}</td></tr>`).join('');
@@ -320,7 +303,7 @@ function insightsHTML() {
 }
 
 // ── frame ──
-const VIEWS = { floor: floorHTML, kitchen: kitchenHTML, groups: groupsHTML, insights: insightsHTML, guests: guestsHTML };
+const VIEWS = { floor: floorHTML, kitchen: kitchenHTML, insights: insightsHTML, guests: guestsHTML };
 function render() {
   const panel = $('#panel'), act = document.activeElement, fk = act && act.dataset && act.dataset.fk, sel = act && act.tagName === 'SELECT';
   const scroll = window.scrollY;
@@ -344,7 +327,8 @@ function chrome() {
   const low = d.reviews.filter(r => r.stars < 4).length, gb = $('#b-guests'); gb.hidden = !low; gb.textContent = low;
   const kb = $('#b-kitchen'), nn = d.orders.filter(o => o.status === 'new').length; kb.hidden = !nn; kb.textContent = nn;
   $('#net-down').hidden = d.settings.serverUp;
-  $('#down').checked = !d.settings.serverUp; $('#ban').value = String(d.settings.banStart);
+  const dn = $('#down'), ban = $('#ban');   // demo controls; the live system removes them
+  if (dn) dn.checked = !d.settings.serverUp; if (ban) ban.value = String(d.settings.banStart);
   $$('[data-act=speed]').forEach(b => b.setAttribute('aria-pressed', String(parseInt(b.dataset.v, 10) === d.settings.speed)));
   const al = KC.alerts(), box = $('#alerts');
   const sig = al.map(a => a.k + a.mins).join();

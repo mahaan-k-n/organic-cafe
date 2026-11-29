@@ -276,12 +276,9 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 .rbar i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); transition: background-color .6s cubic-bezier(.16,1,.3,1); }
 .rbar[data-l="quiet"] i:nth-child(-n+1) { background: #6DBA78; } .rbar[data-l="steady"] i:nth-child(-n+2) { background: #F6D27A; } .rbar[data-l="busy"] i:nth-child(-n+3) { background: #E8832A; } .rbar[data-l="slammed"] i:nth-child(-n+4) { background: #FF8A80; }
 @media (prefers-reduced-motion: reduce) { .rbar i { transition: none; } }
-.bus-line { font-size: 13px; font-weight: 600; margin-top: 6px; color: var(--firefly); }
-.bus-line[hidden] { display: none; }
 .kitchen-line { font-size: 13px; color: var(--moss-light); margin-top: 10px; min-height: 18px; }
 .bay-banner { display: flex; gap: 10px; align-items: center; background: rgba(246,210,122,.16); border: 1px solid rgba(246,210,122,.5); color: var(--firefly); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
 .bay-banner[hidden] { display: none; }
-.group-link { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid rgba(169,201,154,.55); background: rgba(255,255,255,.08); color: var(--leaf); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
 .wait-tag { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; color: #2F5A1F; background: var(--leaf); border-radius: 8px; padding: 3px 8px; align-self: flex-start; }
 .wait-tag.pack { color: var(--bark); background: #F3E8DA; }
 .fit-note { margin: 10px 16px 0; font-size: 13px; color: var(--muted); }
@@ -483,28 +480,6 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 @keyframes swnudge { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(34px); } 70% { transform: translateX(10px); } }
 .place-btn.sw.nudge .sw-thumb { animation: swnudge .8s cubic-bezier(.16,1,.3,1); }
 
-/* ── v13: road ahead ── */
-.road { background: rgba(255,255,255,.08); border: 1px solid rgba(169,201,154,.3); border-radius: 16px; padding: 14px 16px 14px; margin: 0 0 16px; }
-.road[hidden], .rd-chip[hidden], .rd-stop[hidden], .rd-note[hidden] { display: none; }
-.rd-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.rd-head b { font-size: 15px; color: var(--leaf); }
-.rd-chip { font-size: 12px; font-weight: 600; color: #1F3A2B; background: var(--firefly); border-radius: 999px; padding: 3px 10px; }
-.rd-route { font-size: 13px; color: var(--moss-light); margin: 2px 0 10px; }
-.rd-gate { border-radius: 12px; padding: 10px 12px; background: rgba(169,201,154,.14); border-left: 4px solid var(--moss-light); }
-.rd-gate b { display: block; font-size: 16px; color: var(--leaf); }
-.rd-gate span { font-size: 13.5px; color: var(--leaf); opacity: .9; }
-.rd-gate[data-s="soon"] { background: rgba(227,165,54,.16); border-left-color: var(--turmeric); }
-.rd-gate[data-s="soon"] b { color: var(--firefly); }
-.rd-gate[data-s="now"], .rd-gate[data-s="missed"] { background: rgba(242,184,176,.16); border-left-color: #F2B8B0; }
-.rd-gate[data-s="now"] b, .rd-gate[data-s="missed"] b { color: #F7CFC9; }
-.rd-gate[data-s="closed"] { background: rgba(255,255,255,.07); border-left-color: #9AA59E; }
-.rd-stop { font-size: 13px; color: var(--firefly); margin: 8px 0 0; }
-.rd-art { margin: 10px 0 2px; }
-.rd-art svg { width: 100%; height: auto; display: block; }
-.rd-list { list-style: none; margin: 4px 0 0; padding: 0; }
-.rd-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13.5px; color: var(--leaf); border-top: 1px solid rgba(169,201,154,.2); }
-.rd-list li.rd-h { border-top: 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--moss-light); padding-bottom: 2px; }
-.rd-note { font-size: 12px; color: var(--moss-light); margin: 8px 0 0; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -590,8 +565,6 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
       <div class="chips" id="budget-chips" role="group" aria-label="How long can you stay"></div>
       <div class="rbar" id="rbar" data-l="quiet" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <p class="kitchen-line" id="kitchen-line" role="status"></p>
-      <p class="bus-line" id="bus-line" role="status" hidden></p>
-      <button class="group-link press" type="button" data-action="group"><span style="display:inline-flex;align-items:center;gap:10px"><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg><span data-t>Travelling with a group or bus?</span></span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
     </section>
 
     <div class="chips-wrap" id="chips-wrap">
@@ -682,16 +655,6 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
     <div class="stop-clock" id="stop-clock" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="19"/><circle class="ar" id="sc-arc" cx="22" cy="22" r="19"/></svg><div><b class="num" id="sc-main"></b><span id="sc-sub"></span></div></div>
     <section class="queue" id="queue" hidden aria-label="Kitchen queue"><div class="q-head"><b id="q-title"></b><span id="q-sub"></span></div><div class="q-lane" id="q-lane" aria-hidden="true"></div></section>
 
-    <section class="road" id="road" hidden>
-      <div class="rd-head"><b id="rd-h"></b><span class="rd-chip" id="rd-chip"></span></div>
-      <p class="rd-route" id="rd-route"></p>
-      <div class="rd-gate" id="rd-gate" data-s="ok"><b id="rd-gate-t"></b><span id="rd-gate-s"></span></div>
-      <p class="rd-stop" id="rd-stop" hidden></p>
-      <div class="rd-art" id="rd-art"></div>
-      <ul class="rd-list" id="rd-list"></ul>
-      <p class="rd-note" id="rd-note"></p>
-    </section>
-
     <ol class="tracker" id="tracker" aria-label="Order progress"></ol>
     <ul class="order-chips" id="status-chips" aria-label="Items in this order"></ul>
     <section class="bill-card" id="bill-card" aria-labelledby="bc-h"></section>
@@ -728,32 +691,6 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
   <div class="place-wrap"><button class="place-btn press" id="b-add" type="button" data-action="badd"></button></div>
 </div>
 
-<div class="screen" id="screen-group">
-  <header class="cart-hdr on-dark">
-    <div class="cart-hdr-row">
-      <button class="icon-btn press" type="button" data-action="back" aria-label="Back to menu"><svg class="ic"><use href="#i-back"/></svg></button>
-      <h1 class="cart-title" tabindex="-1" data-title>Group or bus order</h1>
-    </div>
-  </header>
-  <div class="net-banner" data-net role="status"><svg class="ic"><use href="#i-wifi-off"/></svg><span></span></div>
-  <main class="body">
-    <div class="info-strip"><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg><div class="info-strip-text">One person orders for everyone. The kitchen gets one ticket, and the driver's meal is free for groups of 15 or more.</div></div>
-    <div class="cart-section-label">About your group</div>
-    <div class="field"><label for="g-name">Tour operator or group name</label><input id="g-name" type="text" maxlength="40" autocomplete="off" placeholder="Sri Ganesh Travels"></div>
-    <div class="field"><label for="g-veh">Vehicle number</label><input id="g-veh" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" placeholder="KA09 4412"></div>
-    <div class="field"><label for="g-drv">Driver name (optional)</label><input id="g-drv" type="text" maxlength="40" autocomplete="off" placeholder="Ramesh"></div>
-    <div class="head-row"><span class="lbl" id="g-head-l">People in the group</span>
-      <div class="qty-ctrl" role="group" aria-labelledby="g-head-l"><button class="qty-btn press" type="button" data-action="ghead-" aria-label="Fewer people"><svg class="ic"><use href="#i-minus"/></svg></button><span class="qty-num num" id="g-head">20</span><button class="qty-btn press" type="button" data-action="ghead+" aria-label="More people"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
-    <h2 class="cart-section-label">Choose sets</h2>
-    <div id="g-sets"></div>
-    <div id="g-plan"></div>
-    <div class="total-card" id="g-summary"></div>
-    <div class="pay-notice"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg><span>One person pays at the counter. UPI · Card · Cash accepted.</span></div>
-    <div class="cart-msg" id="g-msg" role="alert"></div>
-  </main>
-  <div class="place-wrap"><button class="place-btn press" id="g-place" type="button" data-action="gplace" disabled>Send group order</button></div>
-</div>
-
 <div class="bell on-dark" id="bell" role="alertdialog" aria-modal="true" aria-labelledby="bell-h" aria-describedby="bell-p" hidden>
   <div class="bell-art" aria-hidden="true"><i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i>
     <div class="bell-cup"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g class="steam"><path d="M26 23c-3-4 3-6 0-11"/><path d="M32 23c-3-4 3-6 0-11"/><path d="M38 23c-3-4 3-6 0-11"/></g><path d="M19 28h26l-2.6 18a3 3 0 0 1-3 2.6H24.6a3 3 0 0 1-3-2.6z"/><path d="M14 53h36"/></svg></div></div>
@@ -766,7 +703,6 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 <script src="core.js"></script>
 <script src="kc-remote.js"></script>
 <script src="builders.js"></script>
-<script src="road.js"></script>
 <script>
 // ───────────────────────── DATA ─────────────────────────
 // KC (core.js) is the stand-in backend. Each KC.* call below becomes an API call in Phase C.
@@ -787,6 +723,8 @@ const PLACE = (KC.REMOTE && window.KC_REMOTE.place) || (() => {   // on the live
   if (params.has('g')) return 'GRP';
   return 'T' + String(t || 6).padStart(2, '0');
 })();
+// the everyday dish the kitchen line quotes: the first popular kitchen dish on the menu
+const waitDishId = () => { const m = KC.MENU.find(x => x.pop && !x.pack && KC.lineOf(x.id) === 'k') || KC.MENU.find(x => !x.pack); return m ? m.id : 'masala'; };
 const KIND = (KC.REMOTE && window.KC_REMOTE.placeKind) || (PLACE === 'GRP' ? 'group' : PLACE[0] === 'P' ? 'bay' : 'table');
 const state = {
   cart: store.get('cart', {}), cat: 'all', mode: store.get('mode', 'dine'), placing: false,
@@ -821,9 +759,9 @@ const TXK = {
   'Ready in ~{n} min · eat ~{e}': 'ಸಿದ್ಧ ~{n} ನಿಮಿಷ · ತಿನ್ನಲು ~{e}', 'Mild spice': 'ಸ್ವಲ್ಪ ಖಾರ', 'Medium spice': 'ಮಧ್ಯಮ ಖಾರ', 'Hot spice': 'ಜಾಸ್ತಿ ಖಾರ',
   'Not spicy': 'ಖಾರವಿಲ್ಲ', 'Mild': 'ಸ್ವಲ್ಪ ಖಾರ', 'Medium': 'ಮಧ್ಯಮ ಖಾರ', 'Hot': 'ಜಾಸ್ತಿ ಖಾರ',
   'Dairy': 'ಹಾಲಿನ ಪದಾರ್ಥ', 'Nuts': 'ಬೀಜಗಳು', 'Gluten': 'ಗ್ಲುಟೆನ್', 'Peanuts': 'ಕಡಲೆಕಾಯಿ', 'Egg': 'ಮೊಟ್ಟೆ',
-  'Kitchen is quiet. A dosa is ready in about {n} min.': 'ಅಡುಗೆಮನೆ ಶಾಂತವಾಗಿದೆ. ದೋಸೆ ಸುಮಾರು {n} ನಿಮಿಷದಲ್ಲಿ ಸಿದ್ಧ.',
-  'Kitchen is busy. A dosa is ready in about {n} min.': 'ಅಡುಗೆಮನೆ ಬ್ಯುಸಿ ಇದೆ. ದೋಸೆ ಸುಮಾರು {n} ನಿಮಿಷದಲ್ಲಿ ಸಿದ್ಧ.',
-  'Kitchen is very busy. A dosa is ready in about {n} min. Quick bites are faster.': 'ಅಡುಗೆಮನೆ ತುಂಬಾ ಬ್ಯುಸಿ ಇದೆ. ದೋಸೆ ಸುಮಾರು {n} ನಿಮಿಷ. ಸಣ್ಣ ತಿಂಡಿಗಳು ಬೇಗ ಸಿಗುತ್ತವೆ.',
+  'Kitchen is quiet. A dish is ready in about {n} min.': 'ಅಡುಗೆಮನೆ ಶಾಂತವಾಗಿದೆ. ದೋಸೆ ಸುಮಾರು {n} ನಿಮಿಷದಲ್ಲಿ ಸಿದ್ಧ.',
+  'Kitchen is busy. A dish is ready in about {n} min.': 'ಅಡುಗೆಮನೆ ಬ್ಯುಸಿ ಇದೆ. ದೋಸೆ ಸುಮಾರು {n} ನಿಮಿಷದಲ್ಲಿ ಸಿದ್ಧ.',
+  'Kitchen is very busy. A dish is ready in about {n} min. Drinks and bakes are faster.': 'ಅಡುಗೆಮನೆ ತುಂಬಾ ಬ್ಯುಸಿ ಇದೆ. ದೋಸೆ ಸುಮಾರು {n} ನಿಮಿಷ. ಸಣ್ಣ ತಿಂಡಿಗಳು ಬೇಗ ಸಿಗುತ್ತವೆ.',
   "You're at": 'ನೀವು', 'Showing what you can have and finish in {n} min.': 'ನೀವು {n} ನಿಮಿಷದಲ್ಲಿ ಮುಗಿಸಬಹುದಾದ್ದನ್ನು ತೋರಿಸುತ್ತಿದ್ದೇವೆ.', 'Nothing fits {n} min right now.': 'ಈಗ {n} ನಿಮಿಷಕ್ಕೆ ಹೊಂದುವುದು ಯಾವುದೂ ಇಲ್ಲ.',
   'Show {n} more': '{n} ಇನ್ನೂ ತೋರಿಸಿ', 'Only what fits': 'ಹೊಂದುವುದು ಮಾತ್ರ', 'Sold out': 'ಮುಗಿದಿದೆ',
   '{n} item': '{n} ಐಟಂ', '{n} items': '{n} ಐಟಂ', 'View cart': 'ಕಾರ್ಟ್ ನೋಡಿ', 'Track': 'ಟ್ರ್ಯಾಕ್', 'Order #{n}': 'ಆರ್ಡರ್ #{n}',
@@ -892,14 +830,13 @@ const waitOf = it => KC.waitMin([{ id: it.id, qty: 1 }]);
 const fitsNow = it => KC.fits(it, state.budget, state.mode);
 function setRbar() {
   const b = $('#rbar'); if (b) b.dataset.l = KC.rush().level;
-  const bl = $('#bus-line'); if (!bl) return; const n = KC.busNotice(); bl.hidden = !n;
-  if (n) bl.textContent = n.state === 'here' ? t('A tour bus of about {p} people has just arrived. Orders may take a little longer.', { p: n.people }) : t('A tour bus of about {p} people is due in {n} min. Orders may take a little longer.', { p: n.people, n: n.mins });
 }
 function kitchenLine() {
-  const w = KC.waitMin([{ id: 'masala', qty: 1 }]);
-  if (w <= 10) return t('Kitchen is quiet. A dosa is ready in about {n} min.', { n: w });
-  if (w <= 18) return t('Kitchen is busy. A dosa is ready in about {n} min.', { n: w });
-  return t('Kitchen is very busy. A dosa is ready in about {n} min. Quick bites are faster.', { n: w });
+  // How far the wait is above the dish's own cooking time decides the word, so a 10-minute dish in an empty kitchen still reads "quiet".
+  const id = waitDishId(), w = KC.waitMin([{ id, qty: 1 }]), own = ((KC.byId(id) || {}).prep || 4) + 2;
+  if (w <= own + 2) return t('Kitchen is quiet. A dish is ready in about {n} min.', { n: w });
+  if (w <= own + 10) return t('Kitchen is busy. A dish is ready in about {n} min.', { n: w });
+  return t('Kitchen is very busy. A dish is ready in about {n} min. Drinks and bakes are faster.', { n: w });
 }
 function renderTimeCard() {
   $('#budget-chips').innerHTML = BUDGETS.map(([m, l]) => `<button class="chip press" type="button" data-action="budget" data-m="${m}" aria-pressed="${state.budget === m}">${m ? m + ' ' + t('min') : t('No rush')}</button>`).join('');
@@ -1014,7 +951,6 @@ function refreshLive() {
   if (sig !== menuSig) renderMenu(false);
   else MENU.forEach(it => { const el = $(`[data-wait="${it.id}"]`); if (el) el.textContent = waitText(it); });
   if ($('#screen-cart').classList.contains('active')) renderCart();
-  if ($('#screen-group').classList.contains('active')) renderGroup();
 }
 function updateSlot(id, prefer) {
   const slot = $(`[data-slot="${id}"]`);
@@ -1299,39 +1235,6 @@ async function placeOrder() {
   go('status', true);
 }
 
-// ───────────────────────── GROUP / BUS ORDER ─────────────────────────
-const gTotalSets = () => Object.values(state.g.sets).reduce((s, q) => s + q, 0);
-const driverMeals = h => h >= KC.DRIVER_FREE_AT * 2 ? 2 : h >= KC.DRIVER_FREE_AT ? 1 : 0;
-function renderGroup() {
-  const g = state.g, sets = KC.SETS;
-  $('#g-name').value = g.name; $('#g-veh').value = g.vehicle; $('#g-drv').value = g.driver;
-  $('#g-head').textContent = g.head;
-  $('#g-sets').innerHTML = sets.map(s => { const q = g.sets[s.id] || 0; return `<div class="cart-item-row">
-    <div class="qty-ctrl" role="group" aria-label="${s.name} quantity"><button class="qty-btn press" type="button" data-action="gset-" data-id="${s.id}" aria-label="Fewer ${s.name}"><svg class="ic"><use href="#i-minus"/></svg></button><span class="qty-num num">${q}</span><button class="qty-btn press" type="button" data-action="gset+" data-id="${s.id}" aria-label="More ${s.name}"><svg class="ic"><use href="#i-plus"/></svg></button></div>
-    <div class="cart-item-name">${s.name}<span class="gone-note" style="color:var(--muted);font-weight:400">${s.desc} · ${inr(s.price)}</span></div><button class="linkish all-btn" type="button" data-action="gfill" data-id="${s.id}" aria-label="All ${g.head} people get ${s.name}">All ${g.head}</button></div>`; }).join('');
-  const meals = gTotalSets(), amt = KC.SETS.reduce((s, x) => s + x.price * (g.sets[x.id] || 0), 0), dm = driverMeals(g.head);
-  const items = KC.SETS.filter(x => g.sets[x.id]).map(x => ({ id: x.id, qty: g.sets[x.id] }));
-  const w = items.length ? KC.waitMin(items, true) : 0;
-  $('#g-summary').innerHTML = `<div class="total-row-line"><span>${meals} set${meals === 1 ? '' : 's'} for ${g.head} people</span><span class="num">${inr(amt)}</span></div>
-    <div class="total-row-line"><span>Driver meal${dm === 1 ? '' : 's'}</span><span>${dm ? dm + ' free' : 'Free at ' + KC.DRIVER_FREE_AT + '+ people'}</span></div>
-    <div class="total-row-line main"><span>Pay once at the counter</span><span class="num">${inr(amt)}</span></div>`;
-  $('#g-plan').innerHTML = meals ? `<div class="plan ok"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><div><strong>About ${w} min to serve the whole group.</strong><span>The kitchen sees one ticket and cooks in batches.</span></div></div>` : '';
-  const ok = meals > 0 && g.name.trim() && g.head >= 5;
-  const b = $('#g-place'); b.disabled = !ok || state.placing; b.innerHTML = state.placing ? '<span class="spin"></span> Sending…' : `Send group order · <span class="num">${inr(amt)}</span>`;
-  $('#g-msg').textContent = meals > g.head ? `That is ${meals - g.head} more sets than people.` : '';
-}
-async function placeGroup() {
-  const g = state.g; if (state.placing) return; state.placing = true; renderGroup();
-  const items = KC.SETS.filter(x => g.sets[x.id]).map(x => ({ id: x.id, qty: g.sets[x.id] }));
-  const payload = { idem: state.gIdem || (state.gIdem = newKey()), place: 'GRP', kind: 'group', mode: 'dine', note: '', items,
-    group: { name: g.name.trim(), vehicle: g.vehicle.trim().toUpperCase(), driver: g.driver.trim(), headcount: g.head, driverMeals: driverMeals(g.head) } };
-  const r = await KC.submit(payload); state.placing = false;
-  if (r.ok) finishPlaced(r.order, false);
-  else if (r.queued) { const q = store.get('outbox', []); q.push(payload); store.set('outbox', q); finishPlaced(Object.assign({}, payload, { items: items.map(i => ({ id: i.id, name: byId(i.id).name, qty: i.qty, price: byId(i.id).price })), total: 0 }), true); }
-  else { renderGroup(); $('#g-msg').textContent = r.error || 'Could not send. Please try again.'; return; }
-  state.gIdem = null; updateDock(); go('status', true);
-}
-
 // ───────────────────────── STATUS ─────────────────────────
 function stepCopy(i, o, l) {
   const take = o.mode === 'take', grp = o.kind === 'group', eta = l ? KC.etaMin(l) : 0, cur = stepIndex();
@@ -1372,7 +1275,7 @@ function renderStatus(force) {
   const l = live(), idx = Math.max(0, stepIndex()), eta = l ? KC.etaMin(l) : 0;
   const key = [state.lang, o.idem, idx, l ? eta : 'q', l && l.assignedTable, l && l.status, KC.db().orders.length, l && l.billNo && KC.billByNo(l.billNo) ? 'b' : '-'].join(':');   // the bill may arrive a moment after 'paid'
   renderAfter(force);
-  renderStopClock(o, l); renderQueue(o, l); renderRoad(o, l);   // time-driven, so they sit outside the change guard below
+  renderStopClock(o, l); renderQueue(o, l);   // time-driven, so they sit outside the change guard below
   if (!force && renderStatus.k === key) return;
   renderStatus.k = key;
   const token = l ? l.token : o.token;
@@ -1431,7 +1334,7 @@ function renderStopClock(o, l) {
   box.hidden = false; box.classList.toggle('late', late);
   $('#sc-arc').style.strokeDashoffset = String(119.4 * (1 - left / b));
   $('#sc-main').textContent = t('{n} min left of your {b}', { n: Math.ceil(left), b });
-  $('#sc-sub').textContent = late ? t('Time to settle up at the counter') : t('Back on the road on time');
+  $('#sc-sub').textContent = late ? t('Time to settle up at the counter') : t('Done in the time you have');
 }
 setInterval(() => { flushOutbox(); if (state.order) { updateDock(); if ($('#screen-status').classList.contains('active')) renderStatus(); } refreshLive(); checkBell(); }, 1500);
 window.addEventListener('storage', () => checkBell());
@@ -1575,7 +1478,7 @@ function thaliPick(s, k) {
   say(d ? `${tName(d)} ${t('added to your plate')}. ${t('Total')} ${tot}.` : `${t('Removed')}. ${t('Total')} ${tot}.`);
 }
 
-const SCREENS = { welcome: 'screen-welcome', menu: 'screen-menu', cart: 'screen-cart', status: 'screen-status', group: 'screen-group', thali: 'screen-thali', build: 'screen-build' };
+const SCREENS = { welcome: 'screen-welcome', menu: 'screen-menu', cart: 'screen-cart', status: 'screen-status', thali: 'screen-thali', build: 'screen-build' };
 let menuScroll = 0;
 function show(name, focus) {
   if (name === 'status' && !state.order) name = 'menu';
@@ -1584,7 +1487,6 @@ function show(name, focus) {
   const el = $('#' + SCREENS[name]); el.classList.add('active');
   if (name === 'cart') renderCart();
   if (name === 'welcome') renderWelcome();
-  if (name === 'group') renderGroup();
   if (name === 'thali') renderThali('*');
   if (name === 'build') renderBuild();
   if (name === 'status') renderStatus(true);
@@ -1643,7 +1545,7 @@ document.addEventListener('click', async e => {
     case 'veg': state.veg = !state.veg; store.set('veg', state.veg); $('#veg-sw').setAttribute('aria-checked', String(state.veg)); renderMenu(false); say(state.veg ? 'Showing vegetarian dishes only.' : 'Showing all dishes.'); break;
     case 'demoafter': demoAfterMeal(); break;
     case 'demobell': demoBell(); break;
-    case 'democlock': store.set('demoClock', b.dataset.v); roadKey = ''; renderStatus(true); break;
+    case 'democlock': store.set('demoClock', b.dataset.v); renderStatus(true); break;
     case 'bell-ok': closeBell(true); break;
     case 'bell-view': closeBell(true); go('status'); break;
     case 'replaywelcome': state.welcomed = 0; store.set('welcomed', 0); show('welcome', true); break;
@@ -1651,7 +1553,6 @@ document.addEventListener('click', async e => {
     case 'remove': removeItem(id); break;
     case 'cart': go('cart'); break;
     case 'status': go('status'); break;
-    case 'group': go('group'); break;
     case 'thali': go('thali'); break;
     case 'build': bOpen(id); break;
     case 'bpick': if (b.getAttribute('aria-disabled') === 'true') { say(t('Up to {n} only', { n: bCfg(bCur).groups.find(x => x.k === b.dataset.g).max })); break; } bPick(b.dataset.g, b.dataset.k); break;
@@ -1685,10 +1586,6 @@ document.addEventListener('click', async e => {
     case 'showall': state.showAll = true; renderMenu(false); break;
     case 'hideall': state.showAll = false; renderMenu(false); break;
     case 'gotake': state.mode = 'take'; store.set('mode', 'take'); renderCart(); say('Switched to takeaway.'); break;
-    case 'ghead-': case 'ghead+': { state.g.head = Math.max(5, Math.min(60, state.g.head + (b.dataset.action === 'ghead+' ? 1 : -1) * (e.shiftKey ? 5 : 1))); store.set('g', state.g); renderGroup(); $(`[data-action="${b.dataset.action}"]`).focus(); break; }
-    case 'gfill': state.g.sets = { [b.dataset.id]: state.g.head }; store.set('g', state.g); renderGroup(); break;
-    case 'gset+': case 'gset-': { const q = (state.g.sets[id] || 0) + (b.dataset.action === 'gset+' ? 1 : -1); if (q <= 0) delete state.g.sets[id]; else state.g.sets[id] = Math.min(99, q); store.set('g', state.g); renderGroup(); $(`[data-action="${b.dataset.action}"][data-id="${id}"]`).focus(); break; }
-    case 'gplace': placeGroup(); break;
     case 'cat': {
       state.cat = b.dataset.cat; renderChips(); renderMenu(true);
       $('#menu-body').scrollTop = $('.time-card').offsetHeight;
@@ -1741,8 +1638,6 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'menu-q') { state.q = e.target.value.slice(0, 40); renderMenu(false); return; }
   if (e.target.id === 'phone-input') { state.phone = e.target.value; store.set('phone', state.phone); renderPhoneHint(); return; }
-  if (e.target.id === 'g-name') state.g.name = e.target.value; else if (e.target.id === 'g-veh') state.g.vehicle = e.target.value; else if (e.target.id === 'g-drv') state.g.driver = e.target.value; else return;
-  store.set('g', state.g); const ok = gTotalSets() > 0 && state.g.name.trim() && state.g.head >= 5; $('#g-place').disabled = !ok;
 });
 function setPlace() { $$('[data-place-chip]').forEach(el => { el.textContent = KIND === 'group' ? (state.lang === 'kn' ? 'ಗುಂಪು ಆರ್ಡರ್' : 'Group order') : pl(PLACE); }); }
 

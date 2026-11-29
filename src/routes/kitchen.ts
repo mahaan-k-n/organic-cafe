@@ -4,7 +4,6 @@ import { HttpError, bad, obj, str } from '../http.ts';
 import { need, FRONT, STAFF } from '../guards.ts';
 import { ackOrder, advanceOrder, assignOrder, cancelOrder, viewOpenOrders, withPhones } from '../orders.ts';
 import { floor } from '../floor.ts';
-import { listBuses } from '../buses.ts';
 import { announce, changes } from '../events.ts';
 import type { App } from '../app.ts';
 
@@ -47,7 +46,6 @@ export async function kitchenRoutes(app0: FastifyInstance): Promise<void> {
 
   app.get('/api/staff/floor', { onRequest: need(...STAFF) }, async () => {
     const f = await floor(app.db);
-    for (const b of (await listBuses(app.db)).filter((x) => x.due)) f.alerts.push({ key: 'b' + b.id, place: 'GRP', kind: 'bus', message: `Bus ${b.vehicle || b.name} (${b.headcount} people) arrives in`, mins: b.mins });
     f.alerts.sort((a, b) => b.mins - a.mins);
     return f;
   });

@@ -13,7 +13,6 @@ type Thali = { basePrice: number; maxKatori: number; base: Opt[]; katori: Opt[];
 
 export type Catalog = {
   items: Map<string, Resolved>;
-  sets: Map<string, Resolved>;
   builders: Record<string, Builder>;
   /** The build-your-own thali; a café without one (TOCB sells a fixed thali) has none. */
   thali: Thali | null;
@@ -22,9 +21,8 @@ export type Catalog = {
 const rupees = (n: number | undefined) => Math.round((n ?? 0) * 100);
 
 export async function loadCatalog(db: Db | Tx): Promise<Catalog> {
-  const [mi, gs, bd] = await Promise.all([
+  const [mi, bd] = await Promise.all([
     db.query('select * from menu_item'),
-    db.query('select * from group_set'),
     db.query('select key, def from builder_def'),
   ]);
   const items = new Map<string, Resolved>();
@@ -32,15 +30,10 @@ export async function loadCatalog(db: Db | Tx): Promise<Catalog> {
     id: r.id, name: r.name, kn: r.name_kn, desc: r.description, price: r.price_paise, cat: r.category_id, veg: r.veg,
     prep: Number(r.prep_min), eat: Number(r.eat_min), pack: r.is_pack, custom: false, soldOut: r.sold_out, backAt: r.back_at, active: r.active,
   });
-  const sets = new Map<string, Resolved>();
-  for (const r of gs.rows) sets.set(r.id, {
-    id: r.id, name: r.name, kn: null, desc: r.description, price: r.price_paise, cat: 'group', veg: true,
-    prep: Number(r.prep_min), eat: Number(r.eat_min), pack: false, custom: false, soldOut: false, backAt: null, active: true,
-  });
   const builders: Record<string, Builder> = {};
   let thali: Thali | null = null;
   for (const r of bd.rows) { if (r.key === 'thali') thali = r.def as Thali; else builders[r.key] = r.def as Builder; }
-  return { items, sets, builders, thali };
+  return { items, builders, thali };
 }
 
 // ── build-your-own thali: id form thali_<base>_<katori>-<katori>..._<sweet|none>_<side|none> ──
@@ -87,5 +80,5 @@ function buildItem(id: string, B: Record<string, Builder>): Resolved | undefined
 
 /** The single place an id becomes a priced item. The client never sends a price; it only names what it wants. */
 export function resolveItem(id: string, c: Catalog): Resolved | undefined {
-  return c.items.get(id) ?? c.sets.get(id) ?? (c.thali ? thaliItem(id, c.thali) : undefined) ?? buildItem(id, c.builders);
+  return c.items.get(id) ?? (c.thali ? thaliItem(id, c.thali) : undefined) ?? buildItem(id, c.builders);
 }

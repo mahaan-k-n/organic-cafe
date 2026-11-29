@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { start } from './helpers.ts';
+import { start, KAADU_FIXTURE } from './helpers.ts';
 import type { Harness } from './helpers.ts';
 import { migrate } from '../src/migrate.ts';
 import { seedMenu, ensureOwner } from '../src/seed.ts';
@@ -26,14 +26,14 @@ test('seed: sample menu, places and defaults load once and reseeding keeps owner
   const n = async (t: string) => (await h.db.query(`select count(*)::int as n from ${t}`)).rows[0].n;
   assert.equal(await n('menu_category'), 7);
   assert.equal(await n('menu_item'), 31);
-  assert.equal(await n('group_set'), 3);
-  assert.equal(await n('place'), 16);
+  assert.equal(await n('group_set'), 0);   // bus sets are no longer loaded
+  assert.equal(await n('place'), 15);   // 8 tables, 6 bays, the counter (the bus area is gone)
   assert.equal(await n('builder_def'), 4);
   const masala = (await h.db.query("select price_paise, allergens, kn from (select price_paise, allergens, name_kn as kn from menu_item where id = 'masala') x")).rows[0];
   assert.equal(masala.price_paise, 11000);
   assert.deepEqual(masala.allergens, ['dairy']);
   await h.db.query("update menu_item set price_paise = 12500 where id = 'masala'");
-  await seedMenu(h.db);
+  await seedMenu(h.db, KAADU_FIXTURE);
   assert.equal((await h.db.query("select price_paise from menu_item where id = 'masala'")).rows[0].price_paise, 12500);
   assert.equal(await ensureOwner(h.db, 'someone', 'X', '739204'), false, 'second owner is not created');
   const s = Object.fromEntries((await h.db.query('select key, value from setting')).rows.map((r) => [r.key, r.value]));

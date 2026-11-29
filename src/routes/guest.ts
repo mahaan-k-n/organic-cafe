@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { bad, HttpError, obj, str } from '../http.ts';
 import { loadCatalog } from '../items.ts';
-import { cleanCart, cleanGroup, placeOrder, quote, viewOrder } from '../orders.ts';
+import { cleanCart, placeOrder, quote, viewOrder } from '../orders.ts';
 import type { OrderView } from '../orders.ts';
 import { verifyPlaceToken } from '../qr.ts';
 import { Limiter } from '../limits.ts';
@@ -46,7 +46,6 @@ export async function guestRoutes(app0: FastifyInstance): Promise<void> {
     reply.header('cache-control', 'no-cache');
     return {
       categories: cats.rows, items,
-      sets: [...cat.sets.values()].map((s) => ({ id: s.id, name: s.name, desc: s.desc, pricePaise: s.price, prep: s.prep, eat: s.eat })),
       builders: cat.builders, thali: cat.thali,
       settings: Object.fromEntries(st.rows.map((r) => [r.key, r.value])),
     };
@@ -98,7 +97,8 @@ export async function guestRoutes(app0: FastifyInstance): Promise<void> {
     if (phone && !/^[6-9][0-9]{9}$/.test(phone)) throw bad('invalid_phone', 'Please enter a 10-digit mobile number');
     const budget = b.budget === undefined || b.budget === null ? 0 : b.budget;
     if (typeof budget !== 'number' || !Number.isInteger(budget) || budget < 0 || budget > 240) throw bad('invalid', 'budget must be minutes from 0 to 240');
-    const out = await placeOrder(app.db, { placeId: p.id, mode, idem, note, car, budget, phone, items: cleanCart(b.items), source: 'guest', group: cleanGroup(b.group) });
+    if (b.group !== undefined) throw bad('invalid', 'Group and bus orders are not taken here');
+    const out = await placeOrder(app.db, { placeId: p.id, mode, idem, note, car, budget, phone, items: cleanCart(b.items), source: 'guest' });
     const order = await viewOrder(app.db, out.id);
     reply.status(out.replayed ? 200 : 201);
     return { order, replayed: out.replayed };

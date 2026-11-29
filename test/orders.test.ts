@@ -22,7 +22,7 @@ test('public menu: prices in paise, availability, builders, no staff data', asyn
   assert.equal(r.status, 200);
   const idli = r.body.items.find((i: any) => i.id === 'idli');
   assert.equal(idli.pricePaise, 8000); assert.equal(idli.soldOut, false);
-  assert.ok(r.body.items.length >= 28 && r.body.categories.length === 7 && r.body.sets.length === 3);
+  assert.ok(r.body.items.length >= 28 && r.body.categories.length === 7 && r.body.sets === undefined);   // bus sets were removed
   assert.ok(r.body.builders.dosa && r.body.thali.base.length);
   const chips = r.body.items.find((i: any) => i.id === 'chips'); assert.equal(chips.stock, 24);
   assert.equal(r.body.settings.cafe, 'Kaadu Café');
@@ -95,10 +95,11 @@ test('twenty simultaneous identical retries create exactly one order', async () 
   assert.equal(rs.filter((r) => r.status === 201).length, 1);
 });
 
+const SPREAD = ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6'];   // many phones at many places at once
 test('concurrent orders get unique, gap-free token numbers', async () => {
   await clear();
   const before = (await h.db.query('select coalesce(max(token),0)::int m from orders')).rows[0].m;
-  const rs = await Promise.all(Array.from({ length: 15 }, () => order('GRP', [{ id: 'idli', qty: 1 }])));
+  const rs = await Promise.all(Array.from({ length: 15 }, (_, i) => order(SPREAD[i % SPREAD.length]!, [{ id: 'idli', qty: 1 }])));
   assert.ok(rs.every((r) => r.status === 201), rs.map((r) => r.raw).join());
   const toks = rs.map((r) => r.body.order.token).sort((a, b) => a - b);
   assert.deepEqual(toks, Array.from({ length: 15 }, (_, i) => before + 1 + i));
@@ -108,7 +109,7 @@ test('stock: packaged goods go down with orders, never below zero, even under a 
   await clear();
   const before = (await h.db.query("select stock from pack_stock where item_id='jackfruit'")).rows[0].stock;
   assert.equal(before, 8);
-  const rs = await Promise.all(Array.from({ length: 12 }, () => order('GRP', [{ id: 'jackfruit', qty: 1 }])));
+  const rs = await Promise.all(Array.from({ length: 12 }, (_, i) => order(SPREAD[i]!, [{ id: 'jackfruit', qty: 1 }])));
   const ok = rs.filter((r) => r.status === 201), no = rs.filter((r) => r.status === 409);
   assert.equal(ok.length, 8); assert.equal(no.length, 4);
   assert.equal(no[0]!.body.error.code, 'unavailable'); assert.equal(no[0]!.body.error.items[0].reason, 'out_of_stock');
@@ -176,12 +177,11 @@ test('bay orders carry the car number; a closed café refuses orders politely', 
   await h.db.query("delete from setting where key='ordersOpen'");
 });
 
-test('group orders use the batch discount in their kitchen load', async () => {
+test('group and bus orders are gone: group details are refused', async () => {
   await clear();
-  const r = await order('GRP', [{ id: 'gs1', qty: 30 }]);
-  assert.equal(r.status, 201); assert.equal(r.body.order.kind, 'group');
-  const w = (await h.db.query('select work_k::float k from orders where id=$1', [r.body.order.id])).rows[0].k;
-  assert.ok(Math.abs(w - 5 * (1 + 0.12 * 29)) < 0.5, String(w));
+  const r = await h.req('POST', '/api/orders', { body: { t: code('T04'), idem: 'grp-gone-' + Date.now(), mode: 'dine', items: [{ id: 'idli', qty: 1 }], group: { name: 'Tours', headcount: 20 } } });
+  assert.equal(r.status, 400); assert.match(r.body.error.message, /not taken here/);
+  for (const url of ['/api/bus-notice', '/api/staff/buses', '/api/staff/drivers']) assert.equal((await h.req('GET', url)).status, 404, url);
 });
 
 test('the database only lets an order move forward', async () => {
@@ -206,7 +206,7 @@ test('staff: orders need a login; the QR sheet is owner-only; a waiter can key i
   const list = await h.req('GET', '/api/staff/orders', { cookie: owner });
   assert.equal(list.status, 200); assert.ok(list.body.orders.length > 10); assert.match(list.body.day, /^\d{4}-\d{2}-\d{2}$/);
   const qr = await h.req('GET', '/api/staff/qr', { cookie: owner });
-  assert.equal(qr.body.places.length, 15);   // 8 tables, 6 bays and the group area; the counter has no code
+  assert.equal(qr.body.places.length, 14);   // 8 tables and 6 bays; the counter has no code
   assert.ok(qr.body.places.every((p: any) => p.token.startsWith(p.id + '.')));
   const w = await h.req('POST', '/api/staff', { cookie: owner, body: { handle: 'asha', name: 'Asha', role: 'waiter', pin: '739402' } });
   assert.equal(w.status, 201, w.raw);

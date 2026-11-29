@@ -119,8 +119,8 @@
   async function pullStaff() {
     const [orders, open, floor, menu, supply, buses, rush, overview, settings, bills, report, reviews, drivers, forecast, customers] = await Promise.all([
       soft(api('GET', '/api/staff/orders')), soft(api('GET', '/api/staff/kitchen')), soft(api('GET', '/api/staff/floor')), soft(api('GET', '/api/menu')), soft(api('GET', '/api/staff/supply')),
-      soft(api('GET', '/api/staff/buses')), soft(api('GET', '/api/staff/rush')), soft(api('GET', '/api/staff/overview')), soft(api('GET', '/api/staff/settings')), soft(api('GET', '/api/staff/bills')),
-      soft(api('GET', '/api/staff/report')), soft(api('GET', '/api/staff/reviews')), soft(api('GET', '/api/staff/drivers')), soft(api('GET', '/api/staff/forecast')), soft(api('GET', '/api/staff/customers'))]);
+      Promise.resolve(null), soft(api('GET', '/api/staff/rush')), soft(api('GET', '/api/staff/overview')), soft(api('GET', '/api/staff/settings')), soft(api('GET', '/api/staff/bills')),
+      soft(api('GET', '/api/staff/report')), soft(api('GET', '/api/staff/reviews')), Promise.resolve(null), soft(api('GET', '/api/staff/forecast')), soft(api('GET', '/api/staff/customers'))]);
     if (menu) syncMenu(menu);
     const byId = new Map();
     for (const v of ((orders && orders.orders) || []).concat((open && open.orders) || [])) byId.set(v.id, v);   // today's list plus anything still open from an earlier day
@@ -160,7 +160,7 @@
   KC.alerts = () => (S.floorv.alerts || []).map(mapAlert);
   KC.rush = () => S.rushv || { score: 0, level: 'quiet', projected: 0, projectedLevel: 'quiet', incoming: null, queue: 0, wait: 5 };
   KC.overview = () => { const o = S.overviewv || {}; return { busy: o.busy || 0, tables: o.tables || KC.TABLES.length, orders: o.orders || 0, sales: rupees(o.sales || 0), toCollect: rupees(o.toCollect || 0), avg: o.avg || 0, reviews: o.reviews || 0 }; };
-  KC.buses = () => S.busesv.map(mapBus).filter((b) => b.status !== 'gone');
+  KC.buses = () => [];                                   // bus arrivals were a highway feature; TOCB has none
   KC.busNotice = () => null;
   KC.report = () => S.report || mapReport({ day: '', bills: 0, sales: 0, gst: 0, discounts: 0, avgBill: 0, hours: {}, modes: { cash: 0, upi: 0, card: 0 }, top: [], kinds: {}, orders: 0, open: 0, avgPrep: 0, avgWait: 0, slow: 0 });
   KC.forecast = () => (S.forecast ? S.forecast.hours : []);
@@ -204,10 +204,6 @@
     const body = { idem: key(), items: x.items, phone: x.phone || '', mode: x.mode || 'cash', ref: x.ref || '' }; if (disc) { body.discount = disc; if (x.reason) body.reason = x.reason; }
     return act('POST', '/api/staff/counter-sale', body, (d) => ({ bill: mapBill(d.bill), order: d.order ? mapOrder(d.order) : { token: (d.bill.tokens || [])[0], status: 'paid' } })).then(then);
   };
-  KC.busAdd = (x) => act('POST', '/api/staff/buses', { name: x.name, vehicle: x.vehicle || '', driver: x.driver || '', headcount: Math.round(Number(x.headcount)), setId: x.setId || '', etaMin: Math.round(Number(x.etaMin)) }, (d) => ({ bus: (d.buses || []).map(mapBus).find((b) => b.id === d.id) })).then(then);
-  KC.busSend = (id) => act('POST', `/api/staff/buses/${id}/send`, {}).then(then);
-  KC.busArrive = (id) => act('POST', `/api/staff/buses/${id}/arrive`, {}).then(then);
-  KC.busCancel = (id) => act('POST', `/api/staff/buses/${id}/cancel`, {}).then(then);
   KC.restock = (id, qty, batch) => act('POST', '/api/staff/supply/restock', Object.assign({ id, qty: Math.round(Number(qty)) }, batch ? { batch } : {})).then(then).then((r) => r.ok);
   KC.redeemReward = (phone) => act('POST', '/api/staff/rewards/redeem', { phone: KC.phoneKey(phone) }).then(then).then((r) => r.ok);
   KC.sendReceipt = (orderId, channel, to) => act('POST', `/api/orders/${orderId}/receipt/send`, { channel, to }, (d) => ({ receipt: d.receipt, text: d.text }));
@@ -234,7 +230,6 @@
     w.querySelectorAll('[data-m]').forEach((b) => { if (b.dataset.m) b.style.cssText = 'flex:1;padding:13px 0;border:0;border-radius:10px;background:#1f5e3c;color:#fff;font-size:15px;font-weight:700;cursor:pointer'; b.addEventListener('click', () => { w.remove(); resolve(b.dataset.m || null); }); });
     document.body.appendChild(w); const f = w.querySelector('[data-m=cash]'); if (f) f.focus();
   });
-  KC.payGroup = async (orderId) => { const mode = await KC.askMode('Group bill: how was it paid?'); if (!mode) return { ok: false, cancelled: true }; return KC.settle('GRP', { orderId, mode }); };
 
   // ───────────────────────── staff: login and live feed ─────────────────────────
   function showLogin(msg) {
@@ -320,7 +315,7 @@
     });
   }
   async function pullGuest() {
-    const [menu, rush, notice] = await Promise.all([api('GET', '/api/menu').catch(() => null), api('GET', '/api/rush').catch(() => null), api('GET', '/api/bus-notice').catch(() => null)]);
+    const [menu, rush, notice] = await Promise.all([api('GET', '/api/menu').catch(() => null), api('GET', '/api/rush').catch(() => null), Promise.resolve(null)]);
     if (menu) syncMenu(menu);
     if (rush) { G.rush = rush; if (rush.backlog) G.backlog = rush.backlog; }
     if (notice) G.notice = notice.notice;

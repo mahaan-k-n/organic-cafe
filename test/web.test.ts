@@ -59,17 +59,17 @@ test('customer list is for the front desk only', async () => {
   assert.equal(ok.status, 200);
 });
 
-test('a bill can be raised for one group order among several at the same place', async () => {
-  const mk = () => h.req('POST', '/api/orders', { body: { t: code('GRP'), idem: idem(), mode: 'dine', items: [{ id: 'idli', qty: 10 }], group: { name: 'Test Tours', vehicle: 'KA01', driver: 'Ravi', headcount: 10 } } });
+test('a bill can be raised for one order among several at the same table', async () => {
+  const mk = () => h.req('POST', '/api/orders', { body: { t: code('T06'), idem: idem(), mode: 'dine', items: [{ id: 'idli', qty: 2 }] } });
   const g1 = await mk(), g2 = await mk();
   assert.equal(g1.status, 201, g1.raw); assert.equal(g2.status, 201, g2.raw);
   for (const g of [g1, g2]) for (let i = 0; i < 3; i++) assert.equal((await h.req('POST', `/api/staff/orders/${g.body.order.id}/advance`, { cookie: owner })).status, 200);
-  const pre = await h.req('GET', '/api/staff/bills/preview?place=GRP', { cookie: owner });
+  const pre = await h.req('GET', '/api/staff/bills/preview?place=T06', { cookie: owner });
   assert.equal(pre.status, 200, pre.raw);
   assert.deepEqual(pre.body.orders, [g1.body.order.token, g2.body.order.token]);
-  const pay = await h.req('POST', '/api/staff/bills', { cookie: owner, body: { idem: idem(), place: 'GRP', mode: 'cash', orderId: g1.body.order.id } });
+  const pay = await h.req('POST', '/api/staff/bills', { cookie: owner, body: { idem: idem(), place: 'T06', mode: 'cash', orderId: g1.body.order.id } });
   assert.equal(pay.status, 201, pay.raw);
-  const left = await h.req('GET', '/api/staff/bills/preview?place=GRP', { cookie: owner });
+  const left = await h.req('GET', '/api/staff/bills/preview?place=T06', { cookie: owner });
   assert.deepEqual(left.body.orders, [g2.body.order.token]);
   assert.equal(pay.body.bill.total, pre.body.total / 2);
 });

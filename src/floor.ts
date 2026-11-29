@@ -29,7 +29,7 @@ export function stateOf(orders: FOrder[], calls: FCall[], flags: { scanAt: numbe
   return { state: 'free', since: null };
 }
 
-export type Alert = { key: string; place: string; kind: 'unacked' | 'unserved' | 'call' | 'clearing' | 'bus'; callKind?: string; message: string; mins: number };
+export type Alert = { key: string; place: string; kind: 'unacked' | 'unserved' | 'call' | 'clearing'; callKind?: string; message: string; mins: number };
 
 export async function floor(db: Db, now = Date.now()) {
   const [pl, os, cs, st] = await Promise.all([

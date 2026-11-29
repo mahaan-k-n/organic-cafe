@@ -124,7 +124,7 @@ test('two cashiers settling the same table at once: one bill, the other told the
 });
 
 test('invoice numbers are consecutive with no gaps, even when many tables are billed at once and some bills fail', async () => {
-  const places = ['T08', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'GRP'];
+  const places = ['T08', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
   for (const p of places) await served(p);
   const rs = await Promise.all([...places.map((p) => settleReq({ place: p, mode: 'cash' })), settleReq({ place: 'T08', mode: 'cash' }), settleReq({ place: 'P1', payments: [{ mode: 'cash', amount: 1 }] })]);
   assert.equal(rs.filter((r) => r.status === 201).length, places.length);

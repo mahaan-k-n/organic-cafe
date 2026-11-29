@@ -2,7 +2,6 @@ import type { FastifyInstance } from 'fastify';
 import { audit } from '../audit.ts';
 import { HttpError, bad, obj, str } from '../http.ts';
 import { need, FRONT, STAFF } from '../guards.ts';
-import { addBus, arriveBus, busNotice, cancelBus, driverLedger, listBuses, sendBus } from '../buses.ts';
 import { rush, forecast } from '../rush.ts';
 import { logReceipt, redeemReward, reviewSummary, rewardState, submitReview } from '../extras.ts';
 import { venueDay } from '../orders.ts';
@@ -13,27 +12,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const uid = (v: unknown) => { if (typeof v !== 'string' || !UUID.test(v)) throw new HttpError(404, 'not_found', 'Not found'); return v; };
 const phoneOf = (v: unknown) => { const p = typeof v === 'string' ? v.replace(/\D/g, '').slice(-10) : ''; if (!/^[6-9][0-9]{9}$/.test(p)) throw bad('invalid_phone', 'Enter a 10-digit mobile number'); return p; };
 
-/** Buses and groups, the rush meter, reward stamps, reviews and receipts. */
+/** The rush meter, reward stamps, reviews and receipts. */
 export async function extrasRoutes(app0: FastifyInstance): Promise<void> {
   const app = app0 as App;
   const lim = new Limiter(app.config.guestOrdersPerMinute * 2, 60_000);
   const slow = (req: { ip: string }, k: string) => { if (!lim.allow(k + req.ip)) throw new HttpError(429, 'slow_down', 'Too many requests. Please wait a moment.'); };
 
   // ── public heads-ups ──
-  app.get('/api/bus-notice', async (_req, reply) => { reply.header('cache-control', 'no-cache'); return { notice: await busNotice(app.db) }; });
   app.get('/api/rush', async (_req, reply) => { reply.header('cache-control', 'no-cache'); const r = await rush(app.db); return { score: r.score, level: r.level, wait: r.wait, backlog: r.backlog }; });
 
-  // ── buses (staff) ──
-  app.get('/api/staff/buses', { onRequest: need(...STAFF) }, async () => ({ buses: await listBuses(app.db) }));
-  app.post('/api/staff/buses', { onRequest: need(...FRONT) }, async (req, reply) => {
-    const b = obj(req.body);
-    const id = await addBus(app.db, { name: b.name, vehicle: b.vehicle, driver: b.driver, headcount: b.headcount, setId: b.setId, etaMin: b.etaMin }, req.user!.id);
-    reply.status(201); return { id, buses: await listBuses(app.db) };
-  });
-  app.post('/api/staff/buses/:id/send', { onRequest: need(...FRONT) }, async (req) => { await sendBus(app.db, uid((req.params as { id: string }).id), req.user!.id); return { buses: await listBuses(app.db) }; });
-  app.post('/api/staff/buses/:id/arrive', { onRequest: need(...FRONT) }, async (req) => { await arriveBus(app.db, uid((req.params as { id: string }).id), req.user!.id); return { buses: await listBuses(app.db) }; });
-  app.post('/api/staff/buses/:id/cancel', { onRequest: need(...FRONT) }, async (req) => { await cancelBus(app.db, uid((req.params as { id: string }).id)); return { buses: await listBuses(app.db) }; });
-  app.get('/api/staff/drivers', { onRequest: need('billing', 'owner') }, async () => ({ drivers: await driverLedger(app.db) }));
 
   // ── rush ──
   app.get('/api/staff/rush', { onRequest: need(...STAFF) }, async () => rush(app.db));

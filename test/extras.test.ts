@@ -43,13 +43,10 @@ test('reward stamps: one per paid visit, the fifth earns a free coffee, redeemed
   assert.equal(a.length, 1); assert.ok(!a[0].entity_id.includes('876501'));                              // the number is masked in the log
 });
 
-test('three rounds billed together are one visit; group orders and bad numbers earn nothing', async () => {
+test('three rounds billed together are one visit; bad numbers earn nothing', async () => {
   const phone = '9123400001';
   await served('T02', [{ id: 'idli', qty: 1 }], { phone }); await served('T02', [{ id: 'coffee', qty: 1 }], { phone }); await served('T02', [{ id: 'vada', qty: 1 }], { phone });
   await pay('T02'); assert.equal(await visits(phone), 1);
-  const g = await h.req('POST', '/api/orders', { body: { t: code('GRP'), idem: key(), mode: 'dine', items: [{ id: 'gs1', qty: 10 }], phone: '9123400002', group: { name: 'T', headcount: 10 } } });
-  for (const who of [chef, chef, waiter]) await adv(g.body.order.id, who); await pay('GRP');
-  assert.equal(await visits('9123400002'), 0);
   assert.equal((await h.req('POST', '/api/orders', { body: { t: code('T03'), idem: key(), items: [{ id: 'idli', qty: 1 }], phone: '1234567890' } })).status, 400);
   assert.equal((await h.req('GET', '/api/staff/rewards?phone=12345', { cookie: waiter })).status, 400);
   const noPhone = await served('T03'); await pay('T03');

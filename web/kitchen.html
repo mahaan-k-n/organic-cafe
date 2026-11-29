@@ -121,7 +121,6 @@ details.avail summary { font-weight: 700; min-height: 40px; display: flex; align
     <button class="btn ghost" type="button" id="sound" aria-pressed="false">Sound: off</button>
     <button class="btn ghost" type="button" id="full">Full screen</button>
   </div>
-  <div class="busstrip" id="busstrip" role="status" hidden></div>
   <section class="prep" aria-labelledby="prep-h"><h2 id="prep-h">To make now</h2><ul id="prep"></ul></section>
   <div class="board" id="board"></div>
   <details class="avail"><summary>Mark an item sold out</summary><div class="avgrid" id="avail"></div></details>
@@ -190,17 +189,7 @@ function render() {
   known = new Set(d.orders.map(o => o.id));
   chrome();
 }
-function busStrip() {
-  const el = $('#busstrip'), bs = KC.buses(), sig = bs.map(b => [b.id, b.mins, b.status, b.sent, b.due, b.order && b.order.status].join()).join('|');
-  if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.hidden = !bs.length;
-  el.innerHTML = bs.map(b => { const here = b.status === 'arrived', st = here ? 'here' : b.due || b.late ? 'due' : 'ok';
-    const line = here ? (b.order ? `Order #${b.order.token} is ${b.order.status === 'new' ? 'waiting. Start now.' : b.order.status === 'cooking' ? 'cooking.' : 'ready.'}` : 'Here. No pre-order.')
-      : !b.setId ? 'No pre-order. Expect orders when they arrive.' : b.sent ? `Order #${b.order.token} is in. ${b.order.status === 'new' ? 'Start the batch now.' : 'Cooking ahead.'}`
-      : b.due ? `Start the batch now. It takes about ${b.lead} min.` : `Send in about ${b.startIn} min.`;
-    return `<div class="bsl" data-s="${st}"><div class="mn num">${here ? 'Here' : b.mins}${here ? '' : '<small>MIN</small>'}</div><div class="tx"><b>Bus · ${b.headcount} people</b> · ${esc(b.setName || 'no set chosen')}<span>${esc(line)}</span></div></div>`; }).join('');
-}
 function chrome() {
-  busStrip();
   const d = KC.db(), c = s => d.orders.filter(o => o.status === s && mine(o)).length;
   { const r = KC.rush(); const e = $('#c-rush'); e.textContent = { quiet: 'Quiet', steady: 'Steady', busy: 'Busy', slammed: 'Slammed' }[r.level]; e.dataset.l = r.level; }
   $('#c-new').textContent = c('new'); $('#c-cook').textContent = c('cooking'); $('#c-ready').textContent = c('ready');

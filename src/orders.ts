@@ -13,31 +13,11 @@ import type { LoadItem, OpenOrder, Work } from './load.ts';
 export type CartLine = { id: string; qty: number };
 export type OrderInput = {
   placeId: string; mode: 'dine' | 'take'; idem: string; note: string; car: string; budget: number; phone: string;
-  items: CartLine[]; source: 'guest' | 'staff'; createdBy?: string | null; group?: GroupInfo | null;
+  items: CartLine[]; source: 'guest' | 'staff'; createdBy?: string | null;
 };
 
-export const DRIVER_FREE_AT = 15;         // group size that earns a free driver meal; 30 or more earns two (driver and cleaner)
-export const GROUP_MIN = 5, GROUP_MAX = 60;
-export type GroupInfo = { name: string; vehicle: string; driver: string; headcount: number };
-export const driverMeals = (headcount: number) => (headcount >= DRIVER_FREE_AT * 2 ? 2 : headcount >= DRIVER_FREE_AT ? 1 : 0);
-
-export function cleanGroup(v: unknown): GroupInfo | null {
-  if (v === undefined || v === null) return null;
-  if (typeof v !== 'object' || Array.isArray(v)) throw bad('invalid', 'group details must be an object');
-  const g = v as Record<string, unknown>;
-  const name = typeof g.name === 'string' ? g.name.trim() : '';
-  if (name.length < 1 || name.length > 40) throw bad('invalid', 'Enter the tour or operator name (up to 40 characters)');
-  const vehicle = g.vehicle === undefined || g.vehicle === null ? '' : typeof g.vehicle === 'string' ? g.vehicle.trim().toUpperCase() : null;
-  if (vehicle === null || vehicle.length > 14) throw bad('invalid', 'Vehicle number is too long');
-  const driver = g.driver === undefined || g.driver === null ? '' : typeof g.driver === 'string' ? g.driver.trim() : null;
-  if (driver === null || driver.length > 30) throw bad('invalid', 'Driver name is too long');
-  const headcount = g.headcount;
-  if (typeof headcount !== 'number' || !Number.isInteger(headcount) || headcount < GROUP_MIN || headcount > GROUP_MAX) throw bad('invalid', `People should be between ${GROUP_MIN} and ${GROUP_MAX}`);
-  return { name, vehicle, driver, headcount };
-}
-
 export const MAX_LINES = 25;
-const OPEN_CAP: Record<string, number> = { table: 3, bay: 3, group: 20, counter: 200 };
+const OPEN_CAP: Record<string, number> = { table: 3, bay: 3, counter: 200 };
 const FINAL = ['served', 'paid', 'cancelled'];
 
 /** Validates and normalises a cart: whole quantities, no duplicates, sensible size. */
@@ -57,8 +37,8 @@ export function cleanCart(raw: unknown): CartLine[] {
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-export function requestHash(i: Pick<OrderInput, 'placeId' | 'mode' | 'note' | 'car' | 'budget' | 'phone' | 'items' | 'group'>): string {
-  return crypto.createHash('sha256').update(JSON.stringify([i.placeId, i.mode, i.note, i.car, i.budget, i.phone, i.items, i.group ?? null])).digest('hex');
+export function requestHash(i: Pick<OrderInput, 'placeId' | 'mode' | 'note' | 'car' | 'budget' | 'phone' | 'items'>): string {
+  return crypto.createHash('sha256').update(JSON.stringify([i.placeId, i.mode, i.note, i.car, i.budget, i.phone, i.items, null])).digest('hex');
 }
 
 export type OrderItemView = { id: string; name: string; detail: string; cat: string; qty: number; unitPaise: number; pack: boolean };
@@ -66,7 +46,6 @@ export type OrderView = {
   id: string; token: number; place: string; assignedPlace: string | null; kind: string; mode: string; status: string; note: string; car: string;
   total: number; items: OrderItemView[]; createdAt: string; billNo: string | null; ackAt: string | null; cookAt: string | null; readyAt: string | null; servedAt: string | null;
   etaMin: number; aheadOfYou: number; queue: { ahead: Array<{ token: number; status: string }>; cooking: number } | null; health: { mins: number; level: 'ok' | 'slow' | 'late' };
-  group: { name: string; vehicle: string; driver: string; headcount: number; driverMeals: number } | null;
 };
 
 type OrderRow = {
@@ -89,8 +68,7 @@ export async function viewOrder(db: Db | Tx, id: string): Promise<OrderView | nu
   const r = await db.query<OrderRow>('select * from orders where id = $1', [id]);
   const row = r.rows[0]; if (!row) return null;
   const items = await db.query('select item_id, name, detail, cat, qty, unit_price_paise, is_pack from order_item where order_id = $1 order by id', [id]);
-  const g = await db.query('select name, vehicle, driver, headcount, driver_meals from order_group where order_id = $1', [id]);
-  return buildView(await loadOpen(db), row, items.rows, g.rows[0] ? groupView(g.rows[0]) : null);
+  return buildView(await loadOpen(db), row, items.rows);
 }
 
 /** Staff-only: adds each guest's phone number (used for rewards). Never applied to what a guest is shown. */
@@ -117,15 +95,11 @@ async function viewRows(db: Db | Tx, rowsIn: OrderRow[]): Promise<OrderView[]> {
   const items = await db.query('select order_id, item_id, name, detail, cat, qty, unit_price_paise, is_pack from order_item where order_id = any($1) order by id', [rows.rows.map((r) => r.id)]);
   const by = new Map<string, Array<Record<string, any>>>();
   for (const i of items.rows) { const l = by.get(i.order_id) ?? []; l.push(i); by.set(i.order_id, l); }
-  const gs = await db.query('select order_id, name, vehicle, driver, headcount, driver_meals from order_group where order_id = any($1)', [rows.rows.map((r) => r.id)]);
-  const gm = new Map(gs.rows.map((g) => [g.order_id as string, groupView(g)]));
   const open = await loadOpen(db);
-  return rows.rows.map((r) => buildView(open, r, by.get(r.id) ?? [], gm.get(r.id) ?? null));
+  return rows.rows.map((r) => buildView(open, r, by.get(r.id) ?? []));
 }
 
-const groupView = (g: Record<string, any>) => ({ name: g.name as string, vehicle: g.vehicle as string, driver: g.driver as string, headcount: g.headcount as number, driverMeals: g.driver_meals as number });
-
-function buildView(open: OpenOrder[], row: OrderRow, itemRows: Array<Record<string, any>>, group: OrderView['group'] = null): OrderView {
+function buildView(open: OpenOrder[], row: OrderRow, itemRows: Array<Record<string, any>>): OrderView {
   const now = Date.now();
   const me = toOpen({ ...row, status: row.status === 'new' || row.status === 'cooking' ? row.status : 'new' } as OrderRow);
   const live = row.status === 'new' || row.status === 'cooking';
@@ -137,7 +111,7 @@ function buildView(open: OpenOrder[], row: OrderRow, itemRows: Array<Record<stri
     id: row.id, token: row.token, place: row.place_id, assignedPlace: row.assigned_place, kind: row.kind, mode: row.mode, status: row.status, note: row.note, car: row.car,
     total: row.total_paise, items, createdAt: row.created_at.toISOString(), billNo: row.bill_no, ackAt: iso(row.ack_at), cookAt: iso(row.cook_at), readyAt: iso(row.ready_at), servedAt: iso(row.served_at),
     etaMin: eta, aheadOfYou: ahead,
-    queue: live ? { ahead: aheadList.map((x) => ({ token: x.token ?? 0, status: x.status })), cooking: aheadList.filter((x) => x.status === 'cooking').length } : null, health: ticketHealth(row, now), group,
+    queue: live ? { ahead: aheadList.map((x) => ({ token: x.token ?? 0, status: x.status })), cooking: aheadList.filter((x) => x.status === 'cooking').length } : null, health: ticketHealth(row, now),
   };
 }
 
@@ -184,7 +158,6 @@ export async function placeOrderTx(c: Tx, input: OrderInput): Promise<{ id: stri
     if (input.source === 'guest' && place.kind === 'counter') throw bad('unknown_place', 'Please scan the code at your table or bay');
     const kind = place.kind;
     if (input.car && kind !== 'bay') throw bad('invalid', 'A car number only applies to a parking bay');
-    if (input.group && kind !== 'group') throw bad('invalid', 'Group details only apply to the group area');
 
     await c.query('select pg_advisory_xact_lock(hashtext($1))', ['place:' + place.id]);   // two phones at one table at once cannot both slip under the open-order cap
     const cap = OPEN_CAP[kind] ?? 3;
@@ -195,8 +168,7 @@ export async function placeOrderTx(c: Tx, input: OrderInput): Promise<{ id: stri
     for (const p of priced.filter((x) => x.r.pack)) await c.query('update pack_stock set stock = stock - $2, updated_at = now() where item_id = $1', [p.r.id, p.qty]);
 
     const load: LoadItem[] = priced.map((p) => ({ cat: p.r.cat, prep: p.r.prep, qty: p.qty, pack: p.r.pack }));
-    const batch = kind === 'group';
-    const work = workOf(load, batch);
+    const work = workOf(load, false);
     const cookable = load.some((i) => !i.pack);
     const total = priced.reduce((s, p) => s + p.r.price * p.qty, 0);
 
@@ -212,17 +184,6 @@ export async function placeOrderTx(c: Tx, input: OrderInput): Promise<{ id: stri
     const id = ins.rows[0]!.id;
     for (const p of priced) {
       await c.query('insert into order_item (order_id, item_id, name, detail, cat, qty, unit_price_paise, is_pack) values ($1,$2,$3,$4,$5,$6,$7,$8)', [id, p.r.id, p.r.name, p.r.custom ? p.r.desc : '', p.r.cat, p.qty, p.r.price, p.r.pack]);
-    }
-    if (input.group) {
-      const g = input.group, meals = driverMeals(g.headcount);
-      await c.query('insert into order_group (order_id, name, vehicle, driver, headcount, driver_meals) values ($1,$2,$3,$4,$5,$6)', [id, g.name, g.vehicle, g.driver, g.headcount, meals]);
-      if (g.vehicle) {
-        const vk = g.vehicle.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-        if (vk) await c.query(
-          `insert into driver (vehicle_key, vehicle, name, operator, visits, brought, free_meals, last_at) values ($1,$2,$3,$4,1,$5,$6,now())
-           on conflict (vehicle_key) do update set visits = driver.visits + 1, brought = driver.brought + $5, free_meals = driver.free_meals + $6, last_at = now(),
-             name = case when $7 <> '' then $7 else driver.name end, operator = $4`, [vk, g.vehicle, g.driver || 'Driver', g.name, g.headcount, meals, g.driver]);
-      }
     }
     return { id, replayed: false };
   }
@@ -252,8 +213,8 @@ export async function quote(db: Db, rawItems: unknown, kind: string) {
     total += r.price * l.qty; load.push({ cat: r.cat, prep: r.prep, qty: l.qty, pack: r.pack }); if (!r.pack) eat.push({ eat: r.eat });
   }
   const bl: Work = backlog(await loadOpen(db), Date.now());
-  const wait = waitMin(load, kind === 'group', bl);
-  return { lines, total, waitMin: wait, eatMin: eatMin(eat), allAvailable: lines.every((x) => x.ok), work: workOf(load, kind === 'group'), backlog: { k: round2(bl.k), b: round2(bl.b) } };
+  const wait = waitMin(load, false, bl);
+  return { lines, total, waitMin: wait, eatMin: eatMin(eat), allAvailable: lines.every((x) => x.ok), work: workOf(load, false), backlog: { k: round2(bl.k), b: round2(bl.b) } };
 }
 
 export { FINAL };

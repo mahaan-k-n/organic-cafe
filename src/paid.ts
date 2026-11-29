@@ -11,7 +11,7 @@ export async function markPaid(c: Tx, orderIds: string[]): Promise<void> {
   // One stamp per phone per payment: three rounds ordered at one table and billed together are one visit.
   const stamped = new Set<string>();
   for (const o of r.rows.sort((a, b) => a.id.localeCompare(b.id))) {
-    if (o.reward_counted || o.kind === 'group' || !/^[6-9][0-9]{9}$/.test(o.phone)) continue;
+    if (o.reward_counted || !/^[6-9][0-9]{9}$/.test(o.phone)) continue;
     if (stamped.has(o.phone)) { await c.query('update orders set reward_counted = true where id = $1', [o.id]); continue; }
     stamped.add(o.phone);
     const v = await c.query<{ visits: number }>('insert into customer (phone, visits, last_at) values ($1, 1, now()) on conflict (phone) do update set visits = customer.visits + 1, last_at = now() returning visits', [o.phone]);
