@@ -19,7 +19,7 @@ const SETTINGS: Record<string, Rule> = {
   gstMode: (v) => { if (v !== 'incl' && v !== 'excl') throw bad('invalid', 'must be incl or excl'); return v; },
   gstin: (v) => { const s = (text(15)(v) as string).toUpperCase(); if (s && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(s)) throw bad('invalid', 'is not a valid GSTIN'); return s; },
   googleReviewUrl: (v) => { const s = text(300)(v) as string; if (s && !/^https:\/\/[^\s]+$/.test(s)) throw bad('invalid', 'must be a https link'); return s; },
-  banStart: num(17, 23), maxDiscountPct: num(0, 100),
+  banStart: num(17, 23), maxDiscountPct: num(0, 100), lunchFrom: num(0, 23),
   ordersOpen: (v) => { if (typeof v !== 'boolean') throw bad('invalid', 'must be true or false'); return v; },
 };
 

@@ -9,7 +9,7 @@ import { announce, changes } from '../events.ts';
 import type { App } from '../app.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const PUBLIC_SETTINGS = ['cafe', 'gstRate', 'gstMode', 'banStart', 'ordersOpen', 'googleReviewUrl'];
+const PUBLIC_SETTINGS = ['cafe', 'gstRate', 'gstMode', 'banStart', 'ordersOpen', 'googleReviewUrl', 'lunchFrom'];
 
 /** Everything a guest's phone may do. No login: a guest proves where they are with the signed code printed on the table or bay. */
 export async function guestRoutes(app0: FastifyInstance): Promise<void> {
@@ -35,12 +35,13 @@ export async function guestRoutes(app0: FastifyInstance): Promise<void> {
       app.db.query<{ item_id: string; stock: number }>('select item_id, stock from pack_stock'),
     ]);
     const stockOf = new Map(stock.rows.map((s) => [s.item_id, s.stock]));
-    const full = await app.db.query('select id, was_price_paise, spice, allergens, includes, popular, chef_pick, back_at from menu_item');
+    const full = await app.db.query('select id, was_price_paise, spice, allergens, includes, popular, chef_pick, back_at, tags, kcal, protein_g, lunch from menu_item');
     const extra = new Map(full.rows.map((r) => [r.id, r]));
     const items = [...cat.items.values()].filter((i) => i.active).map((i) => {
       const x = extra.get(i.id);
       return { id: i.id, name: i.name, nameKn: i.kn, desc: i.desc, pricePaise: i.price, wasPricePaise: x?.was_price_paise ?? null, cat: i.cat, veg: i.veg, prep: i.prep, eat: i.eat, pack: i.pack,
         spice: x?.spice ?? 0, allergens: x?.allergens ?? [], includes: x?.includes ?? [], popular: !!x?.popular, chefPick: !!x?.chef_pick, soldOut: i.soldOut, backAt: i.backAt,
+        tags: x?.tags ?? [], kcal: x?.kcal ?? null, protein: x?.protein_g ?? null, lunch: !!x?.lunch,
         ...(i.pack ? { stock: stockOf.get(i.id) ?? 0 } : {}) };
     });
     reply.header('cache-control', 'no-cache');

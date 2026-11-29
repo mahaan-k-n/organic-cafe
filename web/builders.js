@@ -43,7 +43,7 @@ function bCard(key) {
   const B = bCfg(key), base = B.groups.find(g => g.base), from = Math.min(...base.opts.map(x => x.p));
   return `<article class="cb-card tcard bcard"><div class="cb-top">${B_MINI[key]}<h3 class="item-name">${state.lang === 'kn' ? B.titleKn : B.title}</h3></div>
     <p class="cb-inc">${state.lang === 'kn' ? B.blurbKn : B.blurb}</p>
-    <div class="item-foot"><span class="item-price num">${t('From {p}', { p: inr(from) })}</span><button type="button" class="btn-gold press" data-action="build" data-id="${key}" aria-label="${state.lang === 'kn' ? B.titleKn : B.title}">${t('Build')}</button></div></article>`;
+    <div class="item-foot"><span class="item-price num">${t('From {p}', { p: inr(from) })}</span>${B.lunch && lunchLocked(B) ? `<span class="sold-tag">${t('Lunch menu')} · ${t('From {h}', { h: hourText(lunchFrom()) })}</span>` : `<button type="button" class="btn-gold press" data-action="build" data-id="${key}" aria-label="${state.lang === 'kn' ? B.titleKn : B.title}">${t('Build')}</button>`}</div></article>`;
 }
 // cat 'all' shows every builder; a category chip shows the builders that belong to it (TOCB's Pizza chip is only a builder).
 const bKeysFor = cat => bKeys().filter(k => cat === 'all' || KC.BUILDERS[k].cat === cat);

@@ -5,7 +5,8 @@ import { hashPin, pinProblem } from './auth.ts';
 
 type Menu = {
   cats: Record<string, string>;
-  menu: Array<{ id: string; name: string; kn?: string; desc?: string; price: number; was?: number; cat: string; veg?: boolean; prep: number; eat: number; pack?: boolean; spice?: number; allergens?: string[]; includes?: string[]; pop?: boolean; chef?: boolean }>;
+  menu: Array<{ id: string; name: string; kn?: string; desc?: string; price: number; was?: number; cat: string; veg?: boolean; prep: number; eat: number; pack?: boolean; spice?: number; allergens?: string[]; includes?: string[]; pop?: boolean; chef?: boolean;
+    tags?: string[]; kcal?: number; protein?: number; lunch?: boolean }>;
   /** Kaadu's bus-group sets; no longer loaded (group and bus orders were removed for TOCB). */
   sets?: unknown[];
   tables: string[]; bays: string[];
@@ -24,7 +25,7 @@ type Menu = {
 export const MENU_FILE = new URL('../data/menu.json', import.meta.url);
 
 // GST is 0 until the owner and their accountant confirm the rate; the card prices are final prices.
-export const DEFAULT_SETTINGS: Record<string, unknown> = { waitDish: 'shakshouka', cafe: 'The Organic Café & Bakehouse', address: 'Gokulam 3rd Stage, Mysuru', invoicePrefix: 'TOCB-', gstRate: 0, gstMode: 'incl', gstin: '', googleReviewUrl: '', banStart: 21, maxDiscountPct: 25 };
+export const DEFAULT_SETTINGS: Record<string, unknown> = { lunchFrom: 12, waitDish: 'shakshouka', cafe: 'The Organic Café & Bakehouse', address: 'Gokulam 3rd Stage, Mysuru', invoicePrefix: 'TOCB-', gstRate: 0, gstMode: 'incl', gstin: '', googleReviewUrl: '', banStart: 21, maxDiscountPct: 25 };
 
 /** Loads the sample menu, places and defaults. Safe to run twice: existing rows are left alone, so owner edits survive a reseed. */
 export async function seedMenu(db: Db, file: URL | string = MENU_FILE): Promise<{ items: number }> {
@@ -34,9 +35,10 @@ export async function seedMenu(db: Db, file: URL | string = MENU_FILE): Promise<
     for (const [id, name] of Object.entries(m.cats)) await c.query('insert into menu_category (id, name, sort) values ($1, $2, $3) on conflict (id) do nothing', [id, name, sort++]);
     for (const i of m.menu) {
       await c.query(
-        `insert into menu_item (id, category_id, name, name_kn, description, price_paise, was_price_paise, veg, prep_min, eat_min, is_pack, spice, allergens, includes, popular, chef_pick)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) on conflict (id) do nothing`,
-        [i.id, i.cat, i.name, i.kn ?? null, i.desc ?? '', i.price * 100, i.was ? i.was * 100 : null, i.veg !== false, i.prep, i.eat, !!i.pack, i.spice ?? 0, i.allergens ?? [], i.includes ?? [], !!i.pop, !!i.chef]);
+        `insert into menu_item (id, category_id, name, name_kn, description, price_paise, was_price_paise, veg, prep_min, eat_min, is_pack, spice, allergens, includes, popular, chef_pick, tags, kcal, protein_g, lunch)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) on conflict (id) do nothing`,
+        [i.id, i.cat, i.name, i.kn ?? null, i.desc ?? '', i.price * 100, i.was ? i.was * 100 : null, i.veg !== false, i.prep, i.eat, !!i.pack, i.spice ?? 0, i.allergens ?? [], i.includes ?? [], !!i.pop, !!i.chef,
+         i.tags ?? [], i.kcal ?? null, i.protein ?? null, !!i.lunch]);
     }
     let n = 0;
     for (const t of m.tables) await c.query("insert into place (id, kind, label, sort) values ($1, 'table', $2, $3) on conflict (id) do nothing", [t, m.tableLabels?.[t] ?? t, n++]);

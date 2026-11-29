@@ -7,7 +7,10 @@ import { MENU_FILE } from '../src/seed.ts';
 import { signPlace } from '../src/qr.ts';
 
 let h: Harness; let owner: string;
-before(async () => { h = await start({ menu: MENU_FILE }); owner = await h.login('owner', '482916'); });
+before(async () => {
+  h = await start({ menu: MENU_FILE }); owner = await h.login('owner', '482916');
+  await h.db.query("update setting set value = '0'::jsonb where key = 'lunchFrom'");   // lunch open, so tests do not depend on the clock; the lunch test sets its own hour
+});
 after(async () => { await h.stop(); });
 const code = (p: string) => signPlace(p, h.app.config.qrSecret);
 let n = 0; const key = () => `tocb-${Date.now()}-${++n}`;
@@ -66,4 +69,26 @@ test('bakery is counted stock and stops at zero', async () => {
   assert.equal(ok.status, 201, ok.raw);
   const no = await h.req('POST', '/api/orders', { body: { t: code('F02'), idem: key(), mode: 'dine', items: [{ id: 'keylime', qty: 1 }] } });
   assert.equal(no.status, 409); assert.equal(no.body.error.items[0].reason, 'out_of_stock');
+});
+
+test('the card marks reach the phone: vegan, seasonal, calories and protein', async () => {
+  const by = new Map((await h.req('GET', '/api/menu')).body.items.map((i: any) => [i.id, i]));
+  assert.deepEqual((by.get('pumpkin') as any).tags.sort(), ['seasonal', 'vegan']);
+  assert.deepEqual((by.get('pancakes') as any).tags, ['vegan-option']);
+  assert.equal((by.get('protbrew') as any).kcal, 450); assert.equal((by.get('protbrew') as any).protein, 22);
+  assert.equal((by.get('moringa') as any).lunch, true); assert.equal((by.get('ros') as any).lunch, false);
+});
+
+test('lunch dishes (soups to rice bowls, and pizza) are refused before lunch and served after', async () => {
+  const setLunch = (h0: number) => h.db.query("update setting set value = $1::jsonb where key = 'lunchFrom'", [String(h0)]);
+  await setLunch(24);                                                   // an hour that never comes: lunch is closed
+  const q = await quote([{ id: 'moringa', qty: 1 }, { id: 'ros', qty: 1 }]);
+  assert.equal(q.body.allAvailable, false); assert.equal(q.body.lines[0].reason, 'lunch_only'); assert.equal(q.body.lines[1].ok, true);
+  const no = await h.req('POST', '/api/orders', { body: { t: code('G07'), idem: key(), mode: 'dine', items: [{ id: 'bld_pizza_wheat_marinara_none', qty: 1 }] } });
+  assert.equal(no.status, 409); assert.equal(no.body.error.items[0].reason, 'lunch_only');
+  assert.equal((await h.req('POST', '/api/orders', { body: { t: code('G07'), idem: key(), mode: 'dine', items: [{ id: 'ros', qty: 1 }] } })).status, 201);   // breakfast is all day
+  await setLunch(0);
+  assert.equal((await h.req('POST', '/api/orders', { body: { t: code('G08'), idem: key(), mode: 'dine', items: [{ id: 'moringa', qty: 1 }, { id: 'bld_pizza_wheat_marinara_none', qty: 1 }] } })).status, 201);
+  assert.equal((await h.req('PATCH', '/api/staff/settings', { cookie: owner, body: { lunchFrom: 30 } })).status, 400);
+  await setLunch(0);
 });

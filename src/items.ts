@@ -4,11 +4,13 @@ import type { Db, Tx } from './db.ts';
 export type Resolved = {
   id: string; name: string; kn: string | null; desc: string; descKn?: string; price: number; cat: string; veg: boolean;
   prep: number; eat: number; pack: boolean; custom: boolean; soldOut: boolean; backAt: string | null; active: boolean;
+  /** Only orderable from the lunch hour (setting lunchFrom). */
+  lunch?: boolean;
 };
 
 type Opt = { k: string; n: string; kn?: string; p?: number; add?: number; veg?: boolean };
 type Group = { k: string; one?: boolean; many?: boolean; max?: number; opts: Opt[] };
-type Builder = { name: string; kn?: string; cat: string; prep: number; eat: number; groups: Group[] };
+type Builder = { name: string; kn?: string; cat: string; prep: number; eat: number; lunch?: boolean; groups: Group[] };
 type Thali = { basePrice: number; maxKatori: number; base: Opt[]; katori: Opt[]; sweet: Opt[]; side: Opt[] };
 
 export type Catalog = {
@@ -28,7 +30,7 @@ export async function loadCatalog(db: Db | Tx): Promise<Catalog> {
   const items = new Map<string, Resolved>();
   for (const r of mi.rows) items.set(r.id, {
     id: r.id, name: r.name, kn: r.name_kn, desc: r.description, price: r.price_paise, cat: r.category_id, veg: r.veg,
-    prep: Number(r.prep_min), eat: Number(r.eat_min), pack: r.is_pack, custom: false, soldOut: r.sold_out, backAt: r.back_at, active: r.active,
+    prep: Number(r.prep_min), eat: Number(r.eat_min), pack: r.is_pack, custom: false, soldOut: r.sold_out, backAt: r.back_at, active: r.active, lunch: !!r.lunch,
   });
   const builders: Record<string, Builder> = {};
   let thali: Thali | null = null;
@@ -74,7 +76,7 @@ function buildItem(id: string, B: Record<string, Builder>): Resolved | undefined
   return {
     id, name: b.name, kn: b.kn ?? null, desc: picked.map((x) => x.n).join(' · '), descKn: picked.map((x) => x.kn ?? x.n).join(' · '),
     price: picked.reduce((s, x) => s + rupees(x.p), 0), cat: b.cat, veg: picked.every((x) => x.veg !== false),
-    prep: b.prep + Math.floor(extras / 2), eat: b.eat, pack: false, custom: true, soldOut: false, backAt: null, active: true,
+    prep: b.prep + Math.floor(extras / 2), eat: b.eat, pack: false, custom: true, soldOut: false, backAt: null, active: true, lunch: !!b.lunch,
   };
 }
 

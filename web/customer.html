@@ -480,6 +480,9 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 @keyframes swnudge { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(34px); } 70% { transform: translateX(10px); } }
 .place-btn.sw.nudge .sw-thumb { animation: swnudge .8s cubic-bezier(.16,1,.3,1); }
 
+/* TOCB card marks */
+.tag.diet { background: #E6EFD9; color: #2F5A2B; }
+.tag.kcal { background: transparent; color: var(--muted); padding-left: 0; }
 </style>
 </head>
 <body>
@@ -569,7 +572,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 
     <div class="chips-wrap" id="chips-wrap">
       <div class="srow"><div class="search"><label class="sr-only" for="menu-q" data-t>Search the menu</label><input id="menu-q" type="search" placeholder="Search dishes" data-tp autocomplete="off" enterkeyhint="search"></div>
-        <button class="veg-sw press" type="button" role="switch" aria-checked="false" id="veg-sw" data-action="veg"><span class="vm" aria-hidden="true"></span><span data-t>Veg only</span><span class="trk" aria-hidden="true"></span></button></div>
+        <button class="veg-sw press" type="button" role="switch" aria-checked="false" id="veg-sw" data-action="veg"><span class="vm" aria-hidden="true"></span><span data-t>No egg</span><span class="trk" aria-hidden="true"></span></button></div>
       <div class="chips" id="chips" role="group" aria-label="Menu categories"></div>
     </div>
     <div id="menu-list"></div>
@@ -737,7 +740,10 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inr = n => '₹' + n.toLocaleString('en-IN');
 const byId = id => KC.byId(id);
 const newKey = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'k' + Date.now() + Math.random().toString(16).slice(2);
-const isSold = it => { const d = KC.db(); if (it.includes && it.includes.some(id => byId(id) && isSold(byId(id)))) return 'An item is out'; if (d.soldOut[it.id]) return d.soldOut[it.id]; if (it.pack && (!d.supply[it.id] || d.supply[it.id].stock <= 0)) return 'Out of stock'; return ''; };
+const lunchFrom = () => { const v = Number((KC.db().settings || {}).lunchFrom); return Number.isFinite(v) ? v : 12; };
+const hourText = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
+const lunchLocked = it => !!(it && it.lunch) && new Date().getHours() < lunchFrom();
+const isSold = it => { if (lunchLocked(it)) return t('From {h}', { h: hourText(lunchFrom()) }); const d = KC.db(); if (it.includes && it.includes.some(id => byId(id) && isSold(byId(id)))) return 'An item is out'; if (d.soldOut[it.id]) return d.soldOut[it.id]; if (it.pack && (!d.supply[it.id] || d.supply[it.id].stock <= 0)) return 'Out of stock'; return ''; };
 for (const id of Object.keys(state.cart)) if (!MENU.find(m => m.id === id) || !(state.cart[id] > 0)) delete state.cart[id];
 
 const count = () => Object.values(state.cart).reduce((s, q) => s + q, 0);
@@ -851,12 +857,13 @@ function thumbHTML(it) {
   return `<div class="thumb" aria-hidden="true"><svg class="ic"><use href="#${CAT_ICON[it.cat]}"/></svg></div>`;
 }
 function vegHTML(it) {
+  if (it.veg === false && KC.REMOTE) return `<svg width="14" height="14" viewBox="0 0 12 12" fill="none" role="img" aria-label="Contains egg"><rect x=".5" y=".5" width="11" height="11" rx="2" stroke="#B5851F" stroke-width="1.2"/><ellipse cx="6" cy="6.3" rx="3.2" ry="3.8" fill="#F4EBD3" stroke="#B5851F" stroke-width=".8"/><circle cx="6" cy="6.8" r="1.6" fill="#E3A536"/></svg>`;
   const c = it.veg === false ? '#9B2F2F' : '#1F7A3A';
   return `<svg width="14" height="14" viewBox="0 0 12 12" fill="none" role="img" aria-label="${it.veg === false ? 'Non-vegetarian' : 'Vegetarian'}"><rect x=".5" y=".5" width="11" height="11" rx="2" stroke="${c}" stroke-width="1.2"/><circle cx="6" cy="6" r="3.5" fill="${c}"/></svg>`;
 }
 function slotHTML(it) {
   const sold = isSold(it);
-  if (sold) return `<span class="sold-tag">${t('Sold out')}${it.includes ? '' : ' · ' + sold}</span>`;
+  if (sold) return `<span class="sold-tag">${lunchLocked(it) ? t('Lunch menu') + ' · ' + sold : t('Sold out') + (it.includes ? '' : ' · ' + sold)}</span>`;
   const q = state.cart[it.id] || 0;
   const plus = `<button class="qty-btn press ${q ? '' : 'qty-add'}" type="button" data-action="add" data-id="${it.id}" aria-label="${q ? 'Add one more' : 'Add'} ${nameOf(it)}"><svg class="ic"><use href="#i-plus"/></svg></button>`;
   if (!q) return plus;
@@ -870,12 +877,16 @@ function waitTag(it) {
 }
 function waitText(it) { return t('Ready in ~{n} min · eat ~{e}', { n: waitOf(it), e: it.eat }); }
 const SPICE = ['Not spicy', 'Mild', 'Medium', 'Hot'];
+// TOCB card marks
+const DIET_NAMES = { vegan: 'Vegan', seasonal: 'Seasonal', 'vegan-option': 'Vegan option' };
 function tagsHTML(it) {
   const tg = [];
   if (it.pop) tg.push(`<span class="tag pop">★ ${t('Popular')}</span>`);
   if (it.chef) tg.push(`<span class="tag chef">${t("Chef's pick")}</span>`);
   if (it.spice > 0) tg.push(`<span class="tag spice">${t(SPICE[it.spice] + ' spice')}</span>`);
+  (it.tags || []).forEach(k => tg.push(`<span class="tag diet">${t(DIET_NAMES[k] || k)}</span>`));
   (it.allergens || []).forEach(a => tg.push(`<span class="tag"><span class="sr-only">${t('Contains')} </span>${t(KC.ALLERGEN_NAMES[a])}</span>`));
+  if (it.kcal != null) tg.push(`<span class="tag kcal num">~${it.kcal} kcal${it.protein != null ? ' · ' + it.protein + 'g protein' : ''}</span>`);
   return tg.length ? `<div class="item-tags">${tg.join('')}</div>` : '';
 }
 function cardHTML(it, i) {
@@ -1542,7 +1553,7 @@ document.addEventListener('click', async e => {
     case 'langtoggle': setLang(state.lang === 'kn' ? 'en' : 'kn'); { const n = $('#lang-btn'); if (n) n.focus(); } break;
     case 'wmode': state.mode = b.dataset.mode; store.set('mode', state.mode); renderWelcome(); break;
     case 'start': state.welcomed = Date.now(); store.set('welcomed', state.welcomed); renderMenu(false); show('menu', true); break;
-    case 'veg': state.veg = !state.veg; store.set('veg', state.veg); $('#veg-sw').setAttribute('aria-checked', String(state.veg)); renderMenu(false); say(state.veg ? 'Showing vegetarian dishes only.' : 'Showing all dishes.'); break;
+    case 'veg': state.veg = !state.veg; store.set('veg', state.veg); $('#veg-sw').setAttribute('aria-checked', String(state.veg)); renderMenu(false); say(state.veg ? 'Showing dishes without egg.' : 'Showing all dishes.'); break;
     case 'demoafter': demoAfterMeal(); break;
     case 'demobell': demoBell(); break;
     case 'democlock': store.set('demoClock', b.dataset.v); renderStatus(true); break;

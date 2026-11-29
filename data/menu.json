@@ -552,7 +552,7 @@
    ],
    "kcal": 180,
    "protein": 11,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "pumpkin",
@@ -570,7 +570,7 @@
    ],
    "kcal": 160,
    "protein": 3,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "roastveg",
@@ -588,7 +588,7 @@
    ],
    "kcal": 170,
    "protein": 4,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "broccoli",
@@ -607,7 +607,7 @@
    ],
    "kcal": 190,
    "protein": 7,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "miso",
@@ -624,7 +624,7 @@
    "tags": [],
    "kcal": 150,
    "protein": 10,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "leek",
@@ -643,7 +643,7 @@
    ],
    "kcal": 210,
    "protein": 4,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "pita",
@@ -661,7 +661,7 @@
    "tags": [],
    "kcal": 420,
    "protein": 14,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "mezze",
@@ -681,7 +681,7 @@
    "pop": true,
    "kcal": 650,
    "protein": 20,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "minimed",
@@ -700,7 +700,7 @@
    "tags": [],
    "kcal": 650,
    "protein": 20,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "falafel",
@@ -717,7 +717,7 @@
    "tags": [],
    "kcal": 360,
    "protein": 12,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "okra",
@@ -734,7 +734,7 @@
    "tags": [],
    "kcal": 280,
    "protein": 8,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "zaatar",
@@ -752,7 +752,7 @@
    "tags": [],
    "kcal": 400,
    "protein": 10,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "pitahummus",
@@ -768,7 +768,7 @@
     "nuts"
    ],
    "tags": [],
-   "from": 12
+   "lunch": true
   },
   {
    "id": "stirfry",
@@ -785,7 +785,7 @@
    "tags": [],
    "kcal": 200,
    "protein": 6,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "lettuce",
@@ -803,7 +803,7 @@
    "tags": [],
    "kcal": 180,
    "protein": 7,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "carpaccio",
@@ -820,7 +820,7 @@
    "tags": [],
    "kcal": 150,
    "protein": 4,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "shashlik",
@@ -837,7 +837,7 @@
    "tags": [],
    "kcal": 320,
    "protein": 18,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "tacos",
@@ -856,7 +856,7 @@
    ],
    "kcal": 280,
    "protein": 8,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "cauli",
@@ -873,7 +873,7 @@
    "tags": [],
    "kcal": 380,
    "protein": 9,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "thepla",
@@ -891,7 +891,7 @@
    "tags": [],
    "kcal": 500,
    "protein": 22,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "chana",
@@ -908,7 +908,7 @@
    "tags": [],
    "kcal": 520,
    "protein": 18,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "thali",
@@ -922,7 +922,7 @@
    "allergens": [],
    "tags": [],
    "pop": true,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "burrito",
@@ -939,7 +939,7 @@
    "tags": [],
    "kcal": 520,
    "protein": 14,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "rajma",
@@ -954,7 +954,7 @@
    "tags": [],
    "kcal": 450,
    "protein": 15,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "sichuan",
@@ -971,7 +971,7 @@
    "tags": [],
    "kcal": 470,
    "protein": 12,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "thai",
@@ -988,7 +988,7 @@
    "tags": [],
    "kcal": 480,
    "protein": 10,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "tofubowl",
@@ -1005,7 +1005,7 @@
    "tags": [],
    "kcal": 450,
    "protein": 18,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "khichdi",
@@ -1022,7 +1022,7 @@
    "tags": [],
    "kcal": 380,
    "protein": 14,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "kadhi",
@@ -1039,7 +1039,7 @@
    "tags": [],
    "kcal": 420,
    "protein": 11,
-   "from": 12
+   "lunch": true
   },
   {
    "id": "hotchoc",
@@ -2325,7 +2325,7 @@
    "cat": "pizza",
    "prep": 15,
    "eat": 18,
-   "from": 12,
+   "lunch": true,
    "groups": [
     {
      "k": "crust",

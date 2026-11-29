@@ -107,7 +107,8 @@
       let t = KC.MENU.find((x) => x.id === i.id);
       if (!t) { t = { id: i.id, veg: true }; KC.MENU.push(t); }
       Object.assign(t, { name: i.name, kn: i.nameKn || t.kn, desc: i.desc || t.desc || '', price: rupees(i.pricePaise), was: i.wasPricePaise == null ? undefined : rupees(i.wasPricePaise), cat: i.cat, veg: i.veg !== undefined ? i.veg : t.veg,
-        prep: i.prep, eat: i.eat, pack: !!i.pack, spice: i.spice === undefined ? t.spice : i.spice, allergens: i.allergens || t.allergens || [], pop: i.popular, chef: i.chefPick });
+        prep: i.prep, eat: i.eat, pack: !!i.pack, spice: i.spice === undefined ? t.spice : i.spice, allergens: i.allergens || t.allergens || [], pop: i.popular, chef: i.chefPick,
+        tags: i.tags || [], kcal: i.kcal == null ? null : i.kcal, protein: i.protein == null ? null : i.protein, lunch: !!i.lunch });
     }
     for (let k = KC.MENU.length - 1; k >= 0; k--) if (!seen.has(KC.MENU[k].id)) KC.MENU.splice(k, 1);   // taken off the menu on the server
   }
@@ -328,7 +329,7 @@
       if (menu) menu.items.forEach((i) => { if (i.soldOut) d.soldOut[i.id] = i.backAt || 'Sold out'; if (i.pack) d.supply[i.id] = { stock: i.stock || 0, batch: '', made: 0, shelf: 999 }; });
       const st = (menu && menu.settings) || {};
       d.settings = Object.assign({}, d.settings, { speed: 1, serverUp: st.ordersOpen !== false && !G.offline }, st.cafe ? { cafe: st.cafe } : {}, st.gstRate != null ? { gstRate: st.gstRate } : {}, st.gstMode ? { gstMode: st.gstMode } : {},
-        st.banStart != null ? { banStart: st.banStart } : {}, st.googleReviewUrl != null ? { googleReviewUrl: st.googleReviewUrl } : {});
+        st.banStart != null ? { banStart: st.banStart } : {}, st.googleReviewUrl != null ? { googleReviewUrl: st.googleReviewUrl } : {}, st.lunchFrom != null ? { lunchFrom: st.lunchFrom } : {});
       d.orders = [...G.orders.values()].sort((a, b) => a.createdAt - b.createdAt); d.bills = Object.values(G.bills);
     });
   }

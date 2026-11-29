@@ -118,14 +118,23 @@ function buildView(open: OpenOrder[], row: OrderRow, itemRows: Array<Record<stri
 type Priced = { r: Resolved; qty: number };
 
 /** Looks up and prices every line. Throws 400 for ids that don't exist and 409 (with the list) for dishes that can't be served right now. */
+/** Whether lunch dishes can be ordered now: the café's local hour against the owner's lunchFrom setting (default 12). */
+export async function lunchOpen(db: Db | Tx): Promise<boolean> {
+  const r = await db.query<{ h: number; v: unknown }>("select extract(hour from now() at time zone (select timezone from venue where id = 1))::int h, (select value from setting where key = 'lunchFrom') v");
+  const from = Number(r.rows[0]?.v ?? 12);
+  return r.rows[0]!.h >= (Number.isFinite(from) ? from : 12);
+}
+
 async function priceCart(c: Tx, cart: CartLine[]): Promise<Priced[]> {
   const cat = await loadCatalog(c);
+  const lunch = await lunchOpen(c);
   const priced: Priced[] = []; const unavailable: Array<{ id: string; name: string; reason: string }> = [];
   for (const l of cart) {
     const r = resolveItem(l.id, cat);
     if (!r) throw bad('unknown_item', 'One of the items is not on the menu', { id: l.id });
     if (!r.active) { unavailable.push({ id: r.id, name: r.name, reason: 'not_on_menu' }); continue; }
     if (r.soldOut) { unavailable.push({ id: r.id, name: r.name, reason: 'sold_out' }); continue; }
+    if (r.lunch && !lunch) { unavailable.push({ id: r.id, name: r.name, reason: 'lunch_only' }); continue; }
     priced.push({ r, qty: l.qty });
   }
   // packaged goods: lock the stock rows in a fixed order so two orders cannot deadlock, then check
@@ -201,12 +210,13 @@ export async function placeOrder(db: Db, input: OrderInput): Promise<{ id: strin
 export async function quote(db: Db, rawItems: unknown, kind: string) {
   const items = cleanCart(rawItems);
   const cat = await loadCatalog(db);
+  const lunch = await lunchOpen(db);
   const lines: Array<{ id: string; name: string; detail: string; qty: number; unitPaise: number; ok: boolean; reason?: string }> = [];
   const load: LoadItem[] = []; let total = 0; const eat: Array<{ eat: number }> = [];
   for (const l of items) {
     const r = resolveItem(l.id, cat);
     if (!r) throw bad('unknown_item', 'One of the items is not on the menu', { id: l.id });
-    let ok = r.active && !r.soldOut; let reason = !r.active ? 'not_on_menu' : r.soldOut ? 'sold_out' : undefined;
+    let ok = r.active && !r.soldOut && !(r.lunch && !lunch); let reason = !r.active ? 'not_on_menu' : r.soldOut ? 'sold_out' : r.lunch && !lunch ? 'lunch_only' : undefined;
     if (ok && r.pack) { const s = await db.query<{ stock: number }>('select stock from pack_stock where item_id = $1', [r.id]); if (!s.rows[0] || s.rows[0].stock < l.qty) { ok = false; reason = 'out_of_stock'; } }
     lines.push({ id: r.id, name: r.name, detail: r.custom ? r.desc : '', qty: l.qty, unitPaise: r.price, ok, ...(reason ? { reason } : {}) });
     if (!ok) continue;

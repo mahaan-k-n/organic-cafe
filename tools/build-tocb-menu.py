@@ -214,7 +214,7 @@ for cat, rows in M.items():
               'prep': prep, 'eat': eat, 'allergens': [ALG[f] for f in flags if f in ALG], 'tags': [TAG[f] for f in flags if f in TAG]}
         if 'P' in flags: it['pop'] = True
         if kcal is not None: it['kcal'] = kcal; it['protein'] = prot
-        if cat in LUNCH: it['from'] = 12
+        if cat in LUNCH: it['lunch'] = True
         if cat in ('bake',): it['pack'] = True; it['est'] = True
         if cat == 'addon': it['prep'] = 0
         menu.append(it)
@@ -225,7 +225,7 @@ labels = {t: ('Ground ' if t[0] == 'G' else 'First floor ') + str(int(t[1:])) fo
 builders = {
  'pizza': {
   'name': 'Your Pizza', 'title': 'Build your pizza (9")', 'blurb': 'Pick the crust, one sauce and up to five toppings. Hand-rolled and oven-fired.',
-  'cat': 'pizza', 'prep': 15, 'eat': 18, 'from': 12,
+  'cat': 'pizza', 'prep': 15, 'eat': 18, 'lunch': True,
   'groups': [
    {'k': 'crust', 'label': 'Crust', 'one': True, 'base': True, 'def': 'wheat', 'opts': [
      {'k': 'wheat', 'n': 'Whole wheat thin crust', 'p': 450}, {'k': 'sour', 'n': 'Sourdough crust', 'p': 495}]},
