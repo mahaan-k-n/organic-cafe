@@ -1,7 +1,8 @@
-/* TOCB · "make it your way" builders (dosa, coffee, sandwich).
+/* TOCB · "make it your way" builders (pizza and paratha for TOCB; dosa, coffee and sandwich kept for the Kaadu engine).
    Choices live in the item id (see KC.BUILDERS in core.js); this file draws the live picture and the option chips.
    Loaded before the page script: nothing here touches page globals until a function is called. */
-const BKEYS = ['dosa', 'coffee', 'sandwich'];
+// The builders the server offers, in its order, that have a drawing here.
+const bKeys = () => Object.keys(KC.BUILDERS).filter(k => BSTAGE[k]);
 const bsel = {};
 let bCur = null, bShown = null;
 const bCfg = k => KC.BUILDERS[k];
@@ -34,6 +35,8 @@ const bOn = (sel, g, k) => { const v = sel[g]; return Array.isArray(v) ? v.inclu
 const B_MINI = {
   dosa: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#E3E8E4" stroke="#B7BFB9"/><rect x="5" y="12" width="24" height="9" rx="4.5" fill="#E0A54A" transform="rotate(-8 17 17)"/><circle cx="28" cy="16" r="3" fill="#F2D56B"/></svg>',
   coffee: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="28" rx="13" ry="3" fill="#E3E8E4" stroke="#B7BFB9"/><path d="M7 11h18l-2 14q-.3 2-2.5 2h-9q-2.2 0-2.5-2z" fill="#F7F4EC" stroke="#B7BFB9"/><path d="M8.2 13h15.6l-.8 6H9z" fill="#6B3F22"/><path d="M25 14q6 0 5 5t-6 4" fill="none" stroke="#B7BFB9" stroke-width="2"/></svg>',
+  pizza: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#D9A55B" stroke="#B9822F"/><circle cx="17" cy="17" r="12" fill="#C8453A"/><circle cx="12" cy="13" r="2.4" fill="#F8E08A"/><circle cx="21" cy="12" r="2" fill="#6FA34A"/><circle cx="20" cy="21" r="2.4" fill="#F8E08A"/><circle cx="12" cy="21" r="2" fill="#3C3A2E"/></svg>',
+  paratha: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#E3E8E4" stroke="#B7BFB9"/><circle cx="16" cy="18" r="12" fill="#E7C383" stroke="#C99A55"/><circle cx="12" cy="15" r="2.2" fill="#B9822F" opacity=".6"/><circle cx="20" cy="21" r="2" fill="#B9822F" opacity=".6"/><rect x="15" y="12" width="7" height="5" rx="1.2" fill="#F7E27A"/></svg>',
   sandwich: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="22" width="24" height="6" rx="3" fill="#D9B77A"/><rect x="6" y="18" width="22" height="4" rx="1" fill="#F2C94C"/><rect x="6" y="15" width="22" height="3" rx="1.5" fill="#7FB069"/><path d="M5 15q0-9 12-9t12 9z" fill="#D9B77A"/></svg>'
 };
 function bCard(key) {
@@ -42,8 +45,12 @@ function bCard(key) {
     <p class="cb-inc">${state.lang === 'kn' ? B.blurbKn : B.blurb}</p>
     <div class="item-foot"><span class="item-price num">${t('From {p}', { p: inr(from) })}</span><button type="button" class="btn-gold press" data-action="build" data-id="${key}" aria-label="${state.lang === 'kn' ? B.titleKn : B.title}">${t('Build')}</button></div></article>`;
 }
-function buildRow() {
-  return `<section class="combos" aria-labelledby="mk-h"><div class="cb-head"><h2 class="sec-label" id="mk-h">${t('Make it your way')}</h2><span class="cb-note">${t('Build it and watch it come together')}</span></div><div class="cb-scroll">${BKEYS.map(bCard).join('')}</div></section>`;
+// cat 'all' shows every builder; a category chip shows the builders that belong to it (TOCB's Pizza chip is only a builder).
+const bKeysFor = cat => bKeys().filter(k => cat === 'all' || KC.BUILDERS[k].cat === cat);
+function buildRow(cat = 'all') {
+  const keys = bKeysFor(cat);
+  if (!keys.length) return '';
+  return `<section class="combos" aria-labelledby="mk-h"><div class="cb-head"><h2 class="sec-label" id="mk-h">${t('Make it your way')}</h2><span class="cb-note">${t('Build it and watch it come together')}</span></div><div class="cb-scroll">${keys.map(bCard).join('')}</div></section>`;
 }
 
 /* ───────── screen ───────── */
@@ -259,5 +266,70 @@ BSTAGE.sandwich = {
       if (isNew && first) bAnim(g.firstChild, [{ opacity: 0, transform: 'translateY(-60px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: order * 90, fill: 'backwards' });
       y -= (h - 2); order++;
     });
+  }
+};
+
+
+/* ───────── PIZZA (TOCB) ───────── */
+// Scattered places for up to five toppings: each topping gets its own ring of pieces so the picture changes as you pick.
+const P_SPOTS = [[-48,-30],[-12,-54],[30,-40],[52,-6],[36,34],[2,52],[-36,40],[-56,8],[-20,-12],[16,10],[-8,24],[24,-18]];
+const P_TOP = {
+  zucchini: (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="#9CC26B" stroke="#5E8A3F" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="#E9F1C8"/>`,
+  spinach: (x, y) => `<path d="M${x - 7} ${y} q7 -10 14 0 q-7 8 -14 0z" fill="#3F7A3A"/>`,
+  peppers: (x, y) => `<path d="M${x - 7} ${y + 3} q7 -12 14 0" fill="none" stroke="#E2563B" stroke-width="4" stroke-linecap="round"/>`,
+  mushroom: (x, y) => `<path d="M${x - 7} ${y} q7 -11 14 0z" fill="#C9A98A" stroke="#8E6E52"/><rect x="${x - 2}" y="${y}" width="4" height="5" fill="#E8D8C4"/>`,
+  onion: (x, y) => `<path d="M${x - 7} ${y} q7 -9 14 0" fill="none" stroke="#C99BCB" stroke-width="3" stroke-linecap="round"/>`,
+  babycorn: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="3.5" fill="#F2D05A" stroke="#C9A52A" transform="rotate(${(x * 7) % 90} ${x} ${y})"/>`,
+  broccoli: (x, y) => `<circle cx="${x - 3}" cy="${y - 2}" r="4" fill="#4E8A3A"/><circle cx="${x + 3}" cy="${y - 2}" r="4" fill="#5E9A47"/><circle cx="${x}" cy="${y - 5}" r="4" fill="#4E8A3A"/>`,
+  paneer: (x, y) => `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="#FBF4E3" stroke="#D9CFB2"/>`,
+  tofu: (x, y) => `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="1" fill="#F1E3B8" stroke="#C9B37A"/>`,
+  jalapeno: (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="#6FA34A" stroke="#4E7A33"/><circle cx="${x}" cy="${y}" r="1.6" fill="#DDEBC2"/>`,
+  olives: (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="#3C3A2E"/><circle cx="${x}" cy="${y}" r="1.8" fill="#9A9A7A"/>`,
+  corn: (x, y) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#FBE27A" stroke="#E0B53A"/><circle cx="${x + 6}" cy="${y + 3}" r="3.4" fill="#FBE27A" stroke="#E0B53A"/>`,
+};
+BSTAGE.pizza = {
+  svg: () => `<svg viewBox="0 0 320 250" role="img" aria-label="" style="overflow:visible">
+  <defs><radialGradient id="bpz" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#E9BE72"/><stop offset="1" stop-color="#C98F3C"/></radialGradient>
+  <clipPath id="bpzl"><rect x="0" y="0" width="160" height="250"/></clipPath><clipPath id="bpzr"><rect x="160" y="0" width="160" height="250"/></clipPath></defs>
+  <ellipse cx="160" cy="132" rx="146" ry="104" fill="#8E6A45"/><ellipse cx="160" cy="128" rx="146" ry="104" fill="#B88A5A"/>
+  <g id="pz-base" style="transform-box:fill-box;transform-origin:center"><circle cx="160" cy="128" r="96" fill="url(#bpz)" stroke="#A8732E" stroke-width="2"/>
+    <g id="pz-grain">${[[118,70],[204,82],[92,140],[226,160],[150,212],[188,48]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="1.6" fill="#8E5F36" opacity=".55"/>`).join('')}</g>
+    <circle id="pz-red" cx="160" cy="128" r="82" fill="#C8453A"/>
+    <circle id="pz-green" cx="160" cy="128" r="82" fill="#5E8A3F"/>
+    <g id="pz-half"><circle cx="160" cy="128" r="82" fill="#C8453A" clip-path="url(#bpzl)"/><circle cx="160" cy="128" r="82" fill="#5E8A3F" clip-path="url(#bpzr)"/></g>
+    <g fill="#F8E7A8" opacity=".85">${[[130,100],[186,96],[120,150],[170,140],[200,170],[146,182],[204,120]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="15" ry="10"/>`).join('')}</g>
+  </g>
+  <g id="pz-tops"></g></svg>`,
+  update(svg, sel, changed, first) {
+    const $s = id => svg.querySelector('#' + id), anim = !first;
+    $s('pz-grain').style.opacity = sel.crust === 'wheat' ? 1 : 0;
+    $s('pz-base').querySelector('circle').setAttribute('r', sel.crust === 'sour' ? 100 : 96);
+    $s('pz-red').style.opacity = sel.sauce === 'marinara' ? 1 : 0; $s('pz-green').style.opacity = sel.sauce === 'pesto' ? 1 : 0; $s('pz-half').style.opacity = sel.sauce === 'half' ? 1 : 0;
+    if (first || (anim && changed === 'crust')) bAnim($s('pz-base'), [{ transform: 'scale(.6) rotate(-30deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700 });
+    const host = $s('pz-tops'), have = new Set([...host.children].map(g => g.dataset.k));
+    host.querySelectorAll('g[data-k]').forEach(g => { if (!sel.top.includes(g.dataset.k)) g.remove(); });
+    sel.top.forEach((k, i) => {
+      if (have.has(k) || !P_TOP[k]) return;
+      const g = svgEl('g', { 'data-k': k }, P_SPOTS.filter((_, j) => j % 5 === i % 5 || j % 6 === (i + 2) % 6).map(([dx, dy]) => P_TOP[k](160 + dx + (i * 5) % 11, 128 + dy + (i * 3) % 9)).join(''));
+      host.appendChild(g);
+      if (anim) bAnim(g, [{ opacity: 0, transform: 'translateY(-26px)' }, { opacity: 1, transform: 'none' }], { duration: 520 });
+    });
+  }
+};
+
+/* ───────── PARATHA (TOCB) ───────── */
+const R_FILL = { paneer: '#FBF4E3', potato: '#E9C24A', gobi: '#F3EDDA', methi: '#5E8A3F', onion: '#C99BCB' };
+BSTAGE.paratha = {
+  svg: () => `<svg viewBox="0 0 320 250" role="img" aria-label="" style="overflow:visible">
+  <ellipse cx="160" cy="135" rx="150" ry="102" fill="#E3E8E4" stroke="#B7BFB9" stroke-width="2"/><ellipse cx="160" cy="135" rx="132" ry="86" fill="none" stroke="rgba(31,58,43,.14)"/>
+  <g><circle cx="262" cy="66" r="25" fill="#E8ECE8" stroke="#B7BFB9"/><circle cx="262" cy="66" r="21" fill="#FBFAF4"/><circle cx="66" cy="70" r="20" fill="#E8ECE8" stroke="#B7BFB9"/><circle cx="66" cy="70" r="16" fill="#B0402F"/></g>
+  <g id="pr-bread" style="transform-box:fill-box;transform-origin:center"><ellipse cx="158" cy="142" rx="92" ry="70" fill="#E7C383" stroke="#C99A55" stroke-width="2"/>
+    ${[[118,112],[176,104],[204,150],[132,170],[164,140],[110,148],[190,178],[150,190]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="${6 + (x % 5)}" ry="${4 + (y % 3)}" fill="#A8732E" opacity=".55"/>`).join('')}
+    <g id="pr-fill">${[[140,124],[178,130],[150,160],[188,158],[124,146]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" opacity=".85"/>`).join('')}</g>
+    <g transform="rotate(-8 166 128)"><rect x="150" y="118" width="30" height="18" rx="3" fill="#F7E27A" stroke="#D8B94A"/><rect x="153" y="121" width="13" height="3" rx="1.5" fill="#FFF6BF"/></g></g></svg>`,
+  update(svg, sel, changed, first) {
+    const $s = id => svg.querySelector('#' + id);
+    $s('pr-fill').querySelectorAll('circle').forEach(c => c.setAttribute('fill', R_FILL[sel.fill] || '#E9C24A'));
+    if (first || changed === 'fill') bAnim($s('pr-bread'), [{ transform: 'scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 640 });
   }
 };

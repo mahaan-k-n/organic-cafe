@@ -81,7 +81,26 @@
     drivers: r.drivers || 0, rating: r.rating || 0, reviews: r.reviews || 0, redeemed: r.redeemed || 0, customers: r.customers || 0 });
 
   // Server menu → core's MENU (edited in place, because the screens hold references to it)
+  const refill = (obj, src) => { Object.keys(obj).forEach((k) => delete obj[k]); Object.assign(obj, src); };
+  function syncShape(m) {                                // the café's own categories and builders replace the engine's sample ones
+    if (Array.isArray(m.categories) && m.categories.length) refill(KC.CATS, Object.assign(Object.fromEntries(m.categories.map((c) => [c.id, c.name])), m.sets && m.sets.length ? { combo: KC.CATS.combo || 'Combos' } : {}));
+    if (m.builders) refill(KC.BUILDERS, m.builders);
+    if (m.thali === null) refill(KC.THALI, {});
+    else if (m.thali) refill(KC.THALI, m.thali);
+    if (m.sets) KC.SETS.splice(0, KC.SETS.length, ...m.sets.map((x) => ({ id: x.id, name: x.name, desc: x.desc, price: rupees(x.pricePaise), prep: x.prep, eat: x.eat })));
+  }
+  // Place names come from the server ("Ground 3"); the engine's own guess is the fallback.
+  const LABELS = {}; const baseLabel = KC.label;
+  KC.label = (p) => LABELS[p] || baseLabel(p);
+  if (R.place && R.placeLabel) LABELS[R.place] = R.placeLabel;
+  function syncPlaces(places) {
+    const tables = places.filter((p) => p.kind === 'table').map((p) => p.id), bays = places.filter((p) => p.kind === 'bay').map((p) => p.id);
+    places.forEach((p) => { if (p.label) LABELS[p.id] = p.label; });
+    if (tables.length) KC.TABLES.splice(0, KC.TABLES.length, ...tables);
+    KC.BAYS.splice(0, KC.BAYS.length, ...bays);
+  }
   function syncMenu(m) {
+    syncShape(m);
     const seen = new Set();
     for (const i of m.items) {
       seen.add(i.id);
@@ -106,6 +125,7 @@
     const byId = new Map();
     for (const v of ((orders && orders.orders) || []).concat((open && open.orders) || [])) byId.set(v.id, v);   // today's list plus anything still open from an earlier day
     const list = [...byId.values()].map(mapOrder).sort((a, b) => a.createdAt - b.createdAt);
+    if (floor && floor.places) syncPlaces(floor.places);
     S.floorv = floor || S.floorv; S.supplyv = (supply && supply.items) || S.supplyv; S.busesv = (buses && buses.buses) || S.busesv; S.rushv = rush || S.rushv; S.overviewv = overview || S.overviewv;
     if (report) S.report = mapReport(report); if (forecast) S.forecast = forecast; if (drivers) S.drivers = drivers.drivers; if (reviews) S.reviews = reviews;
     KC.tx((d) => {

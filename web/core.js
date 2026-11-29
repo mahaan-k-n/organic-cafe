@@ -144,7 +144,7 @@
       price: picked.reduce((s, x) => s + x.p, 0), cat: B.cat, veg: picked.every(x => x.veg !== false), prep: B.prep + Math.floor(extras / 2), eat: B.eat };
   }
   const byId = id => MENU.find(m => m.id === id) || SETS.find(s => s.id === id) || thaliItem(id) || buildItem(id);
-  const label = p => p === 'GRP' ? 'Group area' : p === 'CTR' ? 'Counter' : p[0] === 'T' ? 'Table ' + p.slice(1) : 'Parking ' + p;
+  const label = p => p === 'GRP' ? 'Group area' : p === 'CTR' || p === 'COUNTER' ? 'Counter' : p[0] === 'T' ? 'Table ' + p.slice(1) : /^G\d+$/.test(p) ? 'Ground ' + (+p.slice(1)) : /^F\d+$/.test(p) ? 'First floor ' + (+p.slice(1)) : 'Parking ' + p;
 
   const day = () => new Date().toDateString();
   function fresh() {
@@ -182,7 +182,8 @@
   // ── kitchen load model: two lines, so a coffee never waits behind a dosa queue ──
   const LINES = { k: 3, b: 1 };   // stations: 3 on the main kitchen line, 1 on the bar/dessert line
   const STATIONS = LINES.k;
-  const lineOf = id => { const m = byId(id); return m && (m.cat === 'bev' || m.cat === 'dessert') ? 'b' : 'k'; };
+  const BAR_CATS = ['bev', 'dessert', 'hot', 'coffee', 'juice', 'bake'];   // TOCB: drinks and bakes go to the bar line
+  const lineOf = id => { const m = byId(id); return m && BAR_CATS.includes(m.cat) ? 'b' : 'k'; };
   const batchFactor = 0.12, singleFactor = 0.35;
   function workOf(items, batch) {
     const w = { k: 0, b: 0 };

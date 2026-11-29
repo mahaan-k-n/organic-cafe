@@ -15,7 +15,8 @@ export type Catalog = {
   items: Map<string, Resolved>;
   sets: Map<string, Resolved>;
   builders: Record<string, Builder>;
-  thali: Thali;
+  /** The build-your-own thali; a café without one (TOCB sells a fixed thali) has none. */
+  thali: Thali | null;
 };
 
 const rupees = (n: number | undefined) => Math.round((n ?? 0) * 100);
@@ -39,7 +40,6 @@ export async function loadCatalog(db: Db | Tx): Promise<Catalog> {
   const builders: Record<string, Builder> = {};
   let thali: Thali | null = null;
   for (const r of bd.rows) { if (r.key === 'thali') thali = r.def as Thali; else builders[r.key] = r.def as Builder; }
-  if (!thali) throw new Error('thali definition missing: run npm run seed');
   return { items, sets, builders, thali };
 }
 
@@ -87,5 +87,5 @@ function buildItem(id: string, B: Record<string, Builder>): Resolved | undefined
 
 /** The single place an id becomes a priced item. The client never sends a price; it only names what it wants. */
 export function resolveItem(id: string, c: Catalog): Resolved | undefined {
-  return c.items.get(id) ?? c.sets.get(id) ?? thaliItem(id, c.thali) ?? buildItem(id, c.builders);
+  return c.items.get(id) ?? c.sets.get(id) ?? (c.thali ? thaliItem(id, c.thali) : undefined) ?? buildItem(id, c.builders);
 }

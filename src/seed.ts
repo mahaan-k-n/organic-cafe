@@ -43,7 +43,7 @@ export async function seedMenu(db: Db, file: URL | string = MENU_FILE): Promise<
     for (const b of m.bays ?? []) await c.query("insert into place (id, kind, label, sort) values ($1, 'bay', $2, $3) on conflict (id) do nothing", [b, 'Parking ' + b, n++]);
     for (const [id, kind, label] of m.extraPlaces ?? [['COUNTER', 'counter', 'Counter']]) await c.query('insert into place (id, kind, label, sort) values ($1, $2, $3, $4) on conflict (id) do nothing', [id, kind, label, n++]);
     for (const [k, v] of Object.entries(m.builders)) await c.query('insert into builder_def (key, def) values ($1, $2) on conflict (key) do nothing', [k, JSON.stringify(v)]);
-    await c.query("insert into builder_def (key, def) values ('thali', $1) on conflict (key) do nothing", [JSON.stringify(m.thali)]);
+    if (m.thali) await c.query("insert into builder_def (key, def) values ('thali', $1) on conflict (key) do nothing", [JSON.stringify(m.thali)]);
     // opening stock for counted goods (bakery, shop); the counter keeps it current after that
     for (const [id, stock, batch, shelf] of m.stock ?? [])
       await c.query('insert into pack_stock (item_id, stock, batch, shelf_days, made_on) values ($1,$2,$3,$4,current_date) on conflict (item_id) do nothing', [id, stock, batch, shelf]);

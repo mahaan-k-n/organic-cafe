@@ -1,1218 +1,2575 @@
 {
  "cats": {
-  "si": "South Indian",
-  "meals": "Meals & rice",
-  "bev": "Beverages",
-  "snack": "Snacks",
-  "dessert": "Desserts",
-  "pack": "Made by us · to go",
-  "combo": "Combos"
+  "eggs": "Free-range eggs",
+  "bfast": "Veg & vegan breakfast",
+  "bowl": "Smoothie bowls",
+  "sand": "Sandwiches & toasts",
+  "salad": "Salads",
+  "soup": "Soups",
+  "med": "Mediterranean",
+  "small": "Small plates",
+  "large": "Large plates",
+  "pizza": "Pizza",
+  "rice": "Rice bowls",
+  "hot": "Tea, lattes & shakes",
+  "coffee": "Coffee",
+  "juice": "Juices, mocktails & ferments",
+  "bake": "Bakery",
+  "addon": "Add-ons"
  },
  "menu": [
   {
-   "id": "idli",
-   "name": "Idli Sambar",
-   "desc": "2 soft rice cakes with sambar & 2 chutneys",
-   "price": 80,
-   "cat": "si",
-   "veg": true,
-   "prep": 4,
-   "eat": 10,
-   "allergens": [],
-   "spice": 1,
-   "pop": true,
-   "kn": "ಇಡ್ಲಿ ಸಾಂಬಾರ್"
-  },
-  {
-   "id": "vada",
-   "name": "Medu Vada",
-   "desc": "2 crispy vadas with sambar & coconut chutney",
-   "price": 70,
-   "cat": "si",
-   "veg": true,
-   "prep": 5,
-   "eat": 8,
-   "allergens": [],
-   "spice": 1,
-   "kn": "ಮೆದು ವಡೆ"
-  },
-  {
-   "id": "masala",
-   "name": "Masala Dosa",
-   "desc": "Crispy dosa with spiced potato filling & chutneys",
-   "price": 110,
-   "cat": "si",
-   "veg": true,
-   "prep": 8,
-   "eat": 12,
-   "allergens": [
-    "dairy"
-   ],
-   "spice": 2,
-   "pop": true,
-   "kn": "ಮಸಾಲೆ ದೋಸೆ"
-  },
-  {
-   "id": "ghee",
-   "name": "Ghee Roast Dosa",
-   "desc": "Rich, crisp and golden",
-   "price": 120,
-   "cat": "si",
-   "veg": true,
-   "prep": 8,
-   "eat": 12,
-   "allergens": [
-    "dairy"
-   ],
-   "spice": 1,
-   "kn": "ತುಪ್ಪದ ರೋಸ್ಟ್ ದೋಸೆ"
-  },
-  {
-   "id": "eggdosa",
-   "name": "Egg Dosa",
-   "desc": "Crisp dosa with a spiced egg spread",
-   "price": 120,
-   "cat": "si",
+   "id": "ros",
+   "name": "Ros Omelette",
+   "desc": "Indian-style omelette served with spiced tomato sauce.",
+   "price": 200,
+   "cat": "eggs",
    "veg": false,
-   "prep": 8,
-   "eat": 12,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [
+    "egg"
+   ],
+   "tags": [],
+   "kcal": 250,
+   "protein": 14
+  },
+  {
+   "id": "eggsway",
+   "name": "Eggs Your Way",
+   "desc": "Eggs cooked to order (boiled, scrambled or fried), served with bread and butter.",
+   "price": 180,
+   "cat": "eggs",
+   "veg": false,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [
+    "egg",
+    "gluten",
+    "dairy"
+   ],
+   "tags": []
+  },
+  {
+   "id": "ftoast",
+   "name": "French Toast",
+   "desc": "Bread soaked in egg and cinnamon, fried, served with syrup.",
+   "price": 200,
+   "cat": "eggs",
+   "veg": false,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [
+    "egg",
+    "gluten",
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 320,
+   "protein": 10
+  },
+  {
+   "id": "omelette",
+   "name": "Omelettes Your Way",
+   "desc": "3-egg Spanish, masala, or mushroom, bell pepper and cheese omelette.",
+   "price": 180,
+   "cat": "eggs",
+   "veg": false,
+   "prep": 10,
+   "eat": 15,
    "allergens": [
     "egg",
     "dairy"
    ],
-   "spice": 1,
-   "kn": "ಮೊಟ್ಟೆ ದೋಸೆ"
+   "tags": []
   },
   {
-   "id": "benne",
-   "name": "Benne Dosa",
-   "desc": "Butter dosa, golden and crisp, Davangere style",
-   "price": 120,
-   "cat": "si",
+   "id": "pancakes",
+   "name": "Pan Cakes",
+   "desc": "Fluffy pancakes made from ragi or oat flour.",
+   "price": 180,
+   "cat": "eggs",
+   "veg": false,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [
+    "egg",
+    "gluten"
+   ],
+   "tags": [
+    "vegan-option"
+   ],
+   "kcal": 280,
+   "protein": 8
+  },
+  {
+   "id": "shakshouka",
+   "name": "Shakshouka",
+   "desc": "Poached eggs in a spicy tomato and pepper sauce.",
+   "price": 220,
+   "cat": "eggs",
+   "veg": false,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [
+    "egg"
+   ],
+   "tags": [],
+   "pop": true,
+   "kcal": 220,
+   "protein": 13
+  },
+  {
+   "id": "tocbbf",
+   "name": "TOCB Breakfast",
+   "desc": "A new, special spread curated every day.",
+   "price": 260,
+   "cat": "eggs",
+   "veg": false,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [
+    "egg",
+    "dairy",
+    "gluten"
+   ],
+   "tags": [],
+   "kcal": 180,
+   "protein": 5
+  },
+  {
+   "id": "akoori",
+   "name": "Akoori on Toast",
+   "desc": "Parsi-style scrambled eggs with spices on toast.",
+   "price": 200,
+   "cat": "eggs",
+   "veg": false,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [
+    "egg",
+    "gluten"
+   ],
+   "tags": [],
+   "kcal": 290,
+   "protein": 14
+  },
+  {
+   "id": "dosa",
+   "name": "Dosa / Pesarettu",
+   "desc": "Thin South Indian crepes made from lentil batter.",
+   "price": 180,
+   "cat": "bfast",
+   "veg": true,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 180,
+   "protein": 5
+  },
+  {
+   "id": "idli",
+   "name": "Thatte / Button Idli",
+   "desc": "Steamed South Indian red or white rice and lentil cakes.",
+   "price": 180,
+   "cat": "bfast",
+   "veg": true,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 150,
+   "protein": 5
+  },
+  {
+   "id": "muesli",
+   "name": "Muesli Bowl",
+   "desc": "Organic in-house muesli with honey, milk, fresh fruits and nuts.",
+   "price": 240,
+   "cat": "bfast",
+   "veg": true,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [
+    "dairy",
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 420,
+   "protein": 12
+  },
+  {
+   "id": "fruitbowl",
+   "name": "Assorted Fruit Bowl",
+   "desc": "Seasonal fruit medley, refreshing and vitamin-rich.",
+   "price": 200,
+   "cat": "bfast",
+   "veg": true,
+   "prep": 10,
+   "eat": 15,
+   "allergens": [],
+   "tags": [
+    "vegan",
+    "seasonal"
+   ],
+   "kcal": 180,
+   "protein": 3
+  },
+  {
+   "id": "protbrew",
+   "name": "Protein Brew",
+   "desc": "High-protein smoothie with peanut butter, protein mix, granola, cacao nibs and cold brew.",
+   "price": 280,
+   "cat": "bowl",
+   "veg": true,
+   "prep": 6,
+   "eat": 12,
+   "allergens": [
+    "dairy",
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 450,
+   "protein": 22
+  },
+  {
+   "id": "avolicious",
+   "name": "Avo-licious",
+   "desc": "Avocado, coconut and in-house protein mix.",
+   "price": 280,
+   "cat": "bowl",
+   "veg": true,
+   "prep": 6,
+   "eat": 12,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 400,
+   "protein": 18
+  },
+  {
+   "id": "dragon",
+   "name": "Dragon Bloom",
+   "desc": "Dragon fruit purée topped with nuts, seeds and granola.",
+   "price": 280,
+   "cat": "bowl",
+   "veg": true,
+   "prep": 6,
+   "eat": 12,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 360,
+   "protein": 9
+  },
+  {
+   "id": "gutglow",
+   "name": "Gut Glow",
+   "desc": "Papaya, tahini, flaxseeds and granola for digestive health.",
+   "price": 280,
+   "cat": "bowl",
+   "veg": true,
+   "prep": 6,
+   "eat": 12,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 340,
+   "protein": 8
+  },
+  {
+   "id": "cacao",
+   "name": "Cacao",
+   "desc": "Smooth cacao blend topped with nibs, nuts or seeds.",
+   "price": 280,
+   "cat": "bowl",
+   "veg": true,
+   "prep": 6,
+   "eat": 12,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 380,
+   "protein": 10
+  },
+  {
+   "id": "detox",
+   "name": "Detox Elixir",
+   "desc": "Musk melon with organic spirulina and alkaline matcha.",
+   "price": 280,
+   "cat": "bowl",
+   "veg": true,
+   "prep": 6,
+   "eat": 12,
+   "allergens": [],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 220,
+   "protein": 7
+  },
+  {
+   "id": "club",
+   "name": "Club Croissant",
+   "desc": "Layered croissant sandwich with veggies, cheese and egg (optional).",
+   "price": 240,
+   "cat": "sand",
    "veg": true,
    "prep": 8,
    "eat": 12,
    "allergens": [
-    "dairy"
-   ],
-   "spice": 0,
-   "chef": true,
-   "kn": "ಬೆಣ್ಣೆ ದೋಸೆ"
-  },
-  {
-   "id": "pongal",
-   "name": "Ven Pongal",
-   "desc": "Soft rice & moong dal, ghee, pepper & cashews",
-   "price": 90,
-   "cat": "si",
-   "veg": true,
-   "prep": 5,
-   "eat": 10,
-   "allergens": [
+    "gluten",
     "dairy",
-    "nuts"
+    "egg"
    ],
-   "spice": 1,
-   "kn": "ವೆನ್ ಪೊಂಗಲ್"
+   "tags": [],
+   "kcal": 400,
+   "protein": 12
   },
   {
-   "id": "mysore",
-   "name": "Mysore Masala Dosa",
-   "desc": "Spicy red chutney inside, potato masala",
-   "price": 130,
-   "cat": "si",
+   "id": "spinach",
+   "name": "Spinach Corn & Bell Peppers",
+   "desc": "Multigrain bread filled with spinach, sweet corn and roasted bell peppers.",
+   "price": 220,
+   "cat": "sand",
    "veg": true,
-   "prep": 9,
+   "prep": 8,
    "eat": 12,
-   "allergens": [
-    "dairy"
-   ],
-   "spice": 3,
-   "chef": true,
-   "kn": "ಮೈಸೂರು ಮಸಾಲೆ ದೋಸೆ"
-  },
-  {
-   "id": "idlighee",
-   "name": "Ghee Podi Idli",
-   "desc": "3 idlis tossed in gunpowder podi & ghee",
-   "price": 100,
-   "cat": "si",
-   "veg": true,
-   "prep": 5,
-   "eat": 10,
-   "allergens": [
-    "dairy",
-    "peanuts"
-   ],
-   "spice": 2,
-   "kn": "ತುಪ್ಪ ಪೊಡಿ ಇಡ್ಲಿ"
-  },
-  {
-   "id": "minimeals",
-   "name": "Mini Meals",
-   "desc": "Rice, sambar, rasam, 2 curries, curd, payasam",
-   "price": 150,
-   "cat": "meals",
-   "veg": true,
-   "prep": 6,
-   "eat": 20,
-   "allergens": [
-    "dairy",
-    "nuts",
-    "gluten"
-   ],
-   "spice": 2,
-   "pop": true,
-   "kn": "ಮಿನಿ ಮೀಲ್ಸ್"
-  },
-  {
-   "id": "lemonrice",
-   "name": "Lemon Rice",
-   "desc": "Tempered with peanuts & curry leaves",
-   "price": 90,
-   "cat": "meals",
-   "veg": true,
-   "prep": 4,
-   "eat": 10,
-   "allergens": [
-    "peanuts"
-   ],
-   "spice": 1,
-   "kn": "ನಿಂಬೆ ಚಿತ್ರಾನ್ನ"
-  },
-  {
-   "id": "vbiryani",
-   "name": "Veg Biryani",
-   "desc": "Slow-cooked with raita",
-   "price": 160,
-   "cat": "meals",
-   "veg": true,
-   "prep": 12,
-   "eat": 18,
-   "allergens": [
-    "dairy",
-    "nuts"
-   ],
-   "spice": 2,
-   "kn": "ವೆಜ್ ಬಿರಿಯಾನಿ"
-  },
-  {
-   "id": "parotta",
-   "name": "Parotta Kurma",
-   "desc": "2 flaky parottas with veg kurma",
-   "price": 110,
-   "cat": "meals",
-   "veg": true,
-   "prep": 9,
-   "eat": 14,
    "allergens": [
     "gluten",
     "dairy"
    ],
-   "spice": 2,
-   "kn": "ಪರೋಟ ಕುರ್ಮ"
+   "tags": [],
+   "kcal": 280,
+   "protein": 9
   },
   {
-   "id": "chickbiryani",
-   "name": "Chicken Biryani",
-   "desc": "Slow-cooked, with raita",
-   "price": 190,
-   "cat": "meals",
-   "veg": false,
-   "prep": 12,
-   "eat": 18,
+   "id": "bombay",
+   "name": "Bombay Masala",
+   "desc": "Spiced mashed potato filling, chutney and veggies in toasted bread.",
+   "price": 240,
+   "cat": "sand",
+   "veg": true,
+   "prep": 8,
+   "eat": 12,
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "kcal": 320,
+   "protein": 7
+  },
+  {
+   "id": "tpaneer",
+   "name": "Tandoori Paneer",
+   "desc": "Grilled tandoori-spiced paneer served in a sandwich.",
+   "price": 240,
+   "cat": "sand",
+   "veg": true,
+   "prep": 8,
+   "eat": 12,
+   "allergens": [
+    "gluten",
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 350,
+   "protein": 15
+  },
+  {
+   "id": "chilli",
+   "name": "Cheese Chilli Toast",
+   "desc": "Toasted bread with cheese and green chillies.",
+   "price": 200,
+   "cat": "sand",
+   "veg": true,
+   "prep": 8,
+   "eat": 12,
+   "allergens": [
+    "gluten",
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 330,
+   "protein": 11
+  },
+  {
+   "id": "avotoast",
+   "name": "Avocado on Toast",
+   "desc": "Creamy avocado smash with herbs on sourdough or whole-grain toast.",
+   "price": 260,
+   "cat": "sand",
+   "veg": true,
+   "prep": 8,
+   "eat": 12,
+   "allergens": [
+    "gluten",
+    "nuts"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 310,
+   "protein": 8
+  },
+  {
+   "id": "mushtoast",
+   "name": "Tamarind Glazed Mushroom on Toast",
+   "desc": "Mushrooms glazed in tangy tamarind, served on toast.",
+   "price": 220,
+   "cat": "sand",
+   "veg": true,
+   "prep": 8,
+   "eat": 12,
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "kcal": 280,
+   "protein": 8
+  },
+  {
+   "id": "rabbit",
+   "name": "Rabbit Bowl w/ Honey Mustard Dressing",
+   "desc": "Grain and veggie salad with a sweet-tangy honey mustard dressing.",
+   "price": 240,
+   "cat": "salad",
+   "veg": true,
+   "prep": 7,
+   "eat": 12,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 350,
+   "protein": 10
+  },
+  {
+   "id": "quinoa",
+   "name": "Quinoa w/ Cocoa Dressing",
+   "desc": "Protein-packed quinoa tossed with veggies and a light cocoa vinaigrette.",
+   "price": 240,
+   "cat": "salad",
+   "veg": true,
+   "prep": 7,
+   "eat": 12,
+   "allergens": [],
+   "tags": [],
+   "kcal": 320,
+   "protein": 11
+  },
+  {
+   "id": "green",
+   "name": "Green Bowl w/ Mixed Herb Dressing",
+   "desc": "Leafy greens, seasonal veggies and herbs in a basil parsley dressing.",
+   "price": 220,
+   "cat": "salad",
+   "veg": true,
+   "prep": 7,
+   "eat": 12,
+   "allergens": [],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 240,
+   "protein": 6
+  },
+  {
+   "id": "millet",
+   "name": "Indian Millet w/ Lemon Dressing",
+   "desc": "Seasonal millet salad with herbs, veggies and lemon dressing.",
+   "price": 220,
+   "cat": "salad",
+   "veg": true,
+   "prep": 7,
+   "eat": 12,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 300,
+   "protein": 9
+  },
+  {
+   "id": "somtam",
+   "name": "Som Tam",
+   "desc": "Thai-style green papaya salad with raw mango, chilli, lime and peanuts.",
+   "price": 220,
+   "cat": "salad",
+   "veg": true,
+   "prep": 7,
+   "eat": 12,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 280,
+   "protein": 7
+  },
+  {
+   "id": "sprouts",
+   "name": "Mixed Sprouts Salad",
+   "desc": "Healthy sprouted legumes with chopped veggies and herbs.",
+   "price": 220,
+   "cat": "salad",
+   "veg": true,
+   "prep": 7,
+   "eat": 12,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 260,
+   "protein": 14
+  },
+  {
+   "id": "moringa",
+   "name": "Moringa Lentil",
+   "desc": "Protein-rich lentils simmered with moringa leaves and spices.",
+   "price": 140,
+   "cat": "soup",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 180,
+   "protein": 11,
+   "from": 12
+  },
+  {
+   "id": "pumpkin",
+   "name": "Vegan Pumpkin",
+   "desc": "Creamy roasted pumpkin blended with herbs and coconut milk.",
+   "price": 160,
+   "cat": "soup",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan",
+    "seasonal"
+   ],
+   "kcal": 160,
+   "protein": 3,
+   "from": 12
+  },
+  {
+   "id": "roastveg",
+   "name": "Roasted Veggies",
+   "desc": "Seasonal roasted vegetables blended into a hearty soup.",
+   "price": 160,
+   "cat": "soup",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan",
+    "seasonal"
+   ],
+   "kcal": 170,
+   "protein": 4,
+   "from": 12
+  },
+  {
+   "id": "broccoli",
+   "name": "Broccoli Almond",
+   "desc": "Steamed broccoli puréed with almonds and mild spices.",
+   "price": 180,
+   "cat": "soup",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 190,
+   "protein": 7,
+   "from": 12
+  },
+  {
+   "id": "miso",
+   "name": "Miso Tofu Soup",
+   "desc": "Japanese-style soup with miso broth, tofu and veggies.",
+   "price": 180,
+   "cat": "soup",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 150,
+   "protein": 10,
+   "from": 12
+  },
+  {
+   "id": "leek",
+   "name": "Potato Leek",
+   "desc": "Classic creamy soup of leek, potato and mild seasoning.",
+   "price": 140,
+   "cat": "soup",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 210,
+   "protein": 4,
+   "from": 12
+  },
+  {
+   "id": "pita",
+   "name": "Pita Pocket",
+   "desc": "Stuffed pita bread with fresh salad, hummus and falafel.",
+   "price": 240,
+   "cat": "med",
+   "veg": true,
+   "prep": 8,
+   "eat": 15,
+   "allergens": [
+    "gluten",
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 420,
+   "protein": 14,
+   "from": 12
+  },
+  {
+   "id": "mezze",
+   "name": "Med Mezze Platter",
+   "desc": "Hummus, baba ghanoush, muhammara, falafel, olives, pita, tabbouleh and pickles.",
+   "price": 620,
+   "cat": "med",
+   "veg": true,
+   "prep": 8,
+   "eat": 15,
+   "allergens": [
+    "dairy",
+    "gluten",
+    "nuts"
+   ],
+   "tags": [],
+   "pop": true,
+   "kcal": 650,
+   "protein": 20,
+   "from": 12
+  },
+  {
+   "id": "minimed",
+   "name": "Mini Med Platter",
+   "desc": "Hummus, baba ghanoush, 2 falafel, pita, tabbouleh and pickles.",
+   "price": 350,
+   "cat": "med",
+   "veg": true,
+   "prep": 8,
+   "eat": 15,
+   "allergens": [
+    "dairy",
+    "gluten",
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 650,
+   "protein": 20,
+   "from": 12
+  },
+  {
+   "id": "falafel",
+   "name": "Falafel w/ Dips",
+   "desc": "Crispy chickpea falafel with Middle Eastern dips: hummus, baba ghanoush or muhammara.",
+   "price": 200,
+   "cat": "med",
+   "veg": true,
+   "prep": 8,
+   "eat": 15,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 360,
+   "protein": 12,
+   "from": 12
+  },
+  {
+   "id": "okra",
+   "name": "Okra Chips w/ Hummus",
+   "desc": "Crispy okra chips served with creamy hummus.",
+   "price": 220,
+   "cat": "med",
+   "veg": true,
+   "prep": 8,
+   "eat": 15,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 280,
+   "protein": 8,
+   "from": 12
+  },
+  {
+   "id": "zaatar",
+   "name": "Zaatar Bread w/ Dips",
+   "desc": "Flatbread topped with zaatar spice blend, served with classic dips.",
+   "price": 200,
+   "cat": "med",
+   "veg": true,
+   "prep": 8,
+   "eat": 15,
+   "allergens": [
+    "gluten",
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 400,
+   "protein": 10,
+   "from": 12
+  },
+  {
+   "id": "pitahummus",
+   "name": "Pita w/ Hummus",
+   "desc": "Fresh pita bread served with hummus.",
+   "price": 140,
+   "cat": "med",
+   "veg": true,
+   "prep": 8,
+   "eat": 15,
+   "allergens": [
+    "gluten",
+    "nuts"
+   ],
+   "tags": [],
+   "from": 12
+  },
+  {
+   "id": "stirfry",
+   "name": "Stir-Fried Assorted Veggies",
+   "desc": "Seasonal veggies lightly stir-fried with garlic and soy.",
+   "price": 220,
+   "cat": "small",
+   "veg": true,
+   "prep": 10,
+   "eat": 12,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 200,
+   "protein": 6,
+   "from": 12
+  },
+  {
+   "id": "lettuce",
+   "name": "Butter Head Lettuce Cups",
+   "desc": "Fresh lettuce cups filled with seasoned veggies and cottage cheese.",
+   "price": 260,
+   "cat": "small",
+   "veg": true,
+   "prep": 10,
+   "eat": 12,
    "allergens": [
     "dairy",
     "nuts"
    ],
-   "spice": 2,
-   "kn": "ಚಿಕನ್ ಬಿರಿಯಾನಿ"
+   "tags": [],
+   "kcal": 180,
+   "protein": 7,
+   "from": 12
   },
   {
-   "id": "coffee",
-   "name": "Filter Coffee",
-   "desc": "Tumbler-style south Indian filter kaapi",
-   "price": 50,
-   "cat": "bev",
+   "id": "carpaccio",
+   "name": "Beetroot Carpaccio",
+   "desc": "Thinly sliced beetroot with herbs and a light dressing.",
+   "price": 180,
+   "cat": "small",
    "veg": true,
-   "prep": 2,
-   "eat": 5,
+   "prep": 10,
+   "eat": 12,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 150,
+   "protein": 4,
+   "from": 12
+  },
+  {
+   "id": "shashlik",
+   "name": "Paneer-Mushroom Shashlik",
+   "desc": "Skewered paneer and mushrooms grilled with spices.",
+   "price": 320,
+   "cat": "small",
+   "veg": true,
+   "prep": 10,
+   "eat": 12,
    "allergens": [
     "dairy"
    ],
-   "spice": 0,
+   "tags": [],
+   "kcal": 320,
+   "protein": 18,
+   "from": 12
+  },
+  {
+   "id": "tacos",
+   "name": "Akki Roti Tacos",
+   "desc": "Karnataka-style rice roti as taco wraps with paneer ghee roast and pineapple salsa, cashew feta cream.",
+   "price": 280,
+   "cat": "small",
+   "veg": true,
+   "prep": 10,
+   "eat": 12,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 280,
+   "protein": 8,
+   "from": 12
+  },
+  {
+   "id": "cauli",
+   "name": "Cauliflower Steak",
+   "desc": "Grilled cauliflower \"steak\" served with herbs and purée.",
+   "price": 240,
+   "cat": "large",
+   "veg": true,
+   "prep": 14,
+   "eat": 20,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 380,
+   "protein": 9,
+   "from": 12
+  },
+  {
+   "id": "thepla",
+   "name": "Besan Methi Thepla w/ Paneer Bhurji",
+   "desc": "Gujarati flatbread with spiced paneer scramble.",
+   "price": 260,
+   "cat": "large",
+   "veg": true,
+   "prep": 14,
+   "eat": 20,
+   "allergens": [
+    "dairy",
+    "gluten"
+   ],
+   "tags": [],
+   "kcal": 500,
+   "protein": 22,
+   "from": 12
+  },
+  {
+   "id": "chana",
+   "name": "Chana Masala & Stuffed Kulcha",
+   "desc": "Spiced chickpea curry served with stuffed kulcha bread.",
+   "price": 240,
+   "cat": "large",
+   "veg": true,
+   "prep": 14,
+   "eat": 20,
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "kcal": 520,
+   "protein": 18,
+   "from": 12
+  },
+  {
+   "id": "thali",
+   "name": "Everyday Thali",
+   "desc": "The thali of the day, freshly made.",
+   "price": 280,
+   "cat": "large",
+   "veg": true,
+   "prep": 14,
+   "eat": 20,
+   "allergens": [],
+   "tags": [],
    "pop": true,
-   "kn": "ಫಿಲ್ಟರ್ ಕಾಫಿ"
+   "from": 12
+  },
+  {
+   "id": "burrito",
+   "name": "Mexican Burrito Bowl",
+   "desc": "Rice with soya keema, corn and beans, salsa, corn, guacamole and toppings.",
+   "price": 320,
+   "cat": "rice",
+   "veg": true,
+   "prep": 9,
+   "eat": 18,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 520,
+   "protein": 14,
+   "from": 12
+  },
+  {
+   "id": "rajma",
+   "name": "Rajma Chawal",
+   "desc": "North Indian-style kidney bean curry served with rice.",
+   "price": 240,
+   "cat": "rice",
+   "veg": true,
+   "prep": 9,
+   "eat": 18,
+   "allergens": [],
+   "tags": [],
+   "kcal": 450,
+   "protein": 15,
+   "from": 12
+  },
+  {
+   "id": "sichuan",
+   "name": "Sichuan Rice Bowl",
+   "desc": "Spicy Sichuan-style veggies and sauce over steamed rice.",
+   "price": 240,
+   "cat": "rice",
+   "veg": true,
+   "prep": 9,
+   "eat": 18,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 470,
+   "protein": 12,
+   "from": 12
+  },
+  {
+   "id": "thai",
+   "name": "Thai Curry w/ Rice",
+   "desc": "Aromatic Thai curry served with aromatic rice.",
+   "price": 280,
+   "cat": "rice",
+   "veg": true,
+   "prep": 9,
+   "eat": 18,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 480,
+   "protein": 10,
+   "from": 12
+  },
+  {
+   "id": "tofubowl",
+   "name": "Asian Tofu Bowl",
+   "desc": "Fried garlic rice with stir-fried tofu, veggies and soy-ginger sauce.",
+   "price": 240,
+   "cat": "rice",
+   "veg": true,
+   "prep": 9,
+   "eat": 18,
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "kcal": 450,
+   "protein": 18,
+   "from": 12
+  },
+  {
+   "id": "khichdi",
+   "name": "Dal Khichdi",
+   "desc": "Comforting rice and lentil porridge with spices.",
+   "price": 260,
+   "cat": "rice",
+   "veg": true,
+   "prep": 9,
+   "eat": 18,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 380,
+   "protein": 14,
+   "from": 12
+  },
+  {
+   "id": "kadhi",
+   "name": "Kadhi Chawal",
+   "desc": "Yogurt-based kadhi curry with onion fritters, served with rice.",
+   "price": 220,
+   "cat": "rice",
+   "veg": true,
+   "prep": 9,
+   "eat": 18,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 420,
+   "protein": 11,
+   "from": 12
+  },
+  {
+   "id": "hotchoc",
+   "name": "Hot Chocolate",
+   "desc": "Creamy cocoa milk drink.",
+   "price": 160,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "pop": true,
+   "kcal": 200,
+   "protein": 8
+  },
+  {
+   "id": "turmlatte",
+   "name": "Turmeric Latte",
+   "desc": "Golden milk with turmeric and spices.",
+   "price": 100,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 160,
+   "protein": 6
+  },
+  {
+   "id": "turmmilk",
+   "name": "Turmeric Milk",
+   "desc": "Warm milk infused with turmeric.",
+   "price": 90,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 160,
+   "protein": 6
+  },
+  {
+   "id": "morlatte",
+   "name": "Moringa Latte",
+   "desc": "Herbal moringa blended with milk.",
+   "price": 180,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 160,
+   "protein": 6
+  },
+  {
+   "id": "masalachai",
+   "name": "Masala Chai",
+   "desc": "Spiced Indian tea with milk.",
+   "price": 50,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 140,
+   "protein": 4
+  },
+  {
+   "id": "gingerchai",
+   "name": "Ginger Chai",
+   "desc": "Tea with ginger and milk.",
+   "price": 50,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 150,
+   "protein": 4
+  },
+  {
+   "id": "matcha",
+   "name": "Matcha Latte",
+   "desc": "Matcha green tea with milk.",
+   "price": 200,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 150,
+   "protein": 5
+  },
+  {
+   "id": "coldchoc",
+   "name": "Cold Chocolate",
+   "desc": "Chilled chocolate milk drink.",
+   "price": 200,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 190,
+   "protein": 7
+  },
+  {
+   "id": "cococloud",
+   "name": "Coconut Matcha Cloud",
+   "desc": "Matcha with coconut cream and milk foam.",
+   "price": 200,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 170,
+   "protein": 5
+  },
+  {
+   "id": "icedmor",
+   "name": "Iced Moringa Latte",
+   "desc": "Moringa with milk and ice.",
+   "price": 200,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 140,
+   "protein": 5
+  },
+  {
+   "id": "icedmatcha",
+   "name": "Iced Matcha Latte",
+   "desc": "Matcha green tea with milk and ice.",
+   "price": 220,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 150,
+   "protein": 5
+  },
+  {
+   "id": "icedturm",
+   "name": "Iced Turmeric Latte",
+   "desc": "Turmeric-infused milk latte over ice.",
+   "price": 180,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 150,
+   "protein": 5
+  },
+  {
+   "id": "lassi",
+   "name": "Lassi",
+   "desc": "Traditional yogurt-based drink.",
+   "price": 120,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 180,
+   "protein": 6
+  },
+  {
+   "id": "mangolassi",
+   "name": "Mango Lassi",
+   "desc": "Yogurt blended with mango pulp.",
+   "price": 200,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 200,
+   "protein": 6
+  },
+  {
+   "id": "bananalassi",
+   "name": "Banana Lassi",
+   "desc": "Yogurt blended with banana.",
+   "price": 150,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 220,
+   "protein": 8
+  },
+  {
+   "id": "mangoshake",
+   "name": "Mango Milkshake",
+   "desc": "Creamy shake with mango and milk.",
+   "price": 200,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "kcal": 240,
+   "protein": 7
+  },
+  {
+   "id": "masalabm",
+   "name": "Masala Buttermilk",
+   "desc": "Buttermilk with spices and herbs.",
+   "price": 100,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 85,
+   "protein": 4
+  },
+  {
+   "id": "plainbm",
+   "name": "Plain Buttermilk",
+   "desc": "Lightly salted, spiced yogurt drink.",
+   "price": 80,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 80,
+   "protein": 4
+  },
+  {
+   "id": "greentea",
+   "name": "Infused Green Tea",
+   "desc": "Green, lemon, jasmine, mint, honey-lemon, kashmiri kahwa, hibiscus or blue pea.",
+   "price": 80,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 5,
+   "protein": 0
+  },
+  {
+   "id": "floraltea",
+   "name": "Floral Tea",
+   "desc": "Jasmine, blue pea, chamomile, hibiscus, moringa or lavender.",
+   "price": 80,
+   "cat": "hot",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 5,
+   "protein": 0
+  },
+  {
+   "id": "espresso",
+   "name": "Espresso",
+   "desc": "Strong black coffee shot.",
+   "price": 110,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 5,
+   "protein": 0
+  },
+  {
+   "id": "americano",
+   "name": "Americano",
+   "desc": "Espresso diluted with hot water.",
+   "price": 120,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 10,
+   "protein": 0
+  },
+  {
+   "id": "longblack",
+   "name": "Long Black",
+   "desc": "Espresso with hot water.",
+   "price": 120,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 10,
+   "protein": 0
+  },
+  {
+   "id": "latte",
+   "name": "Latte",
+   "desc": "Espresso with steamed milk.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 150,
+   "protein": 6
+  },
+  {
+   "id": "cappuccino",
+   "name": "Cappuccino",
+   "desc": "Espresso with frothy milk foam.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "pop": true,
+   "kcal": 140,
+   "protein": 6
+  },
+  {
+   "id": "flatwhite",
+   "name": "Flat White",
+   "desc": "Espresso with microfoam milk.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 150,
+   "protein": 6
+  },
+  {
+   "id": "cortado",
+   "name": "Cortado",
+   "desc": "Equal espresso and milk.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 120,
+   "protein": 5
+  },
+  {
+   "id": "piccolo",
+   "name": "Piccolo Latte",
+   "desc": "Mini latte shot with milk.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 80,
+   "protein": 3
+  },
+  {
+   "id": "caramel",
+   "name": "Hot Caramel Latte",
+   "desc": "Latte with caramel syrup.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 190,
+   "protein": 6
+  },
+  {
+   "id": "vanilla",
+   "name": "Hot Vanilla Latte",
+   "desc": "Latte flavoured with vanilla syrup.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 180,
+   "protein": 6
+  },
+  {
+   "id": "hazelnut",
+   "name": "Hot Hazelnut Latte",
+   "desc": "Latte flavoured with hazelnut syrup.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 190,
+   "protein": 6
+  },
+  {
+   "id": "bombon",
+   "name": "Café Bombón",
+   "desc": "Espresso with sweetened condensed milk.",
+   "price": 180,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 180,
+   "protein": 6
+  },
+  {
+   "id": "macchiato",
+   "name": "Macchiato",
+   "desc": "Espresso \"stained\" with milk foam.",
+   "price": 180,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 80,
+   "protein": 3
+  },
+  {
+   "id": "spanish",
+   "name": "Spanish Latte",
+   "desc": "Latte with condensed milk.",
+   "price": 180,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 200,
+   "protein": 7
+  },
+  {
+   "id": "mocha",
+   "name": "Hot Mocha",
+   "desc": "Espresso with cocoa and milk.",
+   "price": 200,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 190,
+   "protein": 7
+  },
+  {
+   "id": "bulletproof",
+   "name": "Bulletproof Coffee",
+   "desc": "Coffee blended with butter and MCT oil.",
+   "price": 150,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 220,
+   "protein": 1
   },
   {
    "id": "coldcoffee",
    "name": "Cold Coffee",
-   "desc": "Rich & creamy, house blend",
-   "price": 170,
-   "cat": "bev",
+   "desc": "Chilled brewed coffee with milk.",
+   "price": 180,
+   "cat": "coffee",
    "veg": true,
    "prep": 4,
-   "eat": 8,
-   "allergens": [
-    "dairy"
-   ],
-   "spice": 0,
-   "kn": "ಕೋಲ್ಡ್ ಕಾಫಿ"
-  },
-  {
-   "id": "masalatea",
-   "name": "Masala Tea",
-   "desc": "Ginger, cardamom, tulsi, forest blend",
-   "price": 50,
-   "cat": "bev",
-   "veg": true,
-   "prep": 2,
-   "eat": 5,
-   "allergens": [
-    "dairy"
-   ],
-   "spice": 1,
-   "kn": "ಮಸಾಲೆ ಚಹಾ"
-  },
-  {
-   "id": "lemon",
-   "name": "Fresh Lime Soda",
-   "desc": "Sweet or salted, with mint",
-   "price": 70,
-   "cat": "bev",
-   "veg": true,
-   "prep": 2,
-   "eat": 5,
-   "allergens": [],
-   "spice": 0,
-   "kn": "ನಿಂಬೆ ಸೋಡಾ"
-  },
-  {
-   "id": "coconut",
-   "name": "Tender Coconut",
-   "desc": "Fresh from the grove",
-   "price": 90,
-   "cat": "bev",
-   "veg": true,
-   "prep": 1,
-   "eat": 5,
-   "allergens": [],
-   "spice": 0,
-   "kn": "ಎಳನೀರು"
-  },
-  {
-   "id": "sandwich",
-   "name": "Veg Club Sandwich",
-   "desc": "3-layer, grilled, with chips",
-   "price": 140,
-   "cat": "snack",
-   "veg": true,
-   "prep": 7,
    "eat": 10,
    "allergens": [
-    "gluten",
     "dairy"
    ],
-   "spice": 1,
-   "kn": "ವೆಜ್ ಕ್ಲಬ್ ಸ್ಯಾಂಡ್‌ವಿಚ್"
+   "tags": [],
+   "kcal": 120,
+   "protein": 4
   },
   {
-   "id": "cutlet",
-   "name": "Veg Cutlet",
-   "desc": "Spiced potato & peas, 2 pcs with mint chutney",
-   "price": 110,
-   "cat": "snack",
+   "id": "icedamericano",
+   "name": "Iced Americano",
+   "desc": "Espresso with cold water and ice.",
+   "price": 180,
+   "cat": "coffee",
    "veg": true,
-   "prep": 6,
-   "eat": 8,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 10,
+   "protein": 0
+  },
+  {
+   "id": "icedcapp",
+   "name": "Iced Cappuccino",
+   "desc": "Cold version of the classic cappuccino.",
+   "price": 180,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
    "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 140,
+   "protein": 6
+  },
+  {
+   "id": "icedlatte",
+   "name": "Iced Latte",
+   "desc": "Espresso with chilled milk over ice.",
+   "price": 200,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 130,
+   "protein": 6
+  },
+  {
+   "id": "icedcaramel",
+   "name": "Iced Caramel Latte",
+   "desc": "Iced latte with caramel syrup.",
+   "price": 200,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 170,
+   "protein": 6
+  },
+  {
+   "id": "icedhazel",
+   "name": "Iced Hazelnut Latte",
+   "desc": "Iced latte with hazelnut syrup.",
+   "price": 200,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 160,
+   "protein": 6
+  },
+  {
+   "id": "icedvanilla",
+   "name": "Iced Vanilla Latte",
+   "desc": "Espresso, vanilla, milk and ice.",
+   "price": 200,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 160,
+   "protein": 6
+  },
+  {
+   "id": "icedmocha",
+   "name": "Iced Mocha",
+   "desc": "Espresso, cocoa, milk and ice.",
+   "price": 200,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "kcal": 180,
+   "protein": 6
+  },
+  {
+   "id": "bumble",
+   "name": "Bumble",
+   "desc": "Espresso mixed with orange juice.",
+   "price": 200,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 90,
+   "protein": 2
+  },
+  {
+   "id": "americoco",
+   "name": "Iced Americoco",
+   "desc": "Cold americano with coconut water.",
+   "price": 220,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 50,
+   "protein": 0
+  },
+  {
+   "id": "aeropress",
+   "name": "Aeropress",
+   "desc": "Coffee brewed using the Aeropress method.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "frenchpress",
+   "name": "French Press",
+   "desc": "Coffee brewed using a French press.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "v60",
+   "name": "V60",
+   "desc": "Pour-over coffee using a V60 dripper.",
+   "price": 160,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "moka",
+   "name": "Moka Pot",
+   "desc": "Coffee brewed using a moka pot.",
+   "price": 180,
+   "cat": "coffee",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "citrus",
+   "name": "Sweet Lime / Orange / Pineapple",
+   "desc": "Cold-pressed, no refined sugar and no dilution with water or ice.",
+   "price": 120,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan",
+    "seasonal"
+   ]
+  },
+  {
+   "id": "carrotpine",
+   "name": "Carrot & Pineapple",
+   "desc": "Cold-pressed juice.",
+   "price": 150,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "wheatgrass",
+   "name": "Wheatgrass & Cucumber",
+   "desc": "Cold-pressed juice.",
+   "price": 120,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "rainbow",
+   "name": "Rainbow",
+   "desc": "Carrot, beetroot, pineapple, pomegranate and orange.",
+   "price": 150,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "abc",
+   "name": "ABC",
+   "desc": "Classic apple, beetroot and carrot juice for detox and energy.",
+   "price": 180,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "melon",
+   "name": "Watermelon / Passionfruit",
+   "desc": "Cold-pressed juice.",
+   "price": 110,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan",
+    "seasonal"
+   ]
+  },
+  {
+   "id": "pomjuice",
+   "name": "Pomegranate",
+   "desc": "Cold-pressed juice.",
+   "price": 190,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "mintlime",
+   "name": "Mint & Fresh Lime",
+   "desc": "Cold-pressed juice.",
+   "price": 80,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "ashgourd",
+   "name": "Ash Gourd, Cucumber & Mint",
+   "desc": "Cold-pressed juice.",
+   "price": 120,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "mojito",
+   "name": "Virgin Mojito",
+   "desc": "Mint, lemon, ice, brown sugar and soda, blended.",
+   "price": 130,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "wmojito",
+   "name": "Watermelon Mojito",
+   "desc": "Mojito with watermelon.",
+   "price": 150,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan",
+    "seasonal"
+   ]
+  },
+  {
+   "id": "pmojito",
+   "name": "Pomegranate Mojito",
+   "desc": "Mojito with pomegranate.",
+   "price": 190,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "pfmojito",
+   "name": "Passionfruit Mojito",
+   "desc": "Mojito with passionfruit.",
+   "price": 170,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan",
+    "seasonal"
+   ]
+  },
+  {
+   "id": "omojito",
+   "name": "Orange Mojito",
+   "desc": "Mojito with orange.",
+   "price": 150,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "smojito",
+   "name": "Sunset Mojito",
+   "desc": "Orange and watermelon twist on a mojito.",
+   "price": 150,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "kombucha",
+   "name": "Kombucha",
+   "desc": "Tangy, probiotic-rich fermented tea. May contain trace caffeine.",
+   "price": 160,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 35,
+   "protein": 0
+  },
+  {
+   "id": "fruitsoda",
+   "name": "Fruit Soda",
+   "desc": "In-house, naturally fermented fruit soda. Non-alcoholic, no artificial colours or flavours.",
+   "price": 160,
+   "cat": "juice",
+   "veg": true,
+   "prep": 4,
+   "eat": 10,
+   "allergens": [],
+   "tags": [
+    "vegan"
+   ],
+   "kcal": 50,
+   "protein": 0
+  },
+  {
+   "id": "carrotcake",
+   "name": "Carrot Cake (slice)",
+   "desc": "House-baked carrot cake with cream-cheese frosting.",
+   "price": 180,
+   "cat": "bake",
+   "veg": false,
+   "prep": 1,
+   "eat": 10,
+   "allergens": [
+    "dairy",
+    "gluten",
+    "nuts",
+    "egg"
+   ],
+   "tags": [],
+   "pop": true,
+   "pack": true,
+   "est": true
+  },
+  {
+   "id": "choctart",
+   "name": "Chocolate Tart (slice)",
+   "desc": "Dark chocolate tart topped with pomegranate.",
+   "price": 200,
+   "cat": "bake",
+   "veg": true,
+   "prep": 1,
+   "eat": 10,
+   "allergens": [
+    "dairy",
     "gluten"
    ],
-   "spice": 2,
-   "kn": "ವೆಜ್ ಕಟ್ಲೆಟ್"
+   "tags": [],
+   "pop": true,
+   "pack": true,
+   "est": true
   },
   {
-   "id": "chickcutlet",
-   "name": "Chicken Cutlet",
-   "desc": "Crumb-fried, 2 pcs with mint chutney",
-   "price": 130,
-   "cat": "snack",
+   "id": "keylime",
+   "name": "Key Lime Pie (slice)",
+   "desc": "Tangy lime pie on a biscuit crust.",
+   "price": 200,
+   "cat": "bake",
    "veg": false,
-   "prep": 7,
-   "eat": 8,
+   "prep": 1,
+   "eat": 10,
    "allergens": [
+    "dairy",
     "gluten",
     "egg"
    ],
-   "spice": 2,
-   "kn": "ಚಿಕನ್ ಕಟ್ಲೆಟ್"
+   "tags": [],
+   "pack": true,
+   "est": true
   },
   {
-   "id": "gulab",
-   "name": "Gulab Jamun",
-   "desc": "2 pcs, warm, served with ice cream",
-   "price": 100,
-   "cat": "dessert",
+   "id": "redvelvet",
+   "name": "Red Velvet Muffin",
+   "desc": "Beetroot and chocolate red velvet muffin.",
+   "price": 120,
+   "cat": "bake",
+   "veg": false,
+   "prep": 1,
+   "eat": 10,
+   "allergens": [
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "tags": [],
+   "pack": true,
+   "est": true
+  },
+  {
+   "id": "veganchoc",
+   "name": "Vegan Dark Chocolate Cake (slice)",
+   "desc": "Rich dark chocolate cake, no dairy or egg.",
+   "price": 200,
+   "cat": "bake",
    "veg": true,
-   "prep": 2,
-   "eat": 5,
+   "prep": 1,
+   "eat": 10,
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [
+    "vegan"
+   ],
+   "pack": true,
+   "est": true
+  },
+  {
+   "id": "bakedyog",
+   "name": "Baked Yoghurt",
+   "desc": "Creamy baked yoghurt with seasonal fruit.",
+   "price": 180,
+   "cat": "bake",
+   "veg": true,
+   "prep": 1,
+   "eat": 10,
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [
+    "seasonal"
+   ],
+   "pack": true,
+   "est": true
+  },
+  {
+   "id": "cookie",
+   "name": "Cookie",
+   "desc": "Ginger or peanut butter, baked fresh.",
+   "price": 60,
+   "cat": "bake",
+   "veg": true,
+   "prep": 1,
+   "eat": 10,
    "allergens": [
     "dairy",
     "gluten",
     "nuts"
    ],
-   "spice": 0,
-   "kn": "ಗುಲಾಬ್ ಜಾಮೂನ್"
+   "tags": [],
+   "pack": true,
+   "est": true
   },
   {
-   "id": "halwa",
-   "name": "Kesari Bhath",
-   "desc": "Rava halwa, saffron, cashews & raisins",
+   "id": "energyball",
+   "name": "Energy Balls (2)",
+   "desc": "Dates, nuts and seeds, no refined sugar.",
    "price": 80,
-   "cat": "dessert",
+   "cat": "bake",
    "veg": true,
-   "prep": 2,
-   "eat": 5,
+   "prep": 1,
+   "eat": 10,
    "allergens": [
-    "dairy",
-    "nuts",
-    "gluten"
-   ],
-   "spice": 0,
-   "chef": true,
-   "kn": "ಕೇಸರಿ ಬಾತ್"
-  },
-  {
-   "id": "chips",
-   "name": "Banana Chips 200 g",
-   "desc": "Sun-fried in coconut oil · made by us",
-   "price": 120,
-   "cat": "pack",
-   "veg": true,
-   "prep": 0,
-   "eat": 0,
-   "pack": true,
-   "allergens": [],
-   "spice": 1,
-   "kn": "ಬಾಳೆಕಾಯಿ ಚಿಪ್ಸ್ 200 ಗ್ರಾಂ"
-  },
-  {
-   "id": "jackfruit",
-   "name": "Jackfruit Halwa 250 g",
-   "desc": "Small-batch, ghee-rich · made by us",
-   "price": 220,
-   "cat": "pack",
-   "veg": true,
-   "prep": 0,
-   "eat": 0,
-   "pack": true,
-   "allergens": [
-    "dairy",
     "nuts"
    ],
-   "spice": 0,
-   "kn": "ಹಲಸಿನ ಹಲ್ವಾ 250 ಗ್ರಾಂ"
+   "tags": [
+    "vegan"
+   ],
+   "pack": true,
+   "est": true
   },
   {
-   "id": "pickle",
-   "name": "Mango Pickle 300 g",
-   "desc": "Stone-ground spices · made by us",
-   "price": 160,
-   "cat": "pack",
+   "id": "xegg",
+   "name": "Extra Egg",
+   "desc": "Add one egg to any dish.",
+   "price": 60,
+   "cat": "addon",
+   "veg": false,
+   "prep": 0,
+   "eat": 0,
+   "allergens": [
+    "egg"
+   ],
+   "tags": []
+  },
+  {
+   "id": "xcheese",
+   "name": "Extra Cheese",
+   "desc": "Add cheese to any dish.",
+   "price": 30,
+   "cat": "addon",
    "veg": true,
    "prep": 0,
    "eat": 0,
-   "pack": true,
-   "allergens": [],
-   "spice": 3,
-   "kn": "ಮಾವಿನ ಉಪ್ಪಿನಕಾಯಿ 300 ಗ್ರಾಂ"
-  },
-  {
-   "id": "cb1",
-   "name": "Quick Breakfast",
-   "desc": "Idli Sambar + Filter Coffee",
-   "price": 120,
-   "cat": "combo",
-   "veg": true,
-   "prep": 5,
-   "eat": 12,
-   "includes": [
-    "idli",
-    "coffee"
-   ],
-   "was": 130,
-   "pop": false,
    "allergens": [
     "dairy"
    ],
-   "spice": 1,
-   "kn": "ಬೆಳಗಿನ ಕಾಂಬೋ"
-  },
-  {
-   "id": "cb2",
-   "name": "Dosa & Filter Coffee",
-   "desc": "Masala Dosa + Filter Coffee",
-   "price": 145,
-   "cat": "combo",
-   "veg": true,
-   "prep": 8,
-   "eat": 14,
-   "includes": [
-    "masala",
-    "coffee"
-   ],
-   "was": 160,
-   "pop": false,
-   "allergens": [
-    "dairy"
-   ],
-   "spice": 2,
-   "kn": "ದೋಸೆ ಮತ್ತು ಕಾಫಿ"
-  },
-  {
-   "id": "cb3",
-   "name": "Highway Meal",
-   "desc": "Mini Meals + Fresh Lime Soda + Kesari Bhath",
-   "price": 260,
-   "cat": "combo",
-   "veg": true,
-   "prep": 6,
-   "eat": 22,
-   "includes": [
-    "minimeals",
-    "lemon",
-    "halwa"
-   ],
-   "was": 300,
-   "pop": true,
-   "allergens": [
-    "dairy",
-    "nuts",
-    "gluten"
-   ],
-   "spice": 2,
-   "kn": "ಹೈವೇ ಊಟ"
-  },
-  {
-   "id": "cb4",
-   "name": "Tea-time Snack",
-   "desc": "Veg Cutlet + Masala Tea",
-   "price": 140,
-   "cat": "combo",
-   "veg": true,
-   "prep": 6,
-   "eat": 9,
-   "includes": [
-    "cutlet",
-    "masalatea"
-   ],
-   "was": 160,
-   "pop": false,
-   "allergens": [
-    "gluten",
-    "dairy"
-   ],
-   "spice": 2,
-   "kn": "ಟೀ ಟೈಮ್ ಸ್ನ್ಯಾಕ್"
+   "tags": []
   }
  ],
- "sets": [
-  {
-   "id": "gs1",
-   "name": "Idli · Vada · Coffee set",
-   "desc": "2 idli, 1 vada, filter coffee",
-   "price": 140,
-   "prep": 5,
-   "eat": 12
-  },
-  {
-   "id": "gs2",
-   "name": "Dosa & Coffee set",
-   "desc": "Masala dosa, filter coffee",
-   "price": 150,
-   "prep": 8,
-   "eat": 14
-  },
-  {
-   "id": "gs3",
-   "name": "Mini Meals set",
-   "desc": "Full meals plate",
-   "price": 150,
-   "prep": 6,
-   "eat": 20
-  }
- ],
+ "sets": [],
  "tables": [
-  "T01",
-  "T02",
-  "T03",
-  "T04",
-  "T05",
-  "T06",
-  "T07",
-  "T08"
+  "G01",
+  "G02",
+  "G03",
+  "G04",
+  "G05",
+  "G06",
+  "G07",
+  "G08",
+  "G09",
+  "G10",
+  "G11",
+  "G12",
+  "F01",
+  "F02",
+  "F03",
+  "F04",
+  "F05",
+  "F06",
+  "F07",
+  "F08",
+  "F09",
+  "F10"
  ],
- "bays": [
-  "P1",
-  "P2",
-  "P3",
-  "P4",
-  "P5",
-  "P6"
+ "tableLabels": {
+  "G01": "Ground 1",
+  "G02": "Ground 2",
+  "G03": "Ground 3",
+  "G04": "Ground 4",
+  "G05": "Ground 5",
+  "G06": "Ground 6",
+  "G07": "Ground 7",
+  "G08": "Ground 8",
+  "G09": "Ground 9",
+  "G10": "Ground 10",
+  "G11": "Ground 11",
+  "G12": "Ground 12",
+  "F01": "First floor 1",
+  "F02": "First floor 2",
+  "F03": "First floor 3",
+  "F04": "First floor 4",
+  "F05": "First floor 5",
+  "F06": "First floor 6",
+  "F07": "First floor 7",
+  "F08": "First floor 8",
+  "F09": "First floor 9",
+  "F10": "First floor 10"
+ },
+ "bays": [],
+ "extraPlaces": [
+  [
+   "COUNTER",
+   "counter",
+   "Counter & take-away"
+  ]
  ],
  "builders": {
-  "dosa": {
-   "name": "Your Dosa",
-   "kn": "ನಿಮ್ಮ ದೋಸೆ",
-   "title": "Build your dosa",
-   "titleKn": "ನಿಮ್ಮ ದೋಸೆ ಮಾಡಿ",
-   "blurb": "Pick the dosa, what goes inside, and what comes with it.",
-   "blurbKn": "ದೋಸೆ, ಒಳಗೆ ಏನು, ಜೊತೆಗೆ ಏನು ಆರಿಸಿ.",
-   "cat": "si",
-   "prep": 6,
-   "eat": 12,
+  "pizza": {
+   "name": "Your Pizza",
+   "title": "Build your pizza (9\")",
+   "blurb": "Pick the crust, one sauce and up to five toppings. Hand-rolled and oven-fired.",
+   "cat": "pizza",
+   "prep": 15,
+   "eat": 18,
+   "from": 12,
    "groups": [
     {
-     "k": "type",
-     "label": "The dosa",
+     "k": "crust",
+     "label": "Crust",
      "one": true,
      "base": true,
-     "def": "masala",
+     "def": "wheat",
      "opts": [
       {
-       "k": "plain",
-       "n": "Plain dosa",
-       "kn": "ಸಾದಾ ದೋಸೆ",
-       "p": 60
+       "k": "wheat",
+       "n": "Whole wheat thin crust",
+       "p": 450,
+       "kn": "Whole wheat thin crust"
       },
       {
-       "k": "masala",
-       "n": "Masala dosa",
-       "kn": "ಮಸಾಲೆ ದೋಸೆ",
-       "p": 90
-      },
-      {
-       "k": "mysore",
-       "n": "Mysore masala",
-       "kn": "ಮೈಸೂರು ಮಸಾಲೆ",
-       "p": 110
-      },
-      {
-       "k": "ghee",
-       "n": "Ghee roast",
-       "kn": "ತುಪ್ಪದ ರೋಸ್ಟ್",
-       "p": 100
-      },
-      {
-       "k": "rava",
-       "n": "Rava dosa",
-       "kn": "ರವಾ ದೋಸೆ",
-       "p": 95
-      },
-      {
-       "k": "set",
-       "n": "Set dosa (3)",
-       "kn": "ಸೆಟ್ ದೋಸೆ (3)",
-       "p": 80
+       "k": "sour",
+       "n": "Sourdough crust",
+       "p": 495,
+       "kn": "Sourdough crust"
       }
      ]
     },
     {
-     "k": "fill",
-     "label": "Add inside",
-     "many": true,
-     "max": 2,
+     "k": "sauce",
+     "label": "Sauce",
+     "one": true,
+     "def": "marinara",
      "opts": [
       {
-       "k": "cheese",
-       "n": "Cheese",
-       "kn": "ಚೀಸ್",
-       "p": 30
+       "k": "marinara",
+       "n": "Marinara",
+       "p": 0,
+       "kn": "Marinara"
       },
       {
-       "k": "paneer",
-       "n": "Paneer",
-       "kn": "ಪನೀರ್",
-       "p": 40
+       "k": "pesto",
+       "n": "Basil pesto (contains parmesan)",
+       "p": 0,
+       "kn": "Basil pesto (contains parmesan)"
       },
       {
-       "k": "palya",
-       "n": "Extra potato palya",
-       "kn": "ಹೆಚ್ಚು ಆಲೂ ಪಲ್ಯ",
-       "p": 20
+       "k": "half",
+       "n": "Half and half",
+       "p": 0,
+       "kn": "Half and half"
+      }
+     ]
+    },
+    {
+     "k": "top",
+     "label": "Toppings",
+     "many": true,
+     "max": 5,
+     "def": [
+      "spinach",
+      "mushroom",
+      "peppers"
+     ],
+     "opts": [
+      {
+       "k": "zucchini",
+       "n": "Zucchini",
+       "p": 0,
+       "kn": "Zucchini"
+      },
+      {
+       "k": "spinach",
+       "n": "Baby spinach",
+       "p": 0,
+       "kn": "Baby spinach"
+      },
+      {
+       "k": "peppers",
+       "n": "Bell peppers",
+       "p": 0,
+       "kn": "Bell peppers"
+      },
+      {
+       "k": "mushroom",
+       "n": "Mushroom",
+       "p": 0,
+       "kn": "Mushroom"
       },
       {
        "k": "onion",
        "n": "Onion",
-       "kn": "ಈರುಳ್ಳಿ",
-       "p": 10
+       "p": 0,
+       "kn": "Onion"
       },
       {
-       "k": "egg",
-       "n": "Egg",
-       "kn": "ಮೊಟ್ಟೆ",
-       "p": 25,
-       "veg": false
-      }
-     ]
-    },
-    {
-     "k": "side",
-     "label": "Served with",
-     "many": true,
-     "max": 3,
-     "def": [
-      "coconut",
-      "sambar"
-     ],
-     "opts": [
-      {
-       "k": "coconut",
-       "n": "Coconut chutney",
-       "kn": "ತೆಂಗಿನ ಚಟ್ನಿ",
-       "p": 0
+       "k": "babycorn",
+       "n": "Baby corn",
+       "p": 0,
+       "kn": "Baby corn"
       },
       {
-       "k": "tomato",
-       "n": "Tomato chutney",
-       "kn": "ಟೊಮೆಟೊ ಚಟ್ನಿ",
-       "p": 0
-      },
-      {
-       "k": "sambar",
-       "n": "Sambar",
-       "kn": "ಸಾಂಬಾರ್",
-       "p": 0
-      },
-      {
-       "k": "podi",
-       "n": "Gunpowder podi",
-       "kn": "ಖಾರದ ಪುಡಿ",
-       "p": 5
-      }
-     ]
-    },
-    {
-     "k": "fat",
-     "label": "Finish",
-     "one": true,
-     "opts": [
-      {
-       "k": "asis",
-       "n": "As it comes",
-       "kn": "ಹಾಗೇ",
-       "p": 0
-      },
-      {
-       "k": "butter",
-       "n": "Butter",
-       "kn": "ಬೆಣ್ಣೆ",
-       "p": 15
-      },
-      {
-       "k": "gheef",
-       "n": "Ghee",
-       "kn": "ತುಪ್ಪ",
-       "p": 20
-      }
-     ]
-    }
-   ]
-  },
-  "coffee": {
-   "name": "Your Coffee",
-   "kn": "ನಿಮ್ಮ ಕಾಫಿ",
-   "title": "Make your coffee",
-   "titleKn": "ನಿಮ್ಮ ಕಾಫಿ ಮಾಡಿ",
-   "blurb": "Choose the drink, size, milk and sweetness.",
-   "blurbKn": "ಪಾನೀಯ, ಗಾತ್ರ, ಹಾಲು, ಸಿಹಿ ಆರಿಸಿ.",
-   "cat": "bev",
-   "prep": 3,
-   "eat": 8,
-   "groups": [
-    {
-     "k": "drink",
-     "label": "The drink",
-     "one": true,
-     "base": true,
-     "def": "cappuccino",
-     "opts": [
-      {
-       "k": "filter",
-       "n": "Filter coffee",
-       "kn": "ಫಿಲ್ಟರ್ ಕಾಫಿ",
-       "p": 40
-      },
-      {
-       "k": "americano",
-       "n": "Americano",
-       "kn": "ಅಮೆರಿಕಾನೋ",
-       "p": 70
-      },
-      {
-       "k": "cappuccino",
-       "n": "Cappuccino",
-       "kn": "ಕ್ಯಾಪುಚಿನೋ",
-       "p": 90
-      },
-      {
-       "k": "latte",
-       "n": "Latte",
-       "kn": "ಲಾಟೆ",
-       "p": 100
-      },
-      {
-       "k": "mocha",
-       "n": "Mocha",
-       "kn": "ಮೋಕಾ",
-       "p": 120
-      },
-      {
-       "k": "cold",
-       "n": "Cold coffee",
-       "kn": "ಕೋಲ್ಡ್ ಕಾಫಿ",
-       "p": 110
-      },
-      {
-       "k": "hotchoc",
-       "n": "Hot chocolate",
-       "kn": "ಹಾಟ್ ಚಾಕೊಲೇಟ್",
-       "p": 110
-      }
-     ]
-    },
-    {
-     "k": "size",
-     "label": "Size",
-     "one": true,
-     "def": "regular",
-     "opts": [
-      {
-       "k": "small",
-       "n": "Small",
-       "kn": "ಸಣ್ಣ",
-       "p": 0
-      },
-      {
-       "k": "regular",
-       "n": "Regular",
-       "kn": "ಮಧ್ಯಮ",
-       "p": 20
-      },
-      {
-       "k": "large",
-       "n": "Large",
-       "kn": "ದೊಡ್ಡ",
-       "p": 40
-      }
-     ]
-    },
-    {
-     "k": "milk",
-     "label": "Milk",
-     "one": true,
-     "opts": [
-      {
-       "k": "full",
-       "n": "Full cream",
-       "kn": "ಪೂರ್ಣ ಹಾಲು",
-       "p": 0
-      },
-      {
-       "k": "toned",
-       "n": "Toned",
-       "kn": "ಟೋನ್ಡ್",
-       "p": 0
-      },
-      {
-       "k": "oat",
-       "n": "Oat",
-       "kn": "ಓಟ್",
-       "p": 30
-      },
-      {
-       "k": "almond",
-       "n": "Almond",
-       "kn": "ಬಾದಾಮಿ",
-       "p": 30
-      }
-     ]
-    },
-    {
-     "k": "sugar",
-     "label": "Sugar",
-     "one": true,
-     "def": "regular",
-     "opts": [
-      {
-       "k": "none",
-       "n": "No sugar",
-       "kn": "ಸಕ್ಕರೆ ಬೇಡ",
-       "p": 0
-      },
-      {
-       "k": "less",
-       "n": "Less",
-       "kn": "ಕಡಿಮೆ",
-       "p": 0
-      },
-      {
-       "k": "regular",
-       "n": "Regular",
-       "kn": "ಸಾಮಾನ್ಯ",
-       "p": 0
-      },
-      {
-       "k": "extra",
-       "n": "Extra",
-       "kn": "ಹೆಚ್ಚು",
-       "p": 0
-      }
-     ]
-    },
-    {
-     "k": "extra",
-     "label": "Extras",
-     "many": true,
-     "max": 3,
-     "opts": [
-      {
-       "k": "shot",
-       "n": "Extra shot",
-       "kn": "ಹೆಚ್ಚು ಶಾಟ್",
-       "p": 30
-      },
-      {
-       "k": "vanilla",
-       "n": "Vanilla",
-       "kn": "ವೆನಿಲ್ಲಾ",
-       "p": 20
-      },
-      {
-       "k": "caramel",
-       "n": "Caramel",
-       "kn": "ಕ್ಯಾರಮೆಲ್",
-       "p": 20
-      },
-      {
-       "k": "hazelnut",
-       "n": "Hazelnut",
-       "kn": "ಹ್ಯಾಝಲ್‌ನಟ್",
-       "p": 20
-      },
-      {
-       "k": "cream",
-       "n": "Whipped cream",
-       "kn": "ಕ್ರೀಮ್",
-       "p": 20
-      },
-      {
-       "k": "choc",
-       "n": "Chocolate drizzle",
-       "kn": "ಚಾಕೊಲೇಟ್",
-       "p": 15
-      }
-     ]
-    }
-   ]
-  },
-  "sandwich": {
-   "name": "Your Sandwich",
-   "kn": "ನಿಮ್ಮ ಸ್ಯಾಂಡ್‌ವಿಚ್",
-   "title": "Stack your sandwich",
-   "titleKn": "ನಿಮ್ಮ ಸ್ಯಾಂಡ್‌ವಿಚ್ ಮಾಡಿ",
-   "blurb": "Pick the bread and filling, then stack on extras.",
-   "blurbKn": "ಬ್ರೆಡ್, ಫಿಲ್ಲಿಂಗ್ ಆರಿಸಿ, ಹೆಚ್ಚುವರಿ ಸೇರಿಸಿ.",
-   "cat": "snack",
-   "prep": 6,
-   "eat": 10,
-   "groups": [
-    {
-     "k": "bread",
-     "label": "Bread",
-     "one": true,
-     "opts": [
-      {
-       "k": "white",
-       "n": "White",
-       "kn": "ಬಿಳಿ",
-       "p": 0
-      },
-      {
-       "k": "brown",
-       "n": "Brown",
-       "kn": "ಬ್ರೌನ್",
-       "p": 5
-      },
-      {
-       "k": "multi",
-       "n": "Multigrain",
-       "kn": "ಮಲ್ಟಿಗ್ರೇನ್",
-       "p": 10
-      },
-      {
-       "k": "sour",
-       "n": "Sourdough",
-       "kn": "ಸೋರ್‌ಡೋ",
-       "p": 25
-      }
-     ]
-    },
-    {
-     "k": "filling",
-     "label": "Filling",
-     "one": true,
-     "base": true,
-     "def": "cheesecorn",
-     "opts": [
-      {
-       "k": "vegg",
-       "n": "Grilled veg",
-       "kn": "ಗ್ರಿಲ್ಡ್ ತರಕಾರಿ",
-       "p": 60
-      },
-      {
-       "k": "cheesecorn",
-       "n": "Cheese corn",
-       "kn": "ಚೀಸ್ ಕಾರ್ನ್",
-       "p": 70
+       "k": "broccoli",
+       "n": "Broccoli",
+       "p": 0,
+       "kn": "Broccoli"
       },
       {
        "k": "paneer",
-       "n": "Paneer tikka",
-       "kn": "ಪನೀರ್ ಟಿಕ್ಕಾ",
-       "p": 90
+       "n": "Paneer",
+       "p": 0,
+       "kn": "Paneer"
       },
       {
-       "k": "pbb",
-       "n": "Peanut butter banana",
-       "kn": "ಪೀನಟ್ ಬಟರ್ ಬಾಳೆ",
-       "p": 60
-      },
-      {
-       "k": "egg",
-       "n": "Egg mayo",
-       "kn": "ಮೊಟ್ಟೆ ಮೇಯೊ",
-       "p": 70,
-       "veg": false
-      },
-      {
-       "k": "chicken",
-       "n": "Chicken",
-       "kn": "ಚಿಕನ್",
-       "p": 100,
-       "veg": false
-      }
-     ]
-    },
-    {
-     "k": "extra",
-     "label": "Stack on",
-     "many": true,
-     "max": 3,
-     "opts": [
-      {
-       "k": "cheese",
-       "n": "Cheese slice",
-       "kn": "ಚೀಸ್ ಸ್ಲೈಸ್",
-       "p": 20
-      },
-      {
-       "k": "mayo",
-       "n": "Mayo",
-       "kn": "ಮೇಯೊ",
-       "p": 10
+       "k": "tofu",
+       "n": "Tofu",
+       "p": 0,
+       "kn": "Tofu"
       },
       {
        "k": "jalapeno",
-       "n": "Jalapeño",
-       "kn": "ಜಲಪೆನೋ",
-       "p": 10
-      },
-      {
-       "k": "tomato",
-       "n": "Tomato",
-       "kn": "ಟೊಮೆಟೊ",
-       "p": 5
-      },
-      {
-       "k": "lettuce",
-       "n": "Lettuce",
-       "kn": "ಲೆಟ್ಯೂಸ್",
-       "p": 5
-      },
-      {
-       "k": "onion",
-       "n": "Onion rings",
-       "kn": "ಈರುಳ್ಳಿ",
-       "p": 5
+       "n": "Jalapeños",
+       "p": 0,
+       "kn": "Jalapeños"
       },
       {
        "k": "olives",
        "n": "Olives",
-       "kn": "ಆಲಿವ್",
-       "p": 15
-      }
-     ]
-    },
-    {
-     "k": "style",
-     "label": "Style",
-     "one": true,
-     "opts": [
-      {
-       "k": "grilled",
-       "n": "Grilled",
-       "kn": "ಗ್ರಿಲ್ಡ್",
-       "p": 0
+       "p": 0,
+       "kn": "Olives"
       },
       {
-       "k": "toasted",
-       "n": "Toasted",
-       "kn": "ಟೋಸ್ಟೆಡ್",
-       "p": 0
-      },
-      {
-       "k": "cold",
-       "n": "Cold",
-       "kn": "ತಣ್ಣಗೆ",
-       "p": 0
+       "k": "corn",
+       "n": "Sweet corn",
+       "p": 0,
+       "kn": "Sweet corn"
       }
      ]
     }
-   ]
+   ],
+   "kn": "Your Pizza",
+   "titleKn": "Build your pizza (9\")",
+   "blurbKn": "Pick the crust, one sauce and up to five toppings. Hand-rolled and oven-fired."
+  },
+  "paratha": {
+   "name": "Paratha",
+   "title": "Parathas",
+   "blurb": "Indian flatbread baked with ghee, stuffed with your choice of filling.",
+   "cat": "bfast",
+   "prep": 12,
+   "eat": 15,
+   "groups": [
+    {
+     "k": "fill",
+     "label": "Filling",
+     "one": true,
+     "base": true,
+     "def": "potato",
+     "opts": [
+      {
+       "k": "paneer",
+       "n": "Paneer",
+       "p": 180,
+       "kn": "Paneer"
+      },
+      {
+       "k": "potato",
+       "n": "Potato",
+       "p": 180,
+       "kn": "Potato"
+      },
+      {
+       "k": "gobi",
+       "n": "Gobi",
+       "p": 180,
+       "kn": "Gobi"
+      },
+      {
+       "k": "methi",
+       "n": "Methi",
+       "p": 180,
+       "kn": "Methi"
+      },
+      {
+       "k": "onion",
+       "n": "Onion",
+       "p": 180,
+       "kn": "Onion"
+      }
+     ]
+    }
+   ],
+   "kn": "Paratha",
+   "titleKn": "Parathas",
+   "blurbKn": "Indian flatbread baked with ghee, stuffed with your choice of filling."
   }
  },
- "thali": {
-  "basePrice": 60,
-  "maxKatori": 4,
-  "base": [
-   {
-    "k": "rice",
-    "n": "Steamed rice",
-    "add": 0,
-    "kn": "ಅನ್ನ"
-   },
-   {
-    "k": "mudde",
-    "n": "Ragi mudde",
-    "add": 10,
-    "kn": "ರಾಗಿ ಮುದ್ದೆ"
-   },
-   {
-    "k": "rotti",
-    "n": "Jolada rotti (2)",
-    "add": 20,
-    "kn": "ಜೋಳದ ರೊಟ್ಟಿ"
-   },
-   {
-    "k": "chapati",
-    "n": "Chapati (2)",
-    "add": 10,
-    "kn": "ಚಪಾತಿ"
-   }
-  ],
-  "katori": [
-   {
-    "k": "sambar",
-    "n": "Sambar",
-    "p": 20,
-    "kn": "ಸಾಂಬಾರ್"
-   },
-   {
-    "k": "rasam",
-    "n": "Rasam",
-    "p": 15,
-    "kn": "ರಸಂ"
-   },
-   {
-    "k": "dal",
-    "n": "Dal tadka",
-    "p": 30,
-    "kn": "ದಾಲ್ ತಡ್ಕಾ"
-   },
-   {
-    "k": "kurma",
-    "n": "Veg kurma",
-    "p": 35,
-    "kn": "ವೆಜ್ ಕುರ್ಮಾ"
-   },
-   {
-    "k": "palya",
-    "n": "Seasonal palya",
-    "p": 30,
-    "kn": "ಪಲ್ಯ"
-   },
-   {
-    "k": "gojju",
-    "n": "Gojju",
-    "p": 30,
-    "kn": "ಗೊಜ್ಜು"
-   },
-   {
-    "k": "curd",
-    "n": "Curd",
-    "p": 20,
-    "kn": "ಮೊಸರು"
-   },
-   {
-    "k": "chickcurry",
-    "n": "Chicken curry",
-    "p": 70,
-    "veg": false,
-    "kn": "ಚಿಕನ್ ಕರಿ"
-   },
-   {
-    "k": "eggcurry",
-    "n": "Egg curry",
-    "p": 45,
-    "veg": false,
-    "kn": "ಮೊಟ್ಟೆ ಕರಿ"
-   }
-  ],
-  "sweet": [
-   {
-    "k": "payasam",
-    "n": "Payasam",
-    "p": 30,
-    "kn": "ಪಾಯಸ"
-   },
-   {
-    "k": "kesari",
-    "n": "Kesari bhath",
-    "p": 30,
-    "kn": "ಕೇಸರಿ ಬಾತ್"
-   },
-   {
-    "k": "holige",
-    "n": "Holige",
-    "p": 40,
-    "kn": "ಹೋಳಿಗೆ"
-   }
-  ],
-  "side": [
-   {
-    "k": "papad",
-    "n": "Papad",
-    "p": 10,
-    "kn": "ಹಪ್ಪಳ"
-   },
-   {
-    "k": "pickle",
-    "n": "Pickle",
-    "p": 5,
-    "kn": "ಉಪ್ಪಿನಕಾಯಿ"
-   },
-   {
-    "k": "buttermilk",
-    "n": "Buttermilk",
-    "p": 20,
-    "kn": "ಮಜ್ಜಿಗೆ"
-   }
-  ]
- },
+ "thali": null,
  "lines": {
   "k": 3,
   "b": 1
- }
+ },
+ "stock": [
+  [
+   "carrotcake",
+   10,
+   "DAY",
+   2
+  ],
+  [
+   "choctart",
+   8,
+   "DAY",
+   2
+  ],
+  [
+   "keylime",
+   8,
+   "DAY",
+   2
+  ],
+  [
+   "redvelvet",
+   12,
+   "DAY",
+   2
+  ],
+  [
+   "veganchoc",
+   8,
+   "DAY",
+   2
+  ],
+  [
+   "bakedyog",
+   8,
+   "DAY",
+   2
+  ],
+  [
+   "cookie",
+   30,
+   "DAY",
+   2
+  ],
+  [
+   "energyball",
+   20,
+   "DAY",
+   2
+  ]
+ ]
 }

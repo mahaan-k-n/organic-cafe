@@ -22,7 +22,7 @@ export type Harness = {
   login: (handle: string, pin: string) => Promise<string>;
 };
 
-export async function start(opts: { seed?: boolean } = {}): Promise<Harness> {
+export async function start(opts: { seed?: boolean; menu?: URL } = {}): Promise<Harness> {
   const dir = path.join(os.tmpdir(), 'kaadu-pg-' + Math.random().toString(36).slice(2));   // not pre-created: initdb makes it, which also works when the tests run as root
   const port = await freePort();
   const pg = new EmbeddedPostgres({ databaseDir: dir, user: 'kaadu', password: 'kaadu', port, persistent: false, onLog: () => {}, onError: () => {} });
@@ -30,7 +30,7 @@ export async function start(opts: { seed?: boolean } = {}): Promise<Harness> {
   const cfg = { ...loadConfig({ NODE_ENV: 'test', DATABASE_URL: `postgres://kaadu:kaadu@localhost:${port}/kaadu` }) };
   const db = createPool(cfg.databaseUrl);
   await migrate(db);
-  if (opts.seed !== false) { await seedMenu(db, KAADU_FIXTURE); await ensureOwner(db, 'owner', 'Dhanya', '482916'); }
+  if (opts.seed !== false) { await seedMenu(db, opts.menu ?? KAADU_FIXTURE); await ensureOwner(db, 'owner', 'Dhanya', '482916'); }
   const app = await buildApp(db, cfg);
   const req: Harness['req'] = async (method, url, o = {}) => {
     const r = await app.inject({ method: method as 'GET', url, payload: o.body as object | undefined, headers: { ...(o.cookie ? { cookie: o.cookie } : {}), ...(o.headers ?? {}) } });

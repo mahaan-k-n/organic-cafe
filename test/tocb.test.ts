@@ -1,0 +1,69 @@
+// The Organic Café & Bakehouse: the real menu, places and rules the café runs on (data/menu.json).
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { start } from './helpers.ts';
+import type { Harness } from './helpers.ts';
+import { MENU_FILE } from '../src/seed.ts';
+import { signPlace } from '../src/qr.ts';
+
+let h: Harness; let owner: string;
+before(async () => { h = await start({ menu: MENU_FILE }); owner = await h.login('owner', '482916'); });
+after(async () => { await h.stop(); });
+const code = (p: string) => signPlace(p, h.app.config.qrSecret);
+let n = 0; const key = () => `tocb-${Date.now()}-${++n}`;
+const quote = (items: Array<{ id: string; qty: number }>, place = 'G01') => h.req('POST', '/api/quote', { body: { t: code(place), items } });
+
+test('the menu is the printed card: categories, prices from the card, eggs marked', async () => {
+  const r = await h.req('GET', '/api/menu');
+  assert.equal(r.status, 200);
+  const by = new Map(r.body.items.map((i: any) => [i.id, i]));
+  assert.ok(r.body.items.length >= 130, 'about 137 dishes on the card');
+  assert.deepEqual(r.body.categories.map((c: any) => c.id).slice(0, 3), ['eggs', 'bfast', 'bowl']);
+  for (const [id, rupees] of [['shakshouka', 220], ['mezze', 620], ['masalachai', 50], ['burrito', 320], ['thali', 280], ['xegg', 60], ['moka', 180]] as const)
+    assert.equal((by.get(id) as any).pricePaise, rupees * 100, id);
+  assert.equal((by.get('ros') as any).veg, false); assert.equal((by.get('millet') as any).veg, true);   // egg dishes carry the egg mark
+  assert.deepEqual((by.get('ftoast') as any).allergens.sort(), ['dairy', 'egg', 'gluten']);
+  assert.equal(r.body.thali, null); assert.deepEqual(Object.keys(r.body.builders).sort(), ['paratha', 'pizza']);
+  assert.equal(r.body.settings.cafe, 'The Organic Café & Bakehouse'); assert.equal(r.body.settings.gstRate, 0);
+});
+
+test('22 tables on two floors plus the counter; no parking bays or bus area', async () => {
+  const p = await h.db.query('select id, kind, label from place order by sort');
+  const tables = p.rows.filter((x) => x.kind === 'table');
+  assert.equal(tables.length, 22);
+  assert.equal(tables.filter((x) => x.id.startsWith('G')).length, 12); assert.equal(tables.filter((x) => x.id.startsWith('F')).length, 10);
+  assert.equal(tables.find((x) => x.id === 'F10')!.label, 'First floor 10');
+  assert.deepEqual(p.rows.filter((x) => x.kind !== 'table').map((x) => x.id), ['COUNTER']);
+  assert.equal((await h.req('GET', `/api/place?t=${encodeURIComponent(code('F03'))}`)).status, 200);
+});
+
+test('pizza is priced by crust; one sauce; at most five toppings', async () => {
+  const wheat = await quote([{ id: 'bld_pizza_wheat_marinara_spinach-mushroom', qty: 1 }]);
+  assert.equal(wheat.status, 200, wheat.raw); assert.equal(wheat.body.total, 45000);
+  const sour = await quote([{ id: 'bld_pizza_sour_half_zucchini-spinach-peppers-mushroom-olives', qty: 2 }]);
+  assert.equal(sour.body.total, 2 * 49500);
+  assert.equal((await quote([{ id: 'bld_pizza_sour_half_zucchini-spinach-peppers-mushroom-olives-corn', qty: 1 }])).status, 400);   // six toppings
+  assert.equal((await quote([{ id: 'bld_pizza_sour_bbq_none', qty: 1 }])).status, 400);
+  assert.equal((await quote([{ id: 'bld_paratha_paneer', qty: 3 }])).body.total, 3 * 18000);
+});
+
+test('no GST: a bill is the card price, numbered TOCB-, and the receipt has no GST line', async () => {
+  const o = await h.req('POST', '/api/orders', { body: { t: code('G05'), idem: key(), mode: 'dine', items: [{ id: 'shakshouka', qty: 1 }, { id: 'cappuccino', qty: 2 }] } });
+  assert.equal(o.status, 201, o.raw);
+  for (const _ of [1, 2, 3]) assert.equal((await h.req('POST', `/api/staff/orders/${o.body.order.id}/advance`, { cookie: owner })).status, 200);
+  const b = await h.req('POST', '/api/staff/bills', { cookie: owner, body: { idem: key(), place: 'G05', mode: 'upi', ref: 'UPI1' } });
+  assert.equal(b.status, 201, b.raw);
+  assert.match(b.body.bill.no, /^TOCB-\d{4}$/); assert.equal(b.body.bill.total, 22000 + 2 * 16000); assert.equal(b.body.bill.gst, 0);
+  const rc = await h.req('POST', `/api/orders/${o.body.order.id}/receipt/send`, { body: { channel: 'whatsapp', to: '9876543210' } });
+  assert.equal(rc.status, 200, rc.raw);
+  assert.match(rc.body.text, /^The Organic Café & Bakehouse, Gokulam 3rd Stage, Mysuru/); assert.doesNotMatch(rc.body.text, /GST/); assert.match(rc.body.text, /Total: Rs 540/);
+});
+
+test('bakery is counted stock and stops at zero', async () => {
+  const before = (await h.db.query("select stock from pack_stock where item_id = 'keylime'")).rows[0].stock as number;
+  assert.equal(before, 8);
+  const ok = await h.req('POST', '/api/orders', { body: { t: code('F01'), idem: key(), mode: 'dine', items: [{ id: 'keylime', qty: 8 }] } });
+  assert.equal(ok.status, 201, ok.raw);
+  const no = await h.req('POST', '/api/orders', { body: { t: code('F02'), idem: key(), mode: 'dine', items: [{ id: 'keylime', qty: 1 }] } });
+  assert.equal(no.status, 409); assert.equal(no.body.error.items[0].reason, 'out_of_stock');
+});

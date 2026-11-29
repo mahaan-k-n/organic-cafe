@@ -787,7 +787,7 @@ const PLACE = (KC.REMOTE && window.KC_REMOTE.place) || (() => {   // on the live
   if (params.has('g')) return 'GRP';
   return 'T' + String(t || 6).padStart(2, '0');
 })();
-const KIND = PLACE === 'GRP' ? 'group' : PLACE[0] === 'P' ? 'bay' : 'table';
+const KIND = (KC.REMOTE && window.KC_REMOTE.placeKind) || (PLACE === 'GRP' ? 'group' : PLACE[0] === 'P' ? 'bay' : 'table');
 const state = {
   cart: store.get('cart', {}), cat: 'all', mode: store.get('mode', 'dine'), placing: false,
   idem: store.get('idem', null), order: store.get('order', null),
@@ -954,7 +954,10 @@ function cardHTML(it, i) {
     </div>
   </article>`;
 }
+let chipSig = '';
 function renderChips() {
+  chipSig = Object.keys(CATS).join();
+  if (state.cat !== 'all' && !CATS[state.cat]) state.cat = 'all';   // a category the café no longer has
   const all = [['all', t('All')], ...Object.keys(CATS).filter(k => k !== 'combo').map(k => [k, catName(k)])];
   $('#chips').innerHTML = all.map(([k, l]) => `<button class="chip press" type="button" data-action="cat" data-cat="${k}" aria-pressed="${state.cat === k}">${l}</button>`).join('');
 }
@@ -979,10 +982,11 @@ function comboCard(it) {
     <div class="item-foot"><span><s class="was num"><span class="sr-only">was </span>${inr(it.was)}</s><span class="item-price num">${inr(it.price)}</span></span><span data-slot="${it.id}">${slotHTML(it)}</span></div></article>`;
 }
 function comboRow(combos) {
-  if (!combos.length && state.q) return '';
-  return `<section class="combos" aria-labelledby="cb-h"><div class="cb-head"><h2 class="sec-label" id="cb-h">${t('Combos')}</h2><span class="cb-note">${t('One tap, one ticket, a little cheaper')}</span></div><div class="cb-scroll">${state.q ? '' : thaliCard()}${combos.map(comboCard).join('')}</div></section>`;
+  if (!combos.length && (state.q || !KC.THALI || !KC.THALI.base)) return '';
+  return `<section class="combos" aria-labelledby="cb-h"><div class="cb-head"><h2 class="sec-label" id="cb-h">${t('Combos')}</h2><span class="cb-note">${t('One tap, one ticket, a little cheaper')}</span></div><div class="cb-scroll">${state.q || !KC.THALI || !KC.THALI.base ? '' : thaliCard()}${combos.map(comboCard).join('')}</div></section>`;
 }
 function renderMenu(animate = true) {
+  if (chipSig !== Object.keys(CATS).join()) renderChips();          // the server's categories arrived after the first paint
   const list = $('#menu-list');
   list.classList.toggle('no-anim', !animate);
   const v = visibleItems(), { items, combos, hidden, searched } = v, n = items.length + combos.length;
@@ -990,8 +994,9 @@ function renderMenu(animate = true) {
   let html = '';
   if (state.budget) html += `<div class="fit-note" role="status">${n ? t('Showing what you can have and finish in {n} min.', { n: state.budget }) : t('Nothing fits {n} min right now.', { n: state.budget })} ${hidden ? `<button type="button" class="linkish" data-action="showall">${t('Show {n} more', { n: hidden })}</button>` : state.showAll ? `<button type="button" class="linkish" data-action="hideall">${t('Only what fits')}</button>` : ''}</div>`;
   else if (state.showAll) state.showAll = false;
-  if (!n) { list.innerHTML = html + (searched && !hidden ? `<p class="empty">No dish matches “${state.q.replace(/[<>&"]/g, '')}”.<br><button type="button" class="linkish" data-action="clearq">Clear search</button></p>` : state.budget ? '<p class="empty">Nothing fits that time right now. Try a longer stop or takeaway.</p>' : '<p class="empty">Nothing here right now.</p>'); return; }
-  if (state.cat === 'all' && !state.q && !state.budget) html += buildRow();
+  const bRow = !state.q && !state.budget ? buildRow(state.cat) : '';
+  if (!n && !bRow) { list.innerHTML = html + (searched && !hidden ? `<p class="empty">No dish matches “${state.q.replace(/[<>&"]/g, '')}”.<br><button type="button" class="linkish" data-action="clearq">Clear search</button></p>` : state.budget ? '<p class="empty">Nothing fits that time right now. Try a longer stop or takeaway.</p>' : '<p class="empty">Nothing here right now.</p>'); return; }
+  html += bRow;
   html += comboRow(combos);
   let i = 0;
   for (const cat of Object.keys(CATS)) {
