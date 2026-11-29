@@ -286,7 +286,7 @@
   }
   const find = id => db().orders.find(o => o.id === id);
   // ── rewards: a stamp card by mobile number. Placeholder rule: every 5th paid visit earns a free filter coffee. ──
-  const REWARD_EVERY = 5, REWARD_ITEM = 'Filter Coffee';
+  const REWARD_EVERY = 5, REWARD_ITEM = 'Masala Chai';   // TOCB placeholder
   const phoneKey = p => String(p || '').replace(/\D/g, '').slice(-10);
   const validPhone = p => phoneKey(p).length === 10 && /^[6-9]/.test(phoneKey(p));
   // ── billing: invoices, GST and payment modes ──

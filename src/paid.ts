@@ -1,7 +1,7 @@
 import type { Tx } from './db.ts';
 
-export const REWARD_EVERY = 5;           // placeholder rule: every 5th paid visit earns a free filter coffee
-export const REWARD_ITEM = 'Filter Coffee';
+export const REWARD_EVERY = 5;           // placeholder rule until the TOCB owner sets one: every 5th paid visit earns a free masala chai
+export const REWARD_ITEM = 'Masala Chai';
 
 /** The one place an order becomes paid, and where a paid order earns its reward stamp. */
 export async function markPaid(c: Tx, orderIds: string[]): Promise<void> {
