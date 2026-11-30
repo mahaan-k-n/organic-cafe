@@ -267,6 +267,11 @@ dialog::backdrop { background: rgba(17,26,20,.6); }
 .issue-box .fixes { display: flex; flex-wrap: wrap; gap: 6px; }
 .alert.issue { display: block; }
 .away-note { font-size: 13px; font-weight: 600; color: #F6D27A; }
+.farm-card.dimmed { opacity: .6; }
+.farm-card .links { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.farm-card .x { border: 0; background: none; font-size: 16px; cursor: pointer; padding: 0 2px; color: inherit; }
+.link-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chk { display: flex; align-items: center; gap: 6px; font-weight: 500; }
 </style><script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('emb');</script>
 </head><body>
 <header class="top on-dark"><h1 class="brand">Organic <span>Café &amp; Bakehouse</span><small>Counter · owner · cashier</small></h1>
@@ -276,7 +281,7 @@ dialog::backdrop { background: rgba(17,26,20,.6); }
 <a class="toplink" href="kitchen.html">Kitchen display</a><a class="toplink" href="index.html">All screens</a></div></header>
 <div class="net-down" id="net-down" role="status" hidden>The café network is down. Orders are being kept on this device and will sync when it is back.</div>
 <main class="wrap"><div id="alerts" class="alerts" aria-live="polite"></div>
-<div class="tabs" role="tablist" aria-label="Counter sections"><button class="tab" role="tab" id="tab-floor" data-tab="floor" aria-selected="false" aria-controls="panel">Floor &amp; billing</button><button class="tab" role="tab" id="tab-sale" data-tab="sale" aria-selected="false" aria-controls="panel">New sale</button><button class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false" aria-controls="panel">Orders <span class=badge id=b-orders hidden></span></button><button class="tab" role="tab" id="tab-bills" data-tab="bills" aria-selected="false" aria-controls="panel">Bills</button><button class="tab" role="tab" id="tab-reports" data-tab="reports" aria-selected="false" aria-controls="panel">Reports</button><button class="tab" role="tab" id="tab-guests" data-tab="guests" aria-selected="false" aria-controls="panel">Guests &amp; rewards <span class=badge id=b-guests hidden></span></button><button class="tab" role="tab" id="tab-community" data-tab="community" aria-selected="false" aria-controls="panel">Community</button><button class="tab" role="tab" id="tab-rush" data-tab="rush" aria-selected="false" aria-controls="panel">Rush &amp; supply</button><button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-selected="false" aria-controls="panel">Settings</button></div>
+<div class="tabs" role="tablist" aria-label="Counter sections"><button class="tab" role="tab" id="tab-floor" data-tab="floor" aria-selected="false" aria-controls="panel">Floor &amp; billing</button><button class="tab" role="tab" id="tab-sale" data-tab="sale" aria-selected="false" aria-controls="panel">New sale</button><button class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false" aria-controls="panel">Orders <span class=badge id=b-orders hidden></span></button><button class="tab" role="tab" id="tab-bills" data-tab="bills" aria-selected="false" aria-controls="panel">Bills</button><button class="tab" role="tab" id="tab-reports" data-tab="reports" aria-selected="false" aria-controls="panel">Reports</button><button class="tab" role="tab" id="tab-guests" data-tab="guests" aria-selected="false" aria-controls="panel">Guests &amp; rewards <span class=badge id=b-guests hidden></span></button><button class="tab" role="tab" id="tab-farms" data-tab="farms" aria-selected="false" aria-controls="panel">Farms</button><button class="tab" role="tab" id="tab-community" data-tab="community" aria-selected="false" aria-controls="panel">Community</button><button class="tab" role="tab" id="tab-rush" data-tab="rush" aria-selected="false" aria-controls="panel">Rush &amp; supply</button><button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-selected="false" aria-controls="panel">Settings</button></div>
 <div id="panel" role="tabpanel" tabindex="-1"></div>
 <div class="demo" id="demo-slot"></div></main>
 <div id="sr-live" class="sr-only" role="status" aria-live="polite"></div><div id="toast" role="status"></div>
@@ -621,7 +626,7 @@ function settingsHTML() {
 const demoHTML = `<details><summary>Demo controls (not part of the real product)</summary><div class="row"><button class="btn pri" type="button" data-act="scenario">Load a busy evening</button><button class="btn" type="button" data-act="burst">Add a rush (6 orders)</button><button class="btn" type="button" data-act="busdemo">Bus due in 15 min</button><button class="btn" type="button" data-act="reset">Clear everything</button><span>Clock speed</span><button class="btn" type="button" data-act="speed" data-v="1">×1</button><button class="btn" type="button" data-act="speed" data-v="6">×6</button><button class="btn" type="button" data-act="speed" data-v="20">×20</button></div><div class="row"><label><input type="checkbox" id="down"> Pretend the café network is down</label></div><p class="note">Timers use real minutes. Speed ×6 makes one real minute count as six, so alerts and waits can be seen quickly.</p></details>`;
 
 // ── restock form (static, so typing is never interrupted) ──
-const restockForm = () => `<h2 class="h2">Receive stock</h2><form class="fld" data-act="restock"><label for="rs-i">Product</label><select id="rs-i" class="btn">${KC.MENU.filter(m => m.pack).map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select><label for="rs-q">Quantity</label><input id="rs-q" type="number" min="1" value="10" style="width:90px"><label for="rs-b">Batch code</label><input id="rs-b" type="text" maxlength="14" placeholder="BC-1203"><button class="btn pri" type="submit">Add to stock</button></form><div class="msg" id="rs-msg" role="status"></div>`;
+const restockForm = () => `<h2 class="h2">Receive stock</h2><form class="fld" data-act="restock"><label for="rs-i">Product</label><select id="rs-i" class="btn">${KC.MENU.filter(m => m.pack).map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select><label for="rs-q">Quantity</label><input id="rs-q" type="number" min="1" value="10" style="width:90px"><label for="rs-b">Batch code</label><input id="rs-b" type="text" maxlength="14" placeholder="BC-1203"><label class="chk"><input id="rs-f" type="checkbox" checked> Just out of the oven (guests see "fresh")</label><button class="btn pri" type="submit">Add to stock</button></form><div class="msg" id="rs-msg" role="status"></div>`;
 
 // ── Guests: reviews, rewards, receipts ──
 function guestsHTML() {
@@ -675,9 +680,10 @@ function insightsHTML() {
 
 
 // ── frame ──
-const TABS = ['floor', 'sale', 'orders', 'bills', 'reports', 'guests', 'community', 'rush', 'settings'];
+const TABS = ['floor', 'sale', 'orders', 'bills', 'reports', 'guests', 'farms', 'community', 'rush', 'settings'];
 const SKEL = {
   community: '<div class="split"><div id="main"></div><div class="side" id="form"></div></div>',
+  farms: '<div class="split"><div id="main"></div><div class="side" id="form"></div></div>',
   floor: '<div class="split"><div id="f-map"></div><div class="side"><div id="f-rush"></div><div class="side-in" id="f-side"></div></div></div>',
   sale: `<div class="pos"><div><label class="sr-only" for="sq">Search the menu</label><input id="sq" class="sq" type="search" placeholder="Search the menu" autocomplete="off"><div id="s-chips"></div><div id="s-menu"></div></div>
     <div class="side"><div class="card"><h2 class="h2" style="margin-top:0">Counter sale</h2><p class="sub">Take the order and the payment together. The kitchen gets a token; packaged items are handed over straight away.</p><div id="s-lines"></div>
@@ -688,6 +694,34 @@ const SKEL = {
     <div id="s-total"></div><div class="msg" id="s-msg" role="alert"></div><button class="btn pri big" type="button" id="charge" data-act="charge" disabled>Charge</button></div></div></div>`,
 };
 const ONE = '<div id="main"></div>';
+// ── Farms (TOCB farm to fork): who the café buys from, and which dishes say so on the guest menu ──
+const FARM = { list: [], at: 0, busy: false, err: '' };
+function farmLoad(force) {
+  if (FARM.busy || (!force && Date.now() - FARM.at < 15000)) return;
+  FARM.busy = true;
+  KC.farms.load().then(f => { FARM.list = f; FARM.err = ''; }).catch(e => { FARM.err = e.message || 'Could not load'; })
+    .finally(() => { FARM.busy = false; FARM.at = Date.now(); delete cache.main; render(); });
+}
+const dishName = id => (KC.MENU.find(m => m.id === id) || { name: id }).name;
+function farmsHTML() {
+  const owner = KC.me && KC.me.role === 'owner';
+  const dishOpts = KC.MENU.filter(m => !m.custom).slice().sort((a, b) => a.name.localeCompare(b.name)).map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  const rows = FARM.list.map(f => `<div class="card farm-card${f.active ? '' : ' dimmed'}"><div class="ord" style="border:0;padding:0"><span><b>${esc(f.name)}</b>${f.place ? ' · ' + esc(f.place) : ''}${f.active ? '' : ' <span class="pill">hidden</span>'}${f.grows ? `<br><span class="dim">${esc(f.grows)}</span>` : ''}</span>
+      ${owner ? `<button class="btn" type="button" data-act="farmshow" data-id="${f.id}" data-on="${!f.active}">${f.active ? 'Hide from guests' : 'Show to guests'}</button>` : ''}</div>
+      <div class="links">${f.items.map(x => `<span class="pill">${esc(x.what)} → ${esc(dishName(x.id))}${owner ? ` <button class="x" type="button" data-act="farmunlink" data-id="${f.id}" data-item="${x.id}" aria-label="Remove ${esc(dishName(x.id))}">×</button>` : ''}</span>`).join('') || '<span class="dim">No dishes linked yet.</span>'}</div>
+      ${owner ? `<form class="fld link-form" data-act="farmlink" data-id="${f.id}"><label for="fl-w${f.id}">Ingredient</label><input id="fl-w${f.id}" maxlength="40" required placeholder="Eggs" style="width:120px"><label for="fl-i${f.id}">used in</label><select id="fl-i${f.id}" class="btn">${dishOpts}</select><button class="btn pri" type="submit">Link</button></form>` : ''}</div>`).join('');
+  return `<div class="card"><h2 class="h2" style="margin-top:0">Farm to fork</h2><p class="sub">Guests see "Eggs from …" on each linked dish, and can tap a farm to see everything made with its food.</p>${FARM.err ? `<p class="msg">${esc(FARM.err)}</p>` : ''}${FARM.list.length ? '' : '<p class="sub">No farms yet. Add the first one.</p>'}</div>${rows}`;
+}
+function farmForm() {
+  if (!(KC.me && KC.me.role === 'owner')) return '<div class="card"><p class="sub">Only the owner can change farms.</p></div>';
+  return `<form class="card" data-act="farmadd"><h2 class="h2" style="margin-top:0">Add a farm or maker</h2>
+    <div class="fld"><label for="fa-n">Name</label><input id="fa-n" maxlength="60" required></div>
+    <div class="fld"><label for="fa-p">Where</label><input id="fa-p" maxlength="60" placeholder="Hunsur"></div>
+    <div class="fld"><label for="fa-g">What they grow or make</label><input id="fa-g" maxlength="120" placeholder="Free-range eggs, greens"></div>
+    <div class="fld"><label for="fa-o">A line for guests (optional)</label><input id="fa-o" maxlength="300"></div>
+    <div class="msg" id="fa-msg" role="alert"></div><button class="btn pri" type="submit">Add</button></form>`;
+}
+function farmItems(id) { return ((FARM.list.find(f => f.id === id) || {}).items || []).map(x => ({ id: x.id, what: x.what })); }
 // ── Community (TOCB): what's on, who's coming, and requests to host something here ──
 const COMM = { events: [], requests: [], at: 0, busy: false, err: '' };
 const EVK = { music: 'Live music', workshop: 'Workshop', takeover: 'Kitchen takeover', talk: 'Talk', market: 'Market', other: 'Other' };
@@ -741,6 +775,7 @@ function render() {
   else if (tab === 'reports') put('main', reportsHTML());
   else if (tab === 'guests') put('main', guestsHTML());
   else if (tab === 'rush') { put('main', insightsHTML() + ''); put('form', restockForm()); }
+  else if (tab === 'farms') { farmLoad(); put('main', farmsHTML()); put('form', farmForm()); }
   else if (tab === 'community') { commLoad(); put('main', communityHTML()); put('form', commForm()); }   // the form has its own box, so live updates never wipe what the owner is typing
   else if (tab === 'settings') put('main', settingsHTML());
 }
@@ -775,6 +810,8 @@ document.addEventListener('click', async e => {
     case 'back': KC.back(id); break;
     case 'call': KC.answerCall(p, b.dataset.ck); break;
     case 'resolve': KC.answerCall(p, 'issue', b.dataset.r); break;
+    case 'farmshow': KC.farms.show(+b.dataset.id, b.dataset.on === 'true').then(() => farmLoad(true)); break;
+    case 'farmunlink': { const id = +b.dataset.id; KC.farms.setItems(id, farmItems(id).filter(x => x.id !== b.dataset.item)).then(() => farmLoad(true)); break; }
     case 'evcancel': KC.community.cancel(+b.dataset.id).then(() => commLoad(true)); break;
     case 'vreq': KC.community.request(+b.dataset.id, b.dataset.s).then(() => commLoad(true)); break;
     case 'clear': KC.cleared(p); break;
@@ -822,6 +859,19 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('submit', async e => {
   const f = e.target;
+  if (f.dataset.act === 'farmadd') {
+    e.preventDefault();
+    const r = await KC.farms.add({ name: $('#fa-n').value.trim(), place: $('#fa-p').value.trim(), grows: $('#fa-g').value.trim(), note: $('#fa-o').value.trim() });
+    $('#fa-msg').textContent = r.ok ? 'Added. Now link the dishes that use it.' : r.error; if (r.ok) { f.reset(); farmLoad(true); }
+    return;
+  }
+  if (f.dataset.act === 'farmlink') {
+    e.preventDefault();
+    const id = +f.dataset.id, item = $('#fl-i' + id).value, what = $('#fl-w' + id).value.trim();
+    const r = await KC.farms.setItems(id, farmItems(id).filter(x => x.id !== item).concat([{ id: item, what }]));
+    if (!r.ok) toast(r.error || 'Could not link'); else { farmLoad(true); toast('Linked'); }
+    return;
+  }
   if (f.dataset.act === 'evadd') {
     e.preventDefault();
     const v = id => $(id).value.trim(), iso = x => x ? new Date(x).toISOString() : undefined, cap = parseInt(v('#ev-c'), 10), fee = parseInt(v('#ev-f') || '0', 10);
@@ -830,7 +880,7 @@ document.addEventListener('submit', async e => {
     return;
   }
   if (f.dataset.act === 'find') { e.preventDefault(); lookup = $('#lk').value; lookupDone = true; delete cache.main; render(); return; }
-  if (f.dataset.act === 'restock') { e.preventDefault(); const r = await KC.restock($('#rs-i').value, $('#rs-q').value, $('#rs-b').value.trim()); $('#rs-msg').textContent = r ? 'Stock added.' : 'Enter a quantity of 1 or more.'; if (r) { $('#rs-b').value = ''; toast('Stock added'); } }
+  if (f.dataset.act === 'restock') { e.preventDefault(); const r = await KC.restock($('#rs-i').value, $('#rs-q').value, $('#rs-b').value.trim(), $('#rs-f').checked); $('#rs-msg').textContent = r ? 'Stock added.' : 'Enter a quantity of 1 or more.'; if (r) { $('#rs-b').value = ''; toast('Stock added'); } }
 });
 KC.on(render);
 setInterval(render, 2000);

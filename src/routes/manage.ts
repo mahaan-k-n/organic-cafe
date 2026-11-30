@@ -79,9 +79,11 @@ export async function manageRoutes(app0: FastifyInstance): Promise<void> {
     const id = str(b.id, 'id', 1, 40), qty = b.qty;
     if (typeof qty !== 'number' || !Number.isInteger(qty) || qty < 1 || qty > 10_000) throw bad('invalid', 'qty must be a whole number from 1 to 10000');
     const batch = b.batch === undefined || b.batch === null || b.batch === '' ? null : str(b.batch, 'batch', 1, 14);
-    const r = await app.db.query('update pack_stock set stock = stock + $2, batch = coalesce($3, batch), made_on = case when $3::text is null then made_on else current_date end, restocked_at = now(), updated_at = now() where item_id = $1 returning stock', [id, qty, batch]);
+    if (b.fresh !== undefined && typeof b.fresh !== 'boolean') throw bad('invalid', 'fresh must be true or false');
+    const fresh = b.fresh === true;   // just out of the oven: guests see "fresh, N min ago"
+    const r = await app.db.query('update pack_stock set stock = stock + $2, batch = coalesce($3, batch), made_on = case when $3::text is null and not $4 then made_on else current_date end, baked_at = case when $4 then now() else baked_at end, restocked_at = now(), updated_at = now() where item_id = $1 returning stock', [id, qty, batch, fresh]);
     if (!r.rowCount) throw new HttpError(404, 'not_found', 'That is not a packaged item');
-    await audit(app.db, { actorId: req.user!.id, actorRole: req.user!.role, action: 'supply.restock', entity: 'pack_stock', entityId: id, detail: { qty, batch }, ip: req.ip });
+    await audit(app.db, { actorId: req.user!.id, actorRole: req.user!.role, action: 'supply.restock', entity: 'pack_stock', entityId: id, detail: { qty, batch, fresh }, ip: req.ip });
     announce('menu');
     return { ok: true, stock: r.rows[0].stock };
   });

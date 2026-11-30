@@ -518,6 +518,27 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 .issue-note { width: 100%; border-radius: 12px; border: 1.5px solid #CFDCC3; padding: 10px 12px; font: inherit; resize: vertical; background: var(--card); }
 .wifi-card { display: grid; gap: 12px; background: var(--card); border: 1.5px solid #CFDCC3; border-radius: 14px; padding: 14px; margin-top: 10px; }
 .wifi-card b { font-size: 18px; }
+/* TOCB farm to fork and the oven */
+.item-from { display: flex; gap: 5px; align-items: flex-start; font-size: 12px; color: #4E6B3D; margin: 4px 0 0; line-height: 1.35; }
+.item-from svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+.tag.fresh { background: #FBE3C4; color: #7A3B0C; display: inline-flex; align-items: center; gap: 5px; }
+.tag.low { background: #FCE6E1; color: #8A2A17; }
+.steam { display: inline-block; width: 10px; height: 12px; position: relative; }
+.steam::before, .steam::after { content: ''; position: absolute; bottom: 0; width: 2px; height: 10px; border-radius: 2px; background: currentColor; opacity: .7; animation: steam 1.8s ease-in-out infinite; }
+.steam::before { left: 1px; } .steam::after { left: 6px; animation-delay: .6s; }
+@keyframes steam { 0% { transform: translateY(2px) scaleY(.6); opacity: 0; } 40% { opacity: .8; } 100% { transform: translateY(-4px) scaleY(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .steam::before, .steam::after { animation: none; opacity: .7; } }
+.oven { position: relative; overflow: hidden; margin: 0 16px 18px; padding: 14px; border-radius: 18px; background: linear-gradient(160deg, #3A2414, #6B3A17); color: #FFE9C7; }
+.oven .sec-label { color: #FFE9C7; display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 0; }
+.oven-glow { position: absolute; inset: auto -20% -60% -20%; height: 120%; background: radial-gradient(closest-side, rgba(255,160,60,.45), transparent); pointer-events: none; }
+.oven-row { position: relative; display: flex; gap: 8px; overflow-x: auto; }
+.oven-it { flex: none; text-align: left; border: 1px solid rgba(255,233,199,.3); background: rgba(255,233,199,.1); color: inherit; border-radius: 12px; padding: 8px 12px; display: grid; gap: 2px; min-height: 48px; font: inherit; font-size: 13px; }
+.oven-it span { font-size: 12px; opacity: .85; }
+.farms { margin: 0 0 18px; }
+.farm { position: relative; flex: 0 0 200px; scroll-snap-align: start; border-radius: 16px; padding: 14px; background: #EEF3E4; border: 1.5px solid #C9D8B4; display: flex; flex-direction: column; gap: 4px; min-height: 140px; color: #26402A; }
+.farm-ic svg { width: 22px; height: 22px; color: #4E6B3D; }
+.farm-g { font-size: 12.5px; margin: 2px 0 0; opacity: .85; }
+.farm-note { margin: 0 16px 12px; }
 /* TOCB what's on */
 .whatson { margin: 0 0 18px; }
 .ev { position: relative; flex: 0 0 236px; scroll-snap-align: start; border-radius: 16px; padding: 14px; background: #FFF8E4; border: 1.5px solid #E9D48C; display: flex; flex-direction: column; gap: 6px; min-height: 150px; }
@@ -784,7 +805,7 @@ const PLACE = (KC.REMOTE && window.KC_REMOTE.place) || (() => {   // on the live
 const waitDishId = () => { const m = KC.MENU.find(x => x.pop && !x.pack && KC.lineOf(x.id) === 'k') || KC.MENU.find(x => !x.pack); return m ? m.id : 'masala'; };
 const KIND = (KC.REMOTE && window.KC_REMOTE.placeKind) || (PLACE === 'GRP' ? 'group' : PLACE[0] === 'P' ? 'bay' : 'table');
 const state = {
-  cart: store.get('cart', {}), cat: 'all', mode: store.get('mode', 'dine'), placing: false,
+  cart: store.get('cart', {}), cat: 'all', farm: 0, mode: store.get('mode', 'dine'), placing: false,
   idem: store.get('idem', null), order: store.get('order', null),
   budget: store.get('budget', 0), lang: store.get('lang', 'en'), veg: store.get('veg', false), diet: store.get('diet', {}), welcomed: store.get('welcomed', 0), showAll: false, waiterUntil: 0, q: '', phone: store.get('phone', ''), reqUntil: {},
   g: store.get('g', { name: '', vehicle: '', driver: '', head: 20, sets: { gs1: 20 } }),
@@ -939,6 +960,9 @@ function tagsHTML(it) {
   if (f.level === 'yes') tg.push(`<span class="tag fit yes">✓ ${t('Fits your diet')}</span>`);
   else if (f.level === 'adapt') tg.push(`<span class="tag fit adapt">${t('Made for you')}: ${f.notes.map(n => t(n)).join(', ')}</span>`);
   else if (f.level === 'no') tg.push(`<span class="tag fit no">${t('Not for your diet')}: ${f.notes.map(n => t(n)).join(', ')}</span>`);
+  const fm = freshMin(it);
+  if (fm != null && !isSold(it)) tg.push(`<span class="tag fresh"><span class="steam" aria-hidden="true"></span>${fm < 2 ? t('Just out of the oven') : t('Fresh from the oven · {n} min ago', { n: fm })}</span>`);
+  if (it.pack && it.stock > 0 && it.stock <= 3) tg.push(`<span class="tag low">${t('Only {n} left', { n: it.stock })}</span>`);
   if (it.pop) tg.push(`<span class="tag pop">★ ${t('Popular')}</span>`);
   if (it.chef) tg.push(`<span class="tag chef">${t("Chef's pick")}</span>`);
   if (it.spice > 0) tg.push(`<span class="tag spice">${t(SPICE[it.spice] + ' spice')}</span>`);
@@ -954,6 +978,7 @@ function cardHTML(it, i) {
     <div class="item-main">
       <div class="item-top">${vegHTML(it)}<h3 class="item-name"><button type="button" class="item-name-btn" data-action="detail" data-id="${it.id}" aria-haspopup="dialog">${nameOf(it)}</button></h3></div>
       <p class="item-desc">${it.desc}</p>
+      ${fromHTML(it)}
       ${tagsHTML(it)}
       ${sold ? '' : waitTag(it)}
       <div class="item-foot"><span class="item-price num">${inr(it.price)}</span><span data-slot="${it.id}">${slotHTML(it)}</span></div>
@@ -968,11 +993,12 @@ function renderChips() {
   $('#chips').innerHTML = all.map(([k, l]) => `<button class="chip press" type="button" data-action="cat" data-cat="${k}" aria-pressed="${state.cat === k}">${l}</button>`).join('');
 }
 let menuSig = '';
-const menuSigOf = v => v.items.concat(v.combos).map(m => m.id + (isSold(m) ? 'x' : '')).join() + '|' + staySig();
+const menuSigOf = v => v.items.concat(v.combos).map(m => m.id + (isSold(m) ? 'x' : '') + (m.pack ? ':' + m.stock + ':' + freshMin(m) : '') + (m.from || []).length).join() + '|' + staySig() + '|' + (KC.farmList ? KC.farmList().map(f => f.id + ':' + f.items.length).join() : '') + state.farm;
 function visibleItems() {
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   const hay = m => (m.name + ' ' + (m.kn || '') + ' ' + m.desc + ' ' + CATS[m.cat]).toLowerCase();
-  const base = MENU.filter(m => (!state.veg || !dietOn() || fitOf(m).level !== 'no') && (!words.length || words.every(w => hay(m).includes(w))));
+  const farmIds = state.farm ? new Set(((KC.farmList ? KC.farmList() : []).find(f => f.id === state.farm) || { items: [] }).items.map(x => x.id)) : null;
+  const base = MENU.filter(m => (!farmIds || farmIds.has(m.id)) && (!state.veg || !dietOn() || fitOf(m).level !== 'no') && (!words.length || words.every(w => hay(m).includes(w))));
   let items = base.filter(m => m.cat !== 'combo' && (state.cat === 'all' || m.cat === state.cat));
   let combos = state.cat === 'all' ? base.filter(m => m.cat === 'combo') : [];
   const afterSearch = items.length + combos.length;
@@ -1000,9 +1026,10 @@ function renderMenu(animate = true) {
   let html = '';
   if (state.budget) html += `<div class="fit-note" role="status">${n ? t('Showing what you can have and finish in {n} min.', { n: state.budget }) : t('Nothing fits {n} min right now.', { n: state.budget })} ${hidden ? `<button type="button" class="linkish" data-action="showall">${t('Show {n} more', { n: hidden })}</button>` : state.showAll ? `<button type="button" class="linkish" data-action="hideall">${t('Only what fits')}</button>` : ''}</div>`;
   else if (state.showAll) state.showAll = false;
-  const bRow = !state.q && !state.budget ? buildRow(state.cat) : '';
+  const bRow = !state.q && !state.budget && !state.farm ? buildRow(state.cat) : '';
   if (!n && !bRow) { list.innerHTML = html + (searched && !hidden ? `<p class="empty">No dish matches “${state.q.replace(/[<>&"]/g, '')}”.<br><button type="button" class="linkish" data-action="clearq">Clear search</button></p>` : state.budget ? '<p class="empty">Nothing fits that time right now. Try a longer stop or takeaway.</p>' : '<p class="empty">Nothing here right now.</p>'); return; }
-  if (state.cat === 'all' && !state.q && !state.budget) html += stayCardHTML() + whatsOnHTML();
+  if (state.farm) { const f = (KC.farmList ? KC.farmList() : []).find(x => x.id === state.farm); html += `<div class="fit-note farm-note" role="status">${t('Dishes with food from {f}', { f: esc(f ? f.name : '') })}. <button type="button" class="linkish" data-action="nofarm">${t('Show everything')}</button></div>`; }
+  else if (state.cat === 'all' && !state.q && !state.budget) html += stayCardHTML() + ovenHTML() + whatsOnHTML() + farmsHTML();
   html += bRow;
   html += comboRow(combos);
   let i = 0;
@@ -1167,6 +1194,7 @@ function detailHTML(it) {
   const sold = isSold(it), n = state.cart[it.id] || 0;
   const al = (it.allergens || []).length ? it.allergens.map(a => t(KC.ALLERGEN_NAMES[a])).join(', ') : t('None listed');
   return `<h2 id="sheet-title">${nameOf(it)}</h2><div class="sheet-price num">${inr(it.price)}</div><p class="item-desc">${it.includes ? it.includes.map(id => nameOf(byId(id))).join(' + ') : it.desc}</p>
+    ${(it.from || []).length ? `<div class="sheet-row"><b>${t('From')}</b><span>${it.from.map(f => esc(f.what) + ' · ' + esc(f.farm) + (f.place ? ', ' + esc(f.place) : '')).join('<br>')}</span></div>` : ''}
     ${it.pack ? '' : `<div class="sheet-row"><b>${t('Spice')}</b><span>${t(SPICE[it.spice])}</span></div>`}
     <div class="sheet-row"><b>${t('Contains')}</b><span>${al}</span></div>
     ${it.pack ? '' : `<div class="sheet-row"><b>${t('Timing')}</b><span data-wait-sheet>${waitText(it)}</span></div>`}
@@ -1222,6 +1250,28 @@ function stayCardHTML() {
     <div class="stay-acts">${last ? `<button type="button" class="stay-b press" data-action="again" data-id="${last.id}">↻ ${t('Same again')}</button>` : ''}
       ${info.wifi ? `<button type="button" class="stay-b press" data-action="wifi">${t('Wi-Fi')}</button>` : ''}
       <button type="button" class="stay-b press" data-action="stepout">${away ? t("I'm back") : t('Stepping out')}</button></div></section>`;
+}
+// ───────────────────────── FARM TO FORK and FRESH FROM THE OVEN (TOCB) ─────────────────────────
+const FRESH_FOR = 120;   // minutes a batch counts as "fresh from the oven"
+function freshMin(it) { if (!it.bakedAt) return null; const m = Math.floor((Date.now() - it.bakedAt) / 60000); return m >= 0 && m <= FRESH_FOR ? m : null; }
+const LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function fromHTML(it) {
+  const f = it.from || []; if (!f.length) return '';
+  return `<p class="item-from">${LEAF}<span>${f.map(x => t('{what} from {farm}', { what: esc(x.what), farm: esc(x.farm) }) + (x.place ? ', ' + esc(x.place) : '')).join(' · ')}</span></p>`;
+}
+function ovenHTML() {
+  const hot = MENU.filter(m => m.pack && freshMin(m) != null && !isSold(m)).sort((a, b) => b.bakedAt - a.bakedAt);
+  if (!hot.length) return '';
+  return `<section class="oven" aria-labelledby="ov-h"><div class="oven-glow" aria-hidden="true"></div><h2 class="sec-label" id="ov-h"><span class="steam" aria-hidden="true"></span>${t('Fresh from the oven')}</h2>
+    <div class="oven-row">${hot.map(m => `<button type="button" class="oven-it press" data-action="detail" data-id="${m.id}"><b>${nameOf(m)}</b><span class="num">${freshMin(m) < 2 ? t('just now') : t('{n} min ago', { n: freshMin(m) })}${m.stock <= 5 ? ' · ' + t('{n} left', { n: m.stock }) : ''}</span></button>`).join('')}</div></section>`;
+}
+function farmsHTML() {
+  const farms = (KC.farmList ? KC.farmList() : []).filter(f => f.items.length);
+  if (!farms.length) return '';
+  return `<section class="farms" aria-labelledby="fm-h"><div class="cb-head"><h2 class="sec-label" id="fm-h">${t('Farm to fork')}</h2><span class="cb-note">${t('Who grows what you eat')}</span></div>
+    <div class="cb-scroll">${farms.map(f => `<article class="farm"><button type="button" class="ev-hit" data-action="farm" data-id="${f.id}" aria-label="${t('Dishes with food from {f}', { f: esc(f.name) })}"></button>
+      <div class="farm-ic">${LEAF}</div><h3 class="ev-t">${esc(f.name)}</h3>${f.place ? `<div class="ev-w">${esc(f.place)}</div>` : ''}${f.grows ? `<p class="farm-g">${esc(f.grows)}</p>` : ''}
+      <div class="ev-f"><span>${t('{n} dishes', { n: f.items.length })} →</span></div></article>`).join('')}</div></section>`;
 }
 // ───────────────────────── WHAT'S ON (TOCB community board) ─────────────────────────
 const EV_KIND = { music: 'Live music', workshop: 'Workshop', takeover: 'Kitchen takeover', talk: 'Talk', market: 'Market', other: 'Happening' };
@@ -1827,6 +1877,8 @@ document.addEventListener('click', async e => {
     case 'evin': case 'evout': { const id = +b.dataset.id, name = (($('#ev-name') || {}).value || '').trim(); if (name) store.set('evname', name);
       KC.rsvp(id, b.dataset.action === 'evout' ? 0 : evSeats, name).then(r => { if (r.ok) { closeSheet(); renderMenu(false); toast(b.dataset.action === 'evout' ? t('Taken off the list.') : t("You're in. See you there!")); } else { toast(r.error || t("Couldn't save. Please try again.")); if (r.status === 409) { KC.tx(() => {}); } } }); break; }
     case 'host': openSheet(hostHTML(), b); break;
+    case 'farm': state.farm = +b.dataset.id; state.cat = 'all'; renderChips(); renderMenu(); window.scrollTo({ top: Math.max(0, ($('#menu-list').getBoundingClientRect().top + scrollY) - 120), behavior: 'smooth' }); break;
+    case 'nofarm': state.farm = 0; renderMenu(); break;
     case 'hkind': { hostKind = b.dataset.k; $$('#sheet-card [data-action=hkind]').forEach(x => { x.classList.toggle('on', x.dataset.k === hostKind); x.setAttribute('aria-pressed', String(x.dataset.k === hostKind)); }); break; }
     case 'hsend': sendHost(); break;
     case 'wifi': openSheet(wifiHTML(), b); break;

@@ -34,9 +34,11 @@ export async function guestRoutes(app0: FastifyInstance): Promise<void> {
     const [cats, st, stock] = await Promise.all([
       app.db.query('select id, name from menu_category order by sort'),
       app.db.query('select key, value from setting where key = any($1)', [PUBLIC_SETTINGS]),
-      app.db.query<{ item_id: string; stock: number }>('select item_id, stock from pack_stock'),
+      app.db.query<{ item_id: string; stock: number; baked_at: Date | null }>('select item_id, stock, baked_at from pack_stock'),
     ]);
     const stockOf = new Map(stock.rows.map((s) => [s.item_id, s.stock]));
+    const bakedOf = new Map(stock.rows.map((s) => [s.item_id, s.baked_at]));
+    const src = await app.db.query<{ item_id: string; what: string; name: string; place: string | null }>('select s.item_id, s.what, f.name, f.place from item_source s join farm f on f.id = s.farm_id where f.active order by f.name');
     const full = await app.db.query('select id, was_price_paise, spice, allergens, includes, popular, chef_pick, back_at, tags, kcal, protein_g, lunch, onion_garlic from menu_item');
     const extra = new Map(full.rows.map((r) => [r.id, r]));
     const items = [...cat.items.values()].filter((i) => i.active).map((i) => {
@@ -44,7 +46,8 @@ export async function guestRoutes(app0: FastifyInstance): Promise<void> {
       return { id: i.id, name: i.name, nameKn: i.kn, desc: i.desc, pricePaise: i.price, wasPricePaise: x?.was_price_paise ?? null, cat: i.cat, veg: i.veg, prep: i.prep, eat: i.eat, pack: i.pack,
         spice: x?.spice ?? 0, allergens: x?.allergens ?? [], includes: x?.includes ?? [], popular: !!x?.popular, chefPick: !!x?.chef_pick, soldOut: i.soldOut, backAt: i.backAt,
         tags: x?.tags ?? [], kcal: x?.kcal ?? null, protein: x?.protein_g ?? null, lunch: !!x?.lunch, onionGarlic: x?.onion_garlic ?? 'ask',
-        ...(i.pack ? { stock: stockOf.get(i.id) ?? 0 } : {}) };
+        from: src.rows.filter((r) => r.item_id === i.id).map((r) => ({ what: r.what, farm: r.name, place: r.place })),
+        ...(i.pack ? { stock: stockOf.get(i.id) ?? 0, bakedAt: bakedOf.get(i.id)?.toISOString() ?? null } : {}) };
     });
     reply.header('cache-control', 'no-cache');
     return {

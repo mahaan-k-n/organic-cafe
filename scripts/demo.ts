@@ -27,6 +27,17 @@ for (const [kind, title, host, where, blurb, starts, cap, fee] of [
   ['takeover', 'Kitchen Takeover: Lebanese mezze', 'Chef Rami', 'Courtyard', 'A guest chef cooks a one-night menu. Bridging borders with food.', at(3, 19), 30, 650],
   ['market', "Farmers' market and organic produce", 'Namma Farms', 'Courtyard', 'Ghee, millets, cacao and seasonal vegetables from the farm.', at(5, 10), null, 0],
 ] as const) await db.query('insert into event (kind, title, host, where_note, blurb, starts_at, capacity, fee_paise) values ($1,$2,$3,$4,$5,$6,$7,$8)', [kind, title, host, where, blurb, starts, cap, fee * 100]);
+// Demo only: sample farms (the owner replaces these with the real ones) and two bakes just out of the oven.
+for (const [name, place, grows, links] of [
+  ['Sample egg farm', 'Hunsur', 'Free-range eggs', [['shakshouka', 'Eggs'], ['carrotcake', 'Eggs']]],
+  ['Sample millet growers', 'H.D. Kote', 'Ragi, jowar and foxtail millet', [['muesli', 'Millets']]],
+  ['Sample cacao estate', 'Coorg', 'Cacao and coffee', [['veganchoc', 'Cacao'], ['choctart', 'Cacao']]],
+] as const) {
+  const f = await db.query<{ id: number }>('insert into farm (name, place, grows) values ($1,$2,$3) returning id', [name, place, grows]);
+  for (const [item, what] of links) await db.query('insert into item_source (item_id, farm_id, what) select $1,$2,$3 where exists (select 1 from menu_item where id = $1)', [item, f.rows[0]!.id, what]);
+}
+await db.query("update pack_stock set baked_at = now() - interval '8 minutes' where item_id = 'carrotcake'");
+await db.query("update pack_stock set baked_at = now() - interval '26 minutes', stock = 3 where item_id = 'choctart'");
 await db.query("update setting set value = '\"TOCB-Guest\"'::jsonb where key = 'wifiName'").catch(() => {});
 const app = await buildApp(db, config);
 await app.listen({ port, host: '127.0.0.1' });

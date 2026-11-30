@@ -108,7 +108,8 @@
       if (!t) { t = { id: i.id, veg: true }; KC.MENU.push(t); }
       Object.assign(t, { name: i.name, kn: i.nameKn || t.kn, desc: i.desc || t.desc || '', price: rupees(i.pricePaise), was: i.wasPricePaise == null ? undefined : rupees(i.wasPricePaise), cat: i.cat, veg: i.veg !== undefined ? i.veg : t.veg,
         prep: i.prep, eat: i.eat, pack: !!i.pack, spice: i.spice === undefined ? t.spice : i.spice, allergens: i.allergens || t.allergens || [], pop: i.popular, chef: i.chefPick,
-        tags: i.tags || [], kcal: i.kcal == null ? null : i.kcal, protein: i.protein == null ? null : i.protein, lunch: !!i.lunch, og: i.onionGarlic || 'ask' });
+        tags: i.tags || [], kcal: i.kcal == null ? null : i.kcal, protein: i.protein == null ? null : i.protein, lunch: !!i.lunch, og: i.onionGarlic || 'ask',
+        from: i.from || [], bakedAt: i.bakedAt ? Date.parse(i.bakedAt) : null, stock: i.stock });
     }
     for (let k = KC.MENU.length - 1; k >= 0; k--) if (!seen.has(KC.MENU[k].id)) KC.MENU.splice(k, 1);   // taken off the menu on the server
   }
@@ -196,6 +197,13 @@
     if (!deviceMem) { deviceMem = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('tocb.device', deviceMem); } catch { /* ignore */ } }
     return deviceMem;
   };
+  // farm to fork (owner): farms, and which dishes use each
+  KC.farms = {
+    load: () => api('GET', '/api/staff/farms').then((r) => r.farms),
+    add: (b) => act('POST', '/api/staff/farms', b),
+    show: (id, active) => act('PATCH', '/api/staff/farms/' + id, { active }),
+    setItems: (id, items) => act('PUT', `/api/staff/farms/${id}/items`, { items }),
+  };
   KC.community = {
     load: () => Promise.all([api('GET', '/api/staff/events'), api('GET', '/api/staff/venue-requests')]).then(([e, v]) => ({ events: e.events, requests: v.requests })),
     add: (b) => act('POST', '/api/staff/events', b),
@@ -224,7 +232,7 @@
     const body = { idem: key(), items: x.items, phone: x.phone || '', mode: x.mode || 'cash', ref: x.ref || '' }; if (disc) { body.discount = disc; if (x.reason) body.reason = x.reason; }
     return act('POST', '/api/staff/counter-sale', body, (d) => ({ bill: mapBill(d.bill), order: d.order ? mapOrder(d.order) : { token: (d.bill.tokens || [])[0], status: 'paid' } })).then(then);
   };
-  KC.restock = (id, qty, batch) => act('POST', '/api/staff/supply/restock', Object.assign({ id, qty: Math.round(Number(qty)) }, batch ? { batch } : {})).then(then).then((r) => r.ok);
+  KC.restock = (id, qty, batch, fresh) => act('POST', '/api/staff/supply/restock', Object.assign({ id, qty: Math.round(Number(qty)) }, batch ? { batch } : {}, fresh ? { fresh: true } : {})).then(then).then((r) => r.ok);
   KC.redeemReward = (phone) => act('POST', '/api/staff/rewards/redeem', { phone: KC.phoneKey(phone) }).then(then).then((r) => r.ok);
   KC.sendReceipt = (orderId, channel, to) => act('POST', `/api/orders/${orderId}/receipt/send`, { channel, to }, (d) => ({ receipt: d.receipt, text: d.text }));
   KC.reset = KC.scenario = KC.burst = KC.busDemo = () => { toast('Demo controls are off on the live system.'); };
@@ -340,6 +348,7 @@
     if (place) G.place = place;               // Wi-Fi details, open calls and "stepped out" for this table
     const ev = await api('GET', '/api/events?device=' + encodeURIComponent(KC.deviceId())).catch(() => null);
     if (ev) G.events = ev.events;
+    if (!G.farmsAt || Date.now() - G.farmsAt > 60000) { const f = await api('GET', '/api/farms').catch(() => null); if (f) { G.farms = f.farms; G.farmsAt = Date.now(); } }
     if (menu) syncMenu(menu);
     if (rush) { G.rush = rush; if (rush.backlog) G.backlog = rush.backlog; }
     if (notice) G.notice = notice.notice;
@@ -372,6 +381,7 @@
     KC.placeInfo = () => G.place || null;
     // TOCB community board
     KC.events = () => G.events || [];
+    KC.farmList = () => G.farms || [];
     KC.rsvp = async (id, seats, name) => { const r = await act('POST', `/api/events/${id}/rsvp`, { t: R.token, device: KC.deviceId(), seats, name: name || '' }); if (r.ok) { G.events = (G.events || []).map((e) => e.id === id ? Object.assign({}, e, { going: r.going, mySeats: r.mySeats, full: e.capacity != null && r.going >= e.capacity }) : e); KC.tx(() => {}); } return r; };
     KC.hostRequest = (b) => act('POST', '/api/venue-requests', Object.assign({ t: R.token }, b));
     KC.reportIssue = (topic, note) => act('POST', '/api/calls', { t: R.token, kind: 'issue', topic, note: note || '' });
