@@ -518,6 +518,25 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 .issue-note { width: 100%; border-radius: 12px; border: 1.5px solid #CFDCC3; padding: 10px 12px; font: inherit; resize: vertical; background: var(--card); }
 .wifi-card { display: grid; gap: 12px; background: var(--card); border: 1.5px solid #CFDCC3; border-radius: 14px; padding: 14px; margin-top: 10px; }
 .wifi-card b { font-size: 18px; }
+/* TOCB what's on */
+.whatson { margin: 0 0 18px; }
+.ev { position: relative; flex: 0 0 236px; scroll-snap-align: start; border-radius: 16px; padding: 14px; background: #FFF8E4; border: 1.5px solid #E9D48C; display: flex; flex-direction: column; gap: 6px; min-height: 150px; }
+.ev-music { background: linear-gradient(160deg, #234B3F, #2F6A55); color: #FFF8E4; border-color: #234B3F; }
+.ev-takeover { background: linear-gradient(160deg, #B5642A, #D4B04E); color: #FFF8E4; border-color: #B5642A; }
+.ev-workshop { background: linear-gradient(160deg, #E9F0DD, #FFF8E4); }
+.ev-host { background: transparent; border-style: dashed; border-color: #B7C9A7; }
+.ev-hit { position: absolute; inset: 0; border: 0; background: transparent; border-radius: inherit; cursor: pointer; z-index: 1; }
+.ev-k { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; opacity: .85; }
+.ev-k svg { width: 16px; height: 16px; }
+.ev-t { font-size: 17px; line-height: 1.25; margin: 0; font-family: inherit; }
+.ev-w { font-size: 13px; opacity: .85; }
+.ev-f { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; gap: 6px; }
+.ev-in { background: #F6D27A; color: #1F2A22; border-radius: 10px; padding: 3px 8px; font-size: 12px; white-space: nowrap; }
+.qbtn { width: 44px; height: 44px; border-radius: 22px; border: 1.5px solid #CFDCC3; background: var(--card); font-size: 22px; font-weight: 700; color: var(--forest); }
+.qbtn[disabled] { opacity: .35; }
+.ev-seats { display: flex; align-items: center; gap: 16px; font-size: 22px; font-weight: 700; }
+.host-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.host-grid label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -983,7 +1002,7 @@ function renderMenu(animate = true) {
   else if (state.showAll) state.showAll = false;
   const bRow = !state.q && !state.budget ? buildRow(state.cat) : '';
   if (!n && !bRow) { list.innerHTML = html + (searched && !hidden ? `<p class="empty">No dish matches “${state.q.replace(/[<>&"]/g, '')}”.<br><button type="button" class="linkish" data-action="clearq">Clear search</button></p>` : state.budget ? '<p class="empty">Nothing fits that time right now. Try a longer stop or takeaway.</p>' : '<p class="empty">Nothing here right now.</p>'); return; }
-  if (state.cat === 'all' && !state.q && !state.budget) html += stayCardHTML();
+  if (state.cat === 'all' && !state.q && !state.budget) html += stayCardHTML() + whatsOnHTML();
   html += bRow;
   html += comboRow(combos);
   let i = 0;
@@ -1191,7 +1210,7 @@ async function sendIssue() {
 const myOpen = () => (KC.db().orders || []).filter(o => (o.assignedTable || o.place) === PLACE && !['paid', 'cancelled'].includes(o.status));
 const tabTotal = () => myOpen().reduce((s, o) => s + o.items.reduce((a, i) => a + (i.price || 0) * i.qty, 0), 0);
 const awayUntil = () => { const i = KC.placeInfo && KC.placeInfo(); const u = i && i.awayUntil ? Date.parse(i.awayUntil) : 0; return u > Date.now() ? u : 0; };
-const staySig = () => [myOpen().length, tabTotal(), awayUntil(), !!(KC.placeInfo && KC.placeInfo() && KC.placeInfo().wifi)].join(':');
+const staySig = () => [KC.events ? KC.events().map(e => e.id + ':' + e.going + ':' + e.mySeats).join() : '', myOpen().length, tabTotal(), awayUntil(), !!(KC.placeInfo && KC.placeInfo() && KC.placeInfo().wifi)].join(':');
 const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 function stayCardHTML() {
   if (KIND !== 'table') return '';
@@ -1203,6 +1222,65 @@ function stayCardHTML() {
     <div class="stay-acts">${last ? `<button type="button" class="stay-b press" data-action="again" data-id="${last.id}">↻ ${t('Same again')}</button>` : ''}
       ${info.wifi ? `<button type="button" class="stay-b press" data-action="wifi">${t('Wi-Fi')}</button>` : ''}
       <button type="button" class="stay-b press" data-action="stepout">${away ? t("I'm back") : t('Stepping out')}</button></div></section>`;
+}
+// ───────────────────────── WHAT'S ON (TOCB community board) ─────────────────────────
+const EV_KIND = { music: 'Live music', workshop: 'Workshop', takeover: 'Kitchen takeover', talk: 'Talk', market: 'Market', other: 'Happening' };
+const EV_ICON = {
+  music: '<path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="18" r="2.5" fill="currentColor"/><circle cx="17" cy="16" r="2.5" fill="currentColor"/>',
+  workshop: '<path d="M12 3c3 4 3 7 0 10-3-3-3-6 0-10zM5 21c1-5 4-7 7-7s6 2 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  takeover: '<path d="M6 11h12a6 6 0 0 1-12 0zM4 11h16M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  talk: '<path d="M4 5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  market: '<path d="M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  other: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+};
+function evWhen(iso) {
+  const d = new Date(iso), now = new Date(), day = 86400000, start = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((start(d) - start(now)) / day), time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const lab = diff === 0 ? (d.getHours() >= 17 ? t('Tonight') : t('Today')) : diff === 1 ? t('Tomorrow') : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+  return `${lab} · ${time}`;
+}
+function evLeft(e) { return e.capacity == null ? (e.going ? t('{n} going', { n: e.going }) : '') : e.full ? t('Full') : t('{n} places left', { n: e.capacity - e.going }); }
+function whatsOnHTML() {
+  if (KIND !== 'table' || !KC.events) return '';
+  const evs = KC.events().filter(e => Date.parse(e.startsAt) - Date.now() < 8 * 86400000);
+  const cards = evs.map(e => `<article class="ev ev-${e.kind}"><button type="button" class="ev-hit" data-action="event" data-id="${e.id}" aria-label="${esc(e.title)}, ${evWhen(e.startsAt)}"></button>
+      <div class="ev-k"><svg viewBox="0 0 24 24" aria-hidden="true">${EV_ICON[e.kind] || EV_ICON.other}</svg>${t(EV_KIND[e.kind] || 'Happening')}</div>
+      <h3 class="ev-t">${esc(e.title)}</h3><div class="ev-w num">${evWhen(e.startsAt)}${e.where ? ' · ' + esc(e.where) : ''}</div>
+      <div class="ev-f"><span>${e.feePaise ? inr(e.feePaise / 100) : t('Free')}${evLeft(e) ? ' · ' + evLeft(e) : ''}</span>${e.mySeats ? `<span class="ev-in">✓ ${t("You're in")}</span>` : ''}</div></article>`).join('');
+  return `<section class="whatson" aria-labelledby="wo-h"><div class="cb-head"><h2 class="sec-label" id="wo-h">${t("What's on at TOCB")}</h2><span class="cb-note">${t('Meet the community')}</span></div>
+    <div class="cb-scroll">${cards}<article class="ev ev-host"><button type="button" class="ev-hit" data-action="host" aria-label="${t('Host something here')}"></button><div class="ev-k">${t('Your idea')}</div><h3 class="ev-t">${t('Host a workshop or a kitchen takeover here')}</h3><div class="ev-w">${t('Tell us and we will get back to you')}</div></article></div></section>`;
+}
+let evSeats = 1;
+function eventHTML(id) {
+  const e = KC.events().find(x => x.id === id); if (!e) return `<p>${t('This event is no longer on.')}</p>`;
+  const max = e.capacity == null ? 6 : Math.min(6, e.capacity - e.going + (e.mySeats || 0));
+  evSeats = Math.max(1, Math.min(evSeats, max || 1));
+  return `<div data-event-sheet><div class="ev-k">${t(EV_KIND[e.kind] || 'Happening')}</div><h2 id="sheet-title">${esc(e.title)}</h2>
+    <p class="item-desc num">${evWhen(e.startsAt)}${e.endsAt ? '–' + new Date(e.endsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''}${e.where ? ' · ' + esc(e.where) : ''}${e.host ? '<br>' + t('With {h}', { h: esc(e.host) }) : ''}</p>
+    ${e.blurb ? `<p class="item-desc">${esc(e.blurb)}</p>` : ''}
+    <div class="sheet-row"><b>${t('Entry')}</b><span>${e.feePaise ? inr(e.feePaise / 100) + ' ' + t('at the event') : t('Free')}</span></div>
+    <div class="sheet-row"><b>${t('Going')}</b><span class="num">${e.going}${e.capacity != null ? ' / ' + e.capacity : ''}</span></div>
+    ${max > 0 ? `<h3 class="dh">${e.mySeats ? t('Change your places') : t('How many of you?')}</h3><div class="ev-seats"><button type="button" class="qbtn press" data-action="evseat" data-d="-1" aria-label="${t('Fewer')}">−</button><span class="num" aria-live="polite">${evSeats}</span><button type="button" class="qbtn press" data-action="evseat" data-d="1" aria-label="${t('More')}"${evSeats >= max ? ' disabled' : ''}>+</button></div>
+    <label class="dh" for="ev-name">${t('Your first name (optional)')}</label><input id="ev-name" class="issue-note" maxlength="40" autocomplete="given-name" value="${esc(store.get('evname', ''))}">` : `<p class="item-desc"><b>${t('This one is full.')}</b></p>`}
+    <div class="drow">${e.mySeats ? `<button type="button" class="btn-ghost press" data-action="evout" data-id="${e.id}">${t("Can't make it")}</button>` : `<button type="button" class="btn-ghost press" data-action="sheetclose">${t('Close')}</button>`}${max > 0 ? `<button type="button" class="btn-gold press" data-action="evin" data-id="${e.id}" data-autofocus>${e.mySeats ? t('Update') : t("I'm in")}</button>` : ''}</div></div>`;
+}
+let hostKind = 'workshop';
+function hostHTML() {
+  return `<div data-host-sheet><h2 id="sheet-title">${t('Host something at TOCB')}</h2><p class="item-desc">${t('Workshops, kitchen takeovers, music, talks. Tell us a little and the owner will get back to you.')}</p>
+    <div class="dchips">${[['workshop', 'Workshop'], ['takeover', 'Kitchen takeover'], ['event', 'Something else']].map(([k, n]) => `<button type="button" class="dchip press${hostKind === k ? ' on' : ''}" data-action="hkind" data-k="${k}" aria-pressed="${hostKind === k}">${t(n)}</button>`).join('')}</div>
+    <div class="host-grid"><label>${t('Your name')}<input id="h-name" class="issue-note" maxlength="60" autocomplete="name"></label>
+      <label>${t('Phone, email or Instagram')}<input id="h-contact" class="issue-note" maxlength="80"></label>
+      <label>${t('Date you have in mind')}<input id="h-date" class="issue-note" type="date"></label>
+      <label>${t('How many people')}<input id="h-people" class="issue-note" type="number" min="1" max="200" inputmode="numeric"></label></div>
+    <label class="dh" for="h-msg">${t('What would you like to do?')}</label><textarea id="h-msg" class="issue-note" maxlength="500" rows="3"></textarea>
+    <p class="cart-msg" id="h-err" role="alert"></p>
+    <div class="drow"><button type="button" class="btn-ghost press" data-action="sheetclose">${t('Cancel')}</button><button type="button" class="btn-gold press" data-action="hsend">${t('Send')}</button></div></div>`;
+}
+async function sendHost() {
+  const v = id => ($(id) || {}).value || '', people = parseInt(v('#h-people'), 10);
+  const r = await KC.hostRequest({ kind: hostKind, name: v('#h-name').trim(), contact: v('#h-contact').trim(), wantedOn: v('#h-date'), people: Number.isFinite(people) ? people : null, message: v('#h-msg').trim() });
+  if (!r.ok) { $('#h-err').textContent = r.error || t("Couldn't send. Please try again."); return; }
+  closeSheet(); toast(t('Sent. The owner will get in touch.'));
 }
 function sameAgain(orderId) {
   const o = myOpen().find(x => x.id === orderId); if (!o) return;
@@ -1744,6 +1822,13 @@ document.addEventListener('click', async e => {
     case 'itopic': { const note = ($('#issue-note') || {}).value || ''; issueTopic = b.dataset.k; $('#sheet-card').innerHTML = issueHTML(); $('#issue-note').value = note; break; }
     case 'isend': sendIssue(); break;
     case 'again': sameAgain(b.dataset.id); break;
+    case 'event': evSeats = (KC.events().find(x => x.id === +b.dataset.id) || {}).mySeats || 1; openSheet(eventHTML(+b.dataset.id), b); break;
+    case 'evseat': { const id = +$('#sheet-card [data-action=evin]').dataset.id, name = ($('#ev-name') || {}).value; evSeats = Math.max(1, evSeats + +b.dataset.d); $('#sheet-card').innerHTML = eventHTML(id); if (name != null && $('#ev-name')) $('#ev-name').value = name; break; }
+    case 'evin': case 'evout': { const id = +b.dataset.id, name = (($('#ev-name') || {}).value || '').trim(); if (name) store.set('evname', name);
+      KC.rsvp(id, b.dataset.action === 'evout' ? 0 : evSeats, name).then(r => { if (r.ok) { closeSheet(); renderMenu(false); toast(b.dataset.action === 'evout' ? t('Taken off the list.') : t("You're in. See you there!")); } else { toast(r.error || t("Couldn't save. Please try again.")); if (r.status === 409) { KC.tx(() => {}); } } }); break; }
+    case 'host': openSheet(hostHTML(), b); break;
+    case 'hkind': { hostKind = b.dataset.k; $$('#sheet-card [data-action=hkind]').forEach(x => { x.classList.toggle('on', x.dataset.k === hostKind); x.setAttribute('aria-pressed', String(x.dataset.k === hostKind)); }); break; }
+    case 'hsend': sendHost(); break;
     case 'wifi': openSheet(wifiHTML(), b); break;
     case 'wcopy': { const w = (KC.placeInfo() || {}).wifi; if (w && navigator.clipboard) navigator.clipboard.writeText(w.pass).catch(() => {}); toast(t('Password copied')); break; }
     case 'stepout': if (awayUntil()) { KC.stepOut(0).then(() => { renderMenu(false); toast(t('Welcome back!')); }); } else openSheet(stepOutHTML(), b); break;

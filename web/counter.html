@@ -276,7 +276,7 @@ dialog::backdrop { background: rgba(17,26,20,.6); }
 <a class="toplink" href="kitchen.html">Kitchen display</a><a class="toplink" href="index.html">All screens</a></div></header>
 <div class="net-down" id="net-down" role="status" hidden>The café network is down. Orders are being kept on this device and will sync when it is back.</div>
 <main class="wrap"><div id="alerts" class="alerts" aria-live="polite"></div>
-<div class="tabs" role="tablist" aria-label="Counter sections"><button class="tab" role="tab" id="tab-floor" data-tab="floor" aria-selected="false" aria-controls="panel">Floor &amp; billing</button><button class="tab" role="tab" id="tab-sale" data-tab="sale" aria-selected="false" aria-controls="panel">New sale</button><button class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false" aria-controls="panel">Orders <span class=badge id=b-orders hidden></span></button><button class="tab" role="tab" id="tab-bills" data-tab="bills" aria-selected="false" aria-controls="panel">Bills</button><button class="tab" role="tab" id="tab-reports" data-tab="reports" aria-selected="false" aria-controls="panel">Reports</button><button class="tab" role="tab" id="tab-guests" data-tab="guests" aria-selected="false" aria-controls="panel">Guests &amp; rewards <span class=badge id=b-guests hidden></span></button><button class="tab" role="tab" id="tab-rush" data-tab="rush" aria-selected="false" aria-controls="panel">Rush &amp; supply</button><button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-selected="false" aria-controls="panel">Settings</button></div>
+<div class="tabs" role="tablist" aria-label="Counter sections"><button class="tab" role="tab" id="tab-floor" data-tab="floor" aria-selected="false" aria-controls="panel">Floor &amp; billing</button><button class="tab" role="tab" id="tab-sale" data-tab="sale" aria-selected="false" aria-controls="panel">New sale</button><button class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false" aria-controls="panel">Orders <span class=badge id=b-orders hidden></span></button><button class="tab" role="tab" id="tab-bills" data-tab="bills" aria-selected="false" aria-controls="panel">Bills</button><button class="tab" role="tab" id="tab-reports" data-tab="reports" aria-selected="false" aria-controls="panel">Reports</button><button class="tab" role="tab" id="tab-guests" data-tab="guests" aria-selected="false" aria-controls="panel">Guests &amp; rewards <span class=badge id=b-guests hidden></span></button><button class="tab" role="tab" id="tab-community" data-tab="community" aria-selected="false" aria-controls="panel">Community</button><button class="tab" role="tab" id="tab-rush" data-tab="rush" aria-selected="false" aria-controls="panel">Rush &amp; supply</button><button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-selected="false" aria-controls="panel">Settings</button></div>
 <div id="panel" role="tabpanel" tabindex="-1"></div>
 <div class="demo" id="demo-slot"></div></main>
 <div id="sr-live" class="sr-only" role="status" aria-live="polite"></div><div id="toast" role="status"></div>
@@ -675,8 +675,9 @@ function insightsHTML() {
 
 
 // ── frame ──
-const TABS = ['floor', 'sale', 'orders', 'bills', 'reports', 'guests', 'rush', 'settings'];
+const TABS = ['floor', 'sale', 'orders', 'bills', 'reports', 'guests', 'community', 'rush', 'settings'];
 const SKEL = {
+  community: '<div class="split"><div id="main"></div><div class="side" id="form"></div></div>',
   floor: '<div class="split"><div id="f-map"></div><div class="side"><div id="f-rush"></div><div class="side-in" id="f-side"></div></div></div>',
   sale: `<div class="pos"><div><label class="sr-only" for="sq">Search the menu</label><input id="sq" class="sq" type="search" placeholder="Search the menu" autocomplete="off"><div id="s-chips"></div><div id="s-menu"></div></div>
     <div class="side"><div class="card"><h2 class="h2" style="margin-top:0">Counter sale</h2><p class="sub">Take the order and the payment together. The kitchen gets a token; packaged items are handed over straight away.</p><div id="s-lines"></div>
@@ -687,6 +688,41 @@ const SKEL = {
     <div id="s-total"></div><div class="msg" id="s-msg" role="alert"></div><button class="btn pri big" type="button" id="charge" data-act="charge" disabled>Charge</button></div></div></div>`,
 };
 const ONE = '<div id="main"></div>';
+// ── Community (TOCB): what's on, who's coming, and requests to host something here ──
+const COMM = { events: [], requests: [], at: 0, busy: false, err: '' };
+const EVK = { music: 'Live music', workshop: 'Workshop', takeover: 'Kitchen takeover', talk: 'Talk', market: 'Market', other: 'Other' };
+function commLoad(force) {
+  if (COMM.busy || (!force && Date.now() - COMM.at < 15000)) return;
+  COMM.busy = true;
+  KC.community.load().then(d => { COMM.events = d.events; COMM.requests = d.requests; COMM.err = ''; }).catch(e => { COMM.err = e.message || 'Could not load'; })
+    .finally(() => { COMM.busy = false; COMM.at = Date.now(); delete cache.main; render(); });
+}
+const whenTxt = iso => new Date(iso).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+function communityHTML() {
+  const owner = KC.me && KC.me.role === 'owner';
+  const evs = COMM.events.map(e => `<div class="ord"><span><b>${esc(e.title)}</b><br><span class="dim">${EVK[e.kind]} · ${whenTxt(e.startsAt)}${e.where ? ' · ' + esc(e.where) : ''}${e.host ? ' · with ' + esc(e.host) : ''}${e.feePaise ? ' · ' + inr(e.feePaise / 100) + ' at the event' : ' · free'}</span>
+      <br><span class="dim">${e.going} going${e.capacity != null ? ' of ' + e.capacity : ''}${e.guests.length ? ': ' + e.guests.map(g => esc(g.name) + (g.seats > 1 ? ' ×' + g.seats : '')).join(', ') : ''}</span></span>
+      ${owner ? `<button class="btn" type="button" data-act="evcancel" data-id="${e.id}" data-fk="evc${e.id}">Take off the board</button>` : ''}</div>`).join('') || '<p class="sub">Nothing on the board yet.</p>';
+  const reqs = COMM.requests.map(r => `<div class="ord"><span><b>${esc(r.name)}</b> · ${r.kind === 'takeover' ? 'Kitchen takeover' : r.kind === 'workshop' ? 'Workshop' : 'Event'}${r.wantedOn ? ' · ' + r.wantedOn : ''}${r.people ? ' · ' + r.people + ' people' : ''}
+      <br><span class="dim">${esc(r.contact)}${r.from ? ' · asked from ' + esc(r.from) : ''}</span>${r.message ? `<br>${esc(r.message)}` : ''}</span>
+      <span style="display:flex;gap:6px;align-items:center">${r.status === 'new' && owner ? `<button class="btn pri" type="button" data-act="vreq" data-id="${r.id}" data-s="accepted" data-fk="va${r.id}">Accept</button><button class="btn" type="button" data-act="vreq" data-id="${r.id}" data-s="declined" data-fk="vd${r.id}">Decline</button>` : `<span class="pill">${r.status}</span>`}</span></div>`).join('') || '<p class="sub">No requests yet.</p>';
+  return `<div class="card"><h2 class="h2" style="margin-top:0">On the board</h2><p class="sub">Guests see these on their phones and tap "I'm in".</p>${COMM.err ? `<p class="msg">${esc(COMM.err)}</p>` : ''}${evs}</div>
+    <div class="card"><h2 class="h2" style="margin-top:0">Requests to host here</h2>${reqs}</div>`;
+}
+function commForm() {
+  const owner = KC.me && KC.me.role === 'owner';
+  return owner ? `<form class="card" data-act="evadd"><h2 class="h2" style="margin-top:0">Put something on the board</h2>
+      <div class="fld"><label for="ev-k">What</label><select id="ev-k" class="btn">${Object.entries(EVK).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
+      <div class="fld"><label for="ev-t">Title</label><input id="ev-t" maxlength="80" required placeholder="Acoustic evening with Abel"></div>
+      <div class="fld"><label for="ev-h">Host</label><input id="ev-h" maxlength="60" placeholder="Abel"></div>
+      <div class="fld"><label for="ev-s">Starts</label><input id="ev-s" type="datetime-local" required></div>
+      <div class="fld"><label for="ev-e">Ends (optional)</label><input id="ev-e" type="datetime-local"></div>
+      <div class="fld"><label for="ev-w">Where</label><input id="ev-w" maxlength="40" placeholder="First floor"></div>
+      <div class="fld"><label for="ev-c">Places (empty = no limit)</label><input id="ev-c" type="number" min="1" max="500" inputmode="numeric"></div>
+      <div class="fld"><label for="ev-f">Entry ₹ (paid at the event; 0 = free)</label><input id="ev-f" type="number" min="0" inputmode="numeric" value="0"></div>
+      <div class="fld"><label for="ev-b">A line about it</label><input id="ev-b" maxlength="300"></div>
+      <div class="msg" id="ev-msg" role="alert"></div><button class="btn pri" type="submit">Add to the board</button></form>` : '<div class="card"><p class="sub">Only the owner can change the board.</p></div>';
+}
 function setTab(t) {
   tab = t; Object.keys(cache).forEach(k => delete cache[k]);
   $$('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
@@ -705,6 +741,7 @@ function render() {
   else if (tab === 'reports') put('main', reportsHTML());
   else if (tab === 'guests') put('main', guestsHTML());
   else if (tab === 'rush') { put('main', insightsHTML() + ''); put('form', restockForm()); }
+  else if (tab === 'community') { commLoad(); put('main', communityHTML()); put('form', commForm()); }   // the form has its own box, so live updates never wipe what the owner is typing
   else if (tab === 'settings') put('main', settingsHTML());
 }
 function chrome() {
@@ -738,6 +775,8 @@ document.addEventListener('click', async e => {
     case 'back': KC.back(id); break;
     case 'call': KC.answerCall(p, b.dataset.ck); break;
     case 'resolve': KC.answerCall(p, 'issue', b.dataset.r); break;
+    case 'evcancel': KC.community.cancel(+b.dataset.id).then(() => commLoad(true)); break;
+    case 'vreq': KC.community.request(+b.dataset.id, b.dataset.s).then(() => commLoad(true)); break;
     case 'clear': KC.cleared(p); break;
     case 'redeem': KC.redeemReward(b.dataset.phone); break;
     case 'settle': { const dc = dscOf(p), r = await KC.settle(p, { mode: S.pay[p] || 'cash', discount: { type: dc.type, value: dc.value }, ref: S.ref[p] || '' }); if (!r.ok) { toast(r.error); break; } delete S.disc[p]; delete S.ref[p]; delete S.pay[p]; toast(`Paid ${inr(r.bill.total)}. Bill ${r.bill.no}.`); openInvoice(r.bill, 'paid'); break; }
@@ -783,6 +822,13 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('submit', async e => {
   const f = e.target;
+  if (f.dataset.act === 'evadd') {
+    e.preventDefault();
+    const v = id => $(id).value.trim(), iso = x => x ? new Date(x).toISOString() : undefined, cap = parseInt(v('#ev-c'), 10), fee = parseInt(v('#ev-f') || '0', 10);
+    const r = await KC.community.add({ kind: v('#ev-k'), title: v('#ev-t'), host: v('#ev-h'), where: v('#ev-w'), blurb: v('#ev-b'), startsAt: iso(v('#ev-s')), endsAt: iso(v('#ev-e')), capacity: Number.isFinite(cap) ? cap : null, feeRupees: Number.isFinite(fee) ? fee : 0 });
+    $('#ev-msg').textContent = r.ok ? 'Added. Guests can see it now.' : r.error; if (r.ok) { f.reset(); commLoad(true); }
+    return;
+  }
   if (f.dataset.act === 'find') { e.preventDefault(); lookup = $('#lk').value; lookupDone = true; delete cache.main; render(); return; }
   if (f.dataset.act === 'restock') { e.preventDefault(); const r = await KC.restock($('#rs-i').value, $('#rs-q').value, $('#rs-b').value.trim()); $('#rs-msg').textContent = r ? 'Stock added.' : 'Enter a quantity of 1 or more.'; if (r) { $('#rs-b').value = ''; toast('Stock added'); } }
 });

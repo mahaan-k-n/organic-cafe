@@ -189,6 +189,19 @@
   KC.back = (id) => act('POST', `/api/staff/orders/${idOf(id)}/back`, {}).then(then);
   KC.assign = (id, place) => act('POST', `/api/staff/orders/${idOf(id)}/assign`, { place }).then(then);
   KC.cleared = (p) => act('POST', `/api/staff/places/${encodeURIComponent(p)}/cleared`, {}).then(then);
+  // a random id kept on this phone, so "I'm in" can be changed later from the same phone (no login)
+  let deviceMem = '';
+  KC.deviceId = () => {
+    try { deviceMem = deviceMem || localStorage.getItem('tocb.device') || ''; } catch { /* private mode: keep it for this visit only */ }
+    if (!deviceMem) { deviceMem = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('tocb.device', deviceMem); } catch { /* ignore */ } }
+    return deviceMem;
+  };
+  KC.community = {
+    load: () => Promise.all([api('GET', '/api/staff/events'), api('GET', '/api/staff/venue-requests')]).then(([e, v]) => ({ events: e.events, requests: v.requests })),
+    add: (b) => act('POST', '/api/staff/events', b),
+    cancel: (id) => act('DELETE', '/api/staff/events/' + id),
+    request: (id, status) => act('PATCH', '/api/staff/venue-requests/' + id, { status }),
+  };
   KC.answerCall = (p, kind, resolution) => act('POST', '/api/staff/calls/answer', Object.assign(kind ? { place: p, kind } : { place: p }, resolution ? { resolution } : {})).then(then);
   // one-tap answers for a guest's "something's wrong"; the choice is recorded with the report
   KC.ISSUE_FIXES = ['Remade the dish', 'Refunded', 'Fixed it', 'Apologised and comped'];
@@ -325,6 +338,8 @@
     const [menu, rush, notice, place] = await Promise.all([api('GET', '/api/menu').catch(() => null), api('GET', '/api/rush').catch(() => null), Promise.resolve(null),
       R.token ? api('GET', '/api/place?t=' + encodeURIComponent(R.token)).catch(() => null) : Promise.resolve(null)]);
     if (place) G.place = place;               // Wi-Fi details, open calls and "stepped out" for this table
+    const ev = await api('GET', '/api/events?device=' + encodeURIComponent(KC.deviceId())).catch(() => null);
+    if (ev) G.events = ev.events;
     if (menu) syncMenu(menu);
     if (rush) { G.rush = rush; if (rush.backlog) G.backlog = rush.backlog; }
     if (notice) G.notice = notice.notice;
@@ -355,6 +370,10 @@
     KC.callWaiter = (p, kind) => act('POST', '/api/calls', { t: R.token, kind: kind || 'waiter' });
     // TOCB stay mode: this table's Wi-Fi and "stepped out" state, a private "something's wrong", and keeping the table
     KC.placeInfo = () => G.place || null;
+    // TOCB community board
+    KC.events = () => G.events || [];
+    KC.rsvp = async (id, seats, name) => { const r = await act('POST', `/api/events/${id}/rsvp`, { t: R.token, device: KC.deviceId(), seats, name: name || '' }); if (r.ok) { G.events = (G.events || []).map((e) => e.id === id ? Object.assign({}, e, { going: r.going, mySeats: r.mySeats, full: e.capacity != null && r.going >= e.capacity }) : e); KC.tx(() => {}); } return r; };
+    KC.hostRequest = (b) => act('POST', '/api/venue-requests', Object.assign({ t: R.token }, b));
     KC.reportIssue = (topic, note) => act('POST', '/api/calls', { t: R.token, kind: 'issue', topic, note: note || '' });
     KC.stepOut = async (minutes) => { const r = await act('POST', '/api/away', { t: R.token, minutes }); if (r.ok) { G.place = Object.assign({}, G.place, { awayUntil: r.awayUntil }); KC.tx(() => {}); } return r; };
     KC.setting = () => Promise.resolve();

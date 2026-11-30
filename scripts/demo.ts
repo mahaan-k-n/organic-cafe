@@ -19,6 +19,15 @@ await pg.initialise(); await pg.start(); await pg.createDatabase('tocb');
 const config = { ...loadConfig({ NODE_ENV: 'development', DATABASE_URL: `postgres://tocb:tocb@localhost:${pgPort}/tocb`, PORT: String(port), LOG_LEVEL: process.env.LOG_LEVEL ?? 'warn', GUEST_ORDERS_PER_MINUTE: '1000', LOGIN_PER_MINUTE: '1000', PUBLIC_PER_MINUTE: '100000' }) };
 const db = createPool(config.databaseUrl);
 await migrate(db); await seedMenu(db); await ensureOwner(db, 'owner', 'Owner', '482916');
+// Demo only: a few things on the community board, relative to now, so the pitch shows a living board. Not used in real setups.
+const at = (days: number, hour: number) => { const d = new Date(Date.now() + 5.5 * 3600_000); d.setUTCDate(d.getUTCDate() + days); d.setUTCHours(hour, 0, 0, 0); return new Date(d.getTime() - 5.5 * 3600_000); };
+for (const [kind, title, host, where, blurb, starts, cap, fee] of [
+  ['music', 'Acoustic evening with Abel', 'Abel', 'First floor', 'Guitar, voice and floor cushions. Come early for a spot upstairs.', at(0, 19), null, 0],
+  ['workshop', 'Sound healing circle', 'Mira', 'First floor', 'Singing bowls and breath, 90 minutes. Bring a shawl.', at(1, 17), 15, 800],
+  ['takeover', 'Kitchen Takeover: Lebanese mezze', 'Chef Rami', 'Courtyard', 'A guest chef cooks a one-night menu. Bridging borders with food.', at(3, 19), 30, 650],
+  ['market', "Farmers' market and organic produce", 'Namma Farms', 'Courtyard', 'Ghee, millets, cacao and seasonal vegetables from the farm.', at(5, 10), null, 0],
+] as const) await db.query('insert into event (kind, title, host, where_note, blurb, starts_at, capacity, fee_paise) values ($1,$2,$3,$4,$5,$6,$7,$8)', [kind, title, host, where, blurb, starts, cap, fee * 100]);
+await db.query("update setting set value = '\"TOCB-Guest\"'::jsonb where key = 'wifiName'").catch(() => {});
 const app = await buildApp(db, config);
 await app.listen({ port, host: '127.0.0.1' });
 console.log(`TOCB demo on http://localhost:${port}/   (owner / PIN 482916)`);
