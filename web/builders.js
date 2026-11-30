@@ -333,3 +333,137 @@ BSTAGE.paratha = {
     if (first || changed === 'fill') bAnim($s('pr-bread'), [{ transform: 'scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 640 });
   }
 };
+
+/* ───────── COFFEE (TOCB) ───────── */
+const BR_LIQ = { espresso: '#3B2416', americano: '#4A2C1A', cappuccino: '#B98A5E', latte: '#C9A27A', flatwhite: '#B48558', cortado: '#9C6B44', spanish: '#C99A66', mocha: '#7A4A2E',
+  icedamericano: '#4A2C1A', icedlatte: '#C9A27A', icedmocha: '#7A4A2E', coldcoffee: '#B98A5E' };
+const BR_FOAM = { cow: '#FBF4E6', oat: '#F1E3C6', almond: '#F6EBD8' };
+const BR_SYR = { caramel: '#C67A1E', vanilla: '#F3E2A9', hazelnut: '#8A5A33' };
+const brIced = k => /^iced|^cold/.test(k), brMilky = k => !['espresso', 'americano', 'icedamericano'].includes(k);
+BSTAGE.brew = {
+  svg: () => `<svg viewBox="0 0 320 250" role="img" aria-label="" style="overflow:visible">
+  <defs><clipPath id="br-glass"><path d="M118 40 h84 l-10 178 h-64 z"/></clipPath><clipPath id="br-cup"><path d="M96 92 h128 q-6 74 -64 78 q-58 -4 -64 -78z"/></clipPath></defs>
+  <g id="br-hot"><ellipse cx="160" cy="196" rx="112" ry="22" fill="#E3E8E4" stroke="#B7BFB9"/><ellipse cx="160" cy="192" rx="84" ry="14" fill="#F4F6F3"/>
+    <path d="M224 112 q34 4 30 30 q-4 22 -36 18" fill="none" stroke="#E8ECE8" stroke-width="11"/><path d="M96 92 h128 q-6 74 -64 78 q-58 -4 -64 -78z" fill="#FBFAF4" stroke="#CFD6D0" stroke-width="2"/>
+    <g clip-path="url(#br-cup)"><rect id="br-hliq" x="90" y="96" width="140" height="80" fill="#B98A5E" style="transition:fill .5s"/><ellipse id="br-hfoam" cx="160" cy="98" rx="62" ry="10" fill="#FBF4E6" style="transition:fill .5s,opacity .4s"/></g>
+    <path id="br-art" d="M160 113 c-12 -14 -30 -2 -18 10 l18 14 l18 -14 c12 -12 -6 -24 -18 -10z" fill="#B98A5E" opacity=".75" style="transition:opacity .4s"/>
+    <g id="br-steam" fill="none" stroke="rgba(31,58,43,.25)" stroke-width="3" stroke-linecap="round"><path d="M140 70 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M162 66 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M184 70 q-8 -12 0 -24 q8 -12 0 -24"/></g></g>
+  <g id="br-cold"><ellipse cx="160" cy="222" rx="70" ry="10" fill="rgba(31,58,43,.12)"/>
+    <g clip-path="url(#br-glass)"><rect id="br-cliq" x="110" y="84" width="100" height="140" fill="#C9A27A" style="transition:fill .5s"/><rect id="br-cfoam" x="110" y="74" width="100" height="16" fill="#FBF4E6" style="transition:fill .5s,opacity .4s"/>
+      <g fill="rgba(255,255,255,.55)" stroke="rgba(255,255,255,.9)"><rect x="128" y="96" width="24" height="22" rx="4" transform="rotate(-12 140 107)"/><rect x="164" y="110" width="24" height="22" rx="4" transform="rotate(14 176 121)"/><rect x="138" y="134" width="22" height="20" rx="4" transform="rotate(6 149 144)"/></g></g>
+    <path d="M118 40 h84 l-10 178 h-64 z" fill="rgba(255,255,255,.18)" stroke="#AEB8B1" stroke-width="2"/><rect x="176" y="10" width="7" height="120" rx="3" fill="#2F7A3A" transform="rotate(12 180 70)"/></g>
+  <path id="br-syr" d="" fill="none" stroke-width="5" stroke-linecap="round" opacity="0" style="transition:opacity .4s"/>
+  <g id="br-sweet"></g></svg>`,
+  update(svg, sel, changed, first) {
+    const $s = id => svg.querySelector('#' + id), iced = brIced(sel.drink), milky = brMilky(sel.drink);
+    $s('br-hot').style.display = iced ? 'none' : ''; $s('br-cold').style.display = iced ? '' : 'none';
+    const liq = BR_LIQ[sel.drink] || '#B98A5E', foam = BR_FOAM[sel.milk] || BR_FOAM.cow;
+    $s('br-hliq').setAttribute('fill', liq); $s('br-cliq').setAttribute('fill', liq);
+    $s('br-hfoam').setAttribute('fill', milky ? foam : '#6B4128'); $s('br-cfoam').setAttribute('fill', foam); $s('br-cfoam').style.opacity = milky ? 1 : 0;
+    $s('br-art').style.opacity = milky && !iced && sel.drink !== 'cortado' ? .75 : 0;
+    const syr = $s('br-syr'); syr.style.opacity = sel.syrup !== 'none' ? 1 : 0; syr.setAttribute('stroke', BR_SYR[sel.syrup] || '#C67A1E');
+    syr.setAttribute('d', iced ? 'M124 86 q12 10 24 0 t24 0 t24 0' : 'M112 100 q12 8 24 0 t24 0 t24 0 t24 0');
+    const sw = $s('br-sweet'); sw.innerHTML = sel.sweet === 'none' ? '' : sel.sweet === 'jaggery' ? '<path d="M234 186 l14 -8 l12 6 l-2 12 l-16 4z" fill="#A8692A" stroke="#7E4C1C"/>' : `<rect x="236" y="180" width="14" height="14" rx="2" fill="${sel.sweet === 'brown' ? '#B9844A' : '#FFFFFF'}" stroke="#C9C2B4"/><rect x="252" y="184" width="12" height="12" rx="2" fill="${sel.sweet === 'brown' ? '#B9844A' : '#FFFFFF'}" stroke="#C9C2B4"/>`;
+    if (first || changed === 'drink') bAnim($s(iced ? 'br-cold' : 'br-hot'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 480 });
+  }
+};
+
+/* ───────── TEAPOT (TOCB) ───────── */
+const TP_COL = { green: '#A9B84E', lemon: '#E7D45E', jasmine: '#DCCB8C', mint: '#93C48C', honeylemon: '#E2B44C', kahwa: '#D08C3A', hibiscus: '#B7243C', bluepea: '#3552B5', chamomile: '#EAC66A', lavender: '#9C84C8', moringa: '#6F9140' };
+const TP_BIT = { mint: '#4E8A3A', green: '#6E8F3A', moringa: '#4E7A2E', jasmine: '#FFFFFF', chamomile: '#FFFFFF', lavender: '#7B5FAF', hibiscus: '#7A1A2A', bluepea: '#1E2F7A', lemon: '#F4E27A', honeylemon: '#F4E27A', kahwa: '#E9A84A' };
+BSTAGE.teapot = {
+  svg: () => `<svg viewBox="0 0 320 250" role="img" aria-label="" style="overflow:visible">
+  <defs><clipPath id="tp-body"><path d="M98 104 q-6 -26 26 -30 h72 q32 4 26 30 q8 70 -62 86 q-70 -16 -62 -86z"/></clipPath></defs>
+  <ellipse cx="160" cy="214" rx="120" ry="16" fill="rgba(31,58,43,.12)"/>
+  <path d="M222 112 q38 -6 44 -40" fill="none" stroke="#B9C3BC" stroke-width="8" stroke-linecap="round"/><path d="M96 116 q-34 6 -30 34 q4 24 34 18" fill="none" stroke="#B9C3BC" stroke-width="9"/>
+  <g clip-path="url(#tp-body)"><rect id="tp-liq" x="90" y="100" width="140" height="100" fill="#3552B5" style="transition:fill 1.1s ease"/><g id="tp-bits"></g>
+    <rect x="90" y="96" width="140" height="8" fill="rgba(255,255,255,.35)"/></g>
+  <path d="M98 104 q-6 -26 26 -30 h72 q32 4 26 30 q8 70 -62 86 q-70 -16 -62 -86z" fill="rgba(255,255,255,.14)" stroke="#AEB8B1" stroke-width="2.5"/>
+  <path d="M126 74 q34 -16 68 0" fill="#E3E8E4" stroke="#AEB8B1" stroke-width="2"/><circle cx="160" cy="62" r="7" fill="#E3E8E4" stroke="#AEB8B1" stroke-width="2"/>
+  <path d="M112 118 q-2 30 14 52" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(238 172)"><ellipse cx="0" cy="22" rx="30" ry="7" fill="#E3E8E4" stroke="#B7BFB9"/><path d="M-22 0 h44 l-6 22 h-32z" fill="rgba(255,255,255,.25)" stroke="#AEB8B1" stroke-width="2"/><rect id="tp-cup" x="-19" y="4" width="38" height="16" fill="#3552B5" style="transition:fill 1.1s ease" opacity=".9"/></g>
+  <g id="tp-sweet"></g></svg>`,
+  update(svg, sel, changed, first) {
+    const $s = id => svg.querySelector('#' + id), col = TP_COL[sel.tea] || '#A9B84E';
+    $s('tp-liq').setAttribute('fill', col); $s('tp-cup').setAttribute('fill', col);
+    if (first || changed === 'tea') {
+      const host = $s('tp-bits'); host.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const x = 116 + (i * 37) % 92, y = 120 + (i * 23) % 60, r = (i * 47) % 180, c = TP_BIT[sel.tea] || '#6E8F3A';
+        const g = svgEl('g', {}, /jasmine|chamomile/.test(sel.tea) ? `<circle cx="${x}" cy="${y}" r="5" fill="${c}" opacity=".9"/><circle cx="${x}" cy="${y}" r="2" fill="#F2C94C"/>` : /lemon/.test(sel.tea) ? `<circle cx="${x}" cy="${y}" r="9" fill="${c}" stroke="#E0B53A" stroke-width="2" opacity=".85"/>` : `<ellipse cx="${x}" cy="${y}" rx="8" ry="3.5" fill="${c}" opacity=".8" transform="rotate(${r} ${x} ${y})"/>`);
+        host.appendChild(g); bAnim(g, [{ transform: 'translateY(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600 + i * 70 });
+      }
+    }
+    $s('tp-sweet').innerHTML = sel.sweet === 'honey' ? '<g transform="translate(52 196)"><rect x="-4" y="-40" width="6" height="40" rx="3" fill="#B9822F"/><ellipse cx="-1" cy="-42" rx="10" ry="8" fill="#E8B23A" stroke="#B9822F"/></g>' : sel.sweet === 'jaggery' ? '<path d="M40 196 l14 -10 l14 6 l-2 12 l-18 4z" fill="#A8692A" stroke="#7E4C1C"/>' : '';
+  }
+};
+
+/* ───────── SMOOTHIE BOWL (TOCB) ───────── */
+const SB_COL = { dragon: '#D6377A', cacao: '#5A3726', avo: '#8DB35A', gutglow: '#F0A24A', protein: '#C9A27A', detox: '#C8DCA0' };
+const SB_TOP = {
+  granola: (x, y) => `<rect x="${x - 5}" y="${y - 4}" width="10" height="8" rx="3" fill="#C98F4A" stroke="#9C6A2E" transform="rotate(${x % 40} ${x} ${y})"/>`,
+  banana: (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="#FBEFB6" stroke="#E5D27A"/><circle cx="${x}" cy="${y}" r="2" fill="#C9B56A"/>`,
+  fruit: (x, y) => `<path d="M${x} ${y - 8} q8 6 0 16 q-8 -10 0 -16z" fill="#E2563B"/><circle cx="${x + 2}" cy="${y}" r="1" fill="#FBE27A"/>`,
+  chia: (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#2E2A26"/><circle cx="${x + 5}" cy="${y + 3}" r="1.6" fill="#55504A"/><circle cx="${x - 4}" cy="${y + 4}" r="1.6" fill="#2E2A26"/>`,
+  flax: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="1.6" fill="#8A5A2E" transform="rotate(${x % 90} ${x} ${y})"/><ellipse cx="${x + 5}" cy="${y + 2}" rx="3" ry="1.6" fill="#A8743E"/>`,
+  pumpkin: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="2.6" fill="#6FA34A" transform="rotate(${x % 70} ${x} ${y})"/>`,
+  nibs: (x, y) => `<path d="M${x - 4} ${y} l4 -4 l4 3 l-3 4z" fill="#4A2A1A"/>`,
+  coconut: (x, y) => `<path d="M${x - 6} ${y} q6 -6 12 0" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>`,
+  almonds: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="3.4" fill="#C98F5A" stroke="#9C6A3A" transform="rotate(${x % 60} ${x} ${y})"/>`,
+  pbutter: (x, y) => `<path d="M${x - 10} ${y} q5 -6 10 0 t10 0" fill="none" stroke="#B9822F" stroke-width="4" stroke-linecap="round"/>`,
+};
+BSTAGE.bowl = {
+  svg: () => `<svg viewBox="0 0 320 250" role="img" aria-label="" style="overflow:visible">
+  <ellipse cx="160" cy="138" rx="138" ry="98" fill="#8E6A45"/><ellipse cx="160" cy="132" rx="134" ry="94" fill="#B88A5A"/><ellipse cx="160" cy="128" rx="118" ry="80" fill="#9C7046"/>
+  <ellipse id="sb-base" cx="160" cy="126" rx="110" ry="74" fill="#D6377A" style="transition:fill .8s ease"/>
+  <g id="sb-tops"></g><g id="sb-sweet"></g></svg>`,
+  update(svg, sel, changed, first) {
+    const $s = id => svg.querySelector('#' + id);
+    $s('sb-base').setAttribute('fill', SB_COL[sel.base] || '#D6377A');
+    const host = $s('sb-tops'), n = sel.top.length;
+    if (first || changed === 'top' || changed === 'base') {
+      host.innerHTML = '';
+      sel.top.forEach((k, i) => {      // each topping is a diagonal stripe across the bowl, acai-bowl style
+        const pts = []; const off = (i - (n - 1) / 2) * 38;
+        for (let j = 0; j < 9; j++) { const t = j / 8; const x = 76 + t * 168 + off * .25, y = 84 + t * 84 + off; if (((x - 160) / 110) ** 2 + ((y - 126) / 74) ** 2 < .82) pts.push([x + (j % 2) * 6, y]); }
+        const g = svgEl('g', { 'data-k': k }, pts.map(([x, y]) => SB_TOP[k] ? SB_TOP[k](Math.round(x), Math.round(y)) : '').join(''));
+        host.appendChild(g); if (!first) bAnim(g, [{ opacity: 0, transform: 'translateY(-22px)' }, { opacity: 1, transform: 'none' }], { duration: 420 + i * 90 });
+      });
+    }
+    $s('sb-sweet').innerHTML = sel.sweet === 'honey' ? '<path d="M96 96 q30 30 64 4 t64 20" fill="none" stroke="#E8B23A" stroke-width="4" stroke-linecap="round" opacity=".85"/>' : sel.sweet === 'dates' ? '<path d="M100 150 q30 -20 60 0 t60 -6" fill="none" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round" opacity=".8"/>' : '';
+  }
+};
+
+/* ───────── EGGS YOUR WAY (TOCB) ───────── */
+const EG_DRAW = {
+  scrambled: () => [[130, 120], [168, 108], [190, 140], [148, 150], [116, 146], [176, 160]].map(([x, y]) => `<path d="M${x - 18} ${y} q6 -16 20 -10 q16 -6 18 10 q-4 14 -20 12 q-16 4 -18 -12z" fill="#F7D774" stroke="#E2B53E"/>`).join('') + '<g fill="#5E8A3F">' + [[140, 118], [176, 136], [128, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2"/>`).join('') + '</g>',
+  fried: () => [[128, 128], [192, 128]].map(([x, y]) => `<path d="M${x - 34} ${y} q-4 -30 26 -32 q30 -6 38 20 q12 26 -18 36 q-36 10 -46 -24z" fill="#FFFFFF" stroke="#E6E2D6"/><circle cx="${x}" cy="${y - 2}" r="14" fill="#F4B53A"/><circle cx="${x - 4}" cy="${y - 6}" r="4" fill="#FCD877"/>`).join(''),
+  poached: () => [[132, 128], [190, 128]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="30" ry="24" fill="#FFFDF6" stroke="#E6E2D6"/><ellipse cx="${x}" cy="${y - 4}" rx="18" ry="13" fill="#FBE5B0" opacity=".85"/>`).join('') + '<path d="M120 124 q12 8 26 0 M178 124 q12 8 26 0" fill="none" stroke="#C9452E" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>',
+  boiled: () => [[118, 128], [164, 128], [210, 128]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="20" ry="26" fill="#FFFFFF" stroke="#E6E2D6"/><circle cx="${x}" cy="${y + 2}" r="11" fill="#F2B83E"/>`).join(''),
+  omelette: (fill) => `<path d="M88 132 q72 -78 144 0 q-72 30 -144 0z" fill="#F4CC5E" stroke="#DDA93A" stroke-width="2"/><path d="M96 132 q64 18 128 0" fill="none" stroke="#DDA93A" stroke-width="2"/>` + fill,
+};
+const EG_FILL = {
+  masala: '<g>' + [[130, 112], [160, 100], [190, 112], [146, 122], [178, 122]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 3 : 2.4}" fill="${i % 2 ? '#C9452E' : '#4E8A3A'}"/>`).join('') + '</g>',
+  spanish: '<g>' + [[132, 112], [170, 104], [196, 116], [150, 122]].map(([x, y]) => `<rect x="${x - 6}" y="${y - 4}" width="12" height="8" rx="2" fill="#E9D7A8" stroke="#C9B37A"/>`).join('') + '</g>',
+  mushroom: '<g>' + [[134, 112], [166, 104], [192, 116]].map(([x, y]) => `<path d="M${x - 8} ${y} q8 -12 16 0z" fill="#C9A98A" stroke="#8E6E52"/>`).join('') + '<path d="M146 122 q10 -6 20 0" fill="none" stroke="#E2563B" stroke-width="3"/></g>',
+};
+BSTAGE.eggs = {
+  svg: () => `<svg viewBox="0 0 320 250" role="img" aria-label="" style="overflow:visible">
+  <ellipse cx="160" cy="136" rx="150" ry="102" fill="#E3E8E4" stroke="#B7BFB9" stroke-width="2"/><ellipse cx="160" cy="136" rx="128" ry="84" fill="none" stroke="rgba(31,58,43,.14)"/>
+  <g id="eg-bread"><path d="M222 176 q-6 -26 18 -30 h30 q22 4 16 30 l-6 36 h-52z" fill="#D9A55B" stroke="#B9822F" stroke-width="2" transform="rotate(-10 254 190)"/><rect x="232" y="168" width="18" height="10" rx="2" fill="#F7E27A" transform="rotate(-10 241 173)"/></g>
+  <g id="eg-main" style="transform-box:fill-box;transform-origin:center"></g><g id="eg-add"></g></svg>`,
+  update(svg, sel, changed, first) {
+    const $s = id => svg.querySelector('#' + id), st = sel.style;
+    $s('eg-main').innerHTML = EG_FILL[st] ? EG_DRAW.omelette(EG_FILL[st]) : (EG_DRAW[st] || EG_DRAW.scrambled)();
+    $s('eg-bread').style.display = sel.side === 'bread' ? '' : 'none';
+    $s('eg-add').innerHTML = (sel.add.includes('egg') ? '<g transform="translate(70 196)"><ellipse rx="16" ry="20" fill="#FFFFFF" stroke="#E6E2D6"/><circle cy="2" r="9" fill="#F2B83E"/></g>' : '') +
+      (sel.add.includes('cheese') ? '<g fill="#F6D86A" stroke="#D9B53A">' + [[130, 96], [174, 92], [196, 110], [150, 150]].map(([x, y]) => `<path d="M${x} ${y} l8 -5 l6 9z"/>`).join('') + '</g>' : '');
+    if (first || changed === 'style') bAnim($s('eg-main'), [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520 });
+  }
+};
+Object.assign(B_MINI, {
+  brew: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="27" rx="14" ry="4" fill="#E3E8E4"/><path d="M7 12 h20 q-1 12 -10 13 q-9 -1 -10 -13z" fill="#FBFAF4" stroke="#CFD6D0"/><ellipse cx="17" cy="12.5" rx="9.5" ry="2" fill="#C9A27A"/><path d="M14 14 c-2 -2 -5 0 -3 2 l6 3 l-3 -5z" fill="#FBF4E6"/></svg>',
+  teapot: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 15 q-1 -5 5 -5 h8 q6 0 5 5 q1 11 -9 13 q-10 -2 -9 -13z" fill="#3552B5" stroke="#AEB8B1"/><path d="M26 15 q5 -1 6 -6" stroke="#B9C3BC" stroke-width="2" fill="none"/><circle cx="17" cy="8" r="2" fill="#E3E8E4"/></svg>',
+  bowl: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#B88A5A"/><circle cx="17" cy="17" r="12" fill="#D6377A"/><path d="M8 12 l18 10" stroke="#C98F4A" stroke-width="3"/><circle cx="13" cy="20" r="2.6" fill="#FBEFB6"/><circle cx="21" cy="12" r="2.4" fill="#FBEFB6"/></svg>',
+  eggs: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#E3E8E4" stroke="#B7BFB9"/><path d="M6 17 q0 -9 10 -9 q11 -1 12 8 q1 9 -10 10 q-12 1 -12 -9z" fill="#FFFFFF" stroke="#E6E2D6"/><circle cx="16" cy="16" r="5" fill="#F4B53A"/></svg>',
+});

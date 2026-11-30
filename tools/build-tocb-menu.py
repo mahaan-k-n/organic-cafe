@@ -35,9 +35,7 @@ LUNCH = {'soup', 'med', 'small', 'large', 'pizza', 'rice'}   # the card's lunch 
 M = {
  'eggs': [
   ('ros', 'Ros Omelette', 200, 'Indian-style omelette served with spiced tomato sauce.', 'E', 250, 14),
-  ('eggsway', 'Eggs Your Way', 180, 'Eggs cooked to order (boiled, scrambled or fried), served with bread and butter.', 'EGD', None, None),
   ('ftoast', 'French Toast', 200, 'Bread soaked in egg and cinnamon, fried, served with syrup.', 'EGD', 320, 10),
-  ('omelette', 'Omelettes Your Way', 180, '3-egg Spanish, masala, or mushroom, bell pepper and cheese omelette.', 'ED', None, None),
   ('pancakes', 'Pan Cakes', 180, 'Fluffy pancakes made from ragi or oat flour.', 'EGO', 280, 8),
   ('shakshouka', 'Shakshouka', 220, 'Poached eggs in a spicy tomato and pepper sauce.', 'EP', 220, 13),
   ('tocbbf', 'TOCB Breakfast', 260, 'A new, special spread curated every day.', 'EDG', 180, 5),
@@ -132,8 +130,6 @@ M = {
   ('mangoshake', 'Mango Milkshake', 200, 'Creamy shake with mango and milk.', 'DS', 240, 7),
   ('masalabm', 'Masala Buttermilk', 100, 'Buttermilk with spices and herbs.', 'D', 85, 4),
   ('plainbm', 'Plain Buttermilk', 80, 'Lightly salted, spiced yogurt drink.', 'D', 80, 4),
-  ('greentea', 'Infused Green Tea', 80, 'Green, lemon, jasmine, mint, honey-lemon, kashmiri kahwa, hibiscus or blue pea.', 'V', 5, 0),
-  ('floraltea', 'Floral Tea', 80, 'Jasmine, blue pea, chamomile, hibiscus, moringa or lavender.', 'V', 5, 0),
  ],
  'coffee': [
   ('espresso', 'Espresso', 110, 'Strong black coffee shot.', 'V', 5, 0),
@@ -236,6 +232,49 @@ builders = {
    {'k': 'top', 'label': 'Toppings', 'many': True, 'max': 5, 'def': ['spinach', 'mushroom', 'peppers'], 'opts': [
      {'k': k, 'n': n} for k, n in [('zucchini', 'Zucchini'), ('spinach', 'Baby spinach'), ('peppers', 'Bell peppers'), ('mushroom', 'Mushroom'), ('onion', 'Onion'),
        ('babycorn', 'Baby corn'), ('broccoli', 'Broccoli'), ('paneer', 'Paneer'), ('tofu', 'Tofu'), ('jalapeno', 'Jalapeños'), ('olives', 'Olives'), ('corn', 'Sweet corn')]]},
+  ]},
+ # ── TOCB "make it yours" builders. Prices are the card's; swaps marked p 0 are free until the owner prices them (plant milk, toppings). ──
+ 'brew': {
+  'name': 'Your Coffee', 'title': 'Make your coffee', 'blurb': 'Pick the drink, your milk and how sweet. Hot or over ice.',
+  'cat': 'coffee', 'prep': 4, 'eat': 10,
+  'groups': [
+   {'k': 'drink', 'label': 'Drink', 'one': True, 'base': True, 'def': 'cappuccino', 'opts': [
+     {'k': k, 'n': n, 'p': p} for k, n, p in [('espresso', 'Espresso', 110), ('americano', 'Americano', 120), ('cappuccino', 'Cappuccino', 160), ('latte', 'Latte', 160),
+       ('flatwhite', 'Flat white', 160), ('cortado', 'Cortado', 160), ('spanish', 'Spanish latte', 180), ('mocha', 'Mocha', 200),
+       ('icedamericano', 'Iced Americano', 180), ('icedlatte', 'Iced latte', 200), ('icedmocha', 'Iced mocha', 200), ('coldcoffee', 'Cold coffee', 180)]]},
+   {'k': 'milk', 'label': 'Milk', 'one': True, 'def': 'cow', 'opts': [{'k': 'cow', 'n': 'Cow milk (A2)'}, {'k': 'oat', 'n': 'Oat milk'}, {'k': 'almond', 'n': 'Almond milk'}]},
+   {'k': 'sweet', 'label': 'Sweetness', 'one': True, 'def': 'none', 'opts': [{'k': 'none', 'n': 'Unsweetened'}, {'k': 'jaggery', 'n': 'Jaggery'}, {'k': 'brown', 'n': 'Brown sugar'}, {'k': 'sugar', 'n': 'Sugar'}]},
+   {'k': 'syrup', 'label': 'Flavour', 'one': True, 'def': 'none', 'opts': [{'k': 'none', 'n': 'No syrup'}, {'k': 'caramel', 'n': 'Caramel'}, {'k': 'vanilla', 'n': 'Vanilla'}, {'k': 'hazelnut', 'n': 'Hazelnut'}]},
+  ]},
+ 'teapot': {
+  'name': 'Your Teapot', 'title': 'Brew a teapot', 'blurb': 'Infused and floral teas, steeped to order. Watch the colour change.',
+  'cat': 'hot', 'prep': 4, 'eat': 15,
+  'groups': [
+   {'k': 'tea', 'label': 'Tea', 'one': True, 'base': True, 'def': 'bluepea', 'opts': [
+     {'k': k, 'n': n, 'p': 80} for k, n in [('green', 'Green tea'), ('lemon', 'Lemon'), ('jasmine', 'Jasmine'), ('mint', 'Mint'), ('honeylemon', 'Honey-lemon'), ('kahwa', 'Kashmiri kahwa'),
+       ('hibiscus', 'Hibiscus'), ('bluepea', 'Blue pea'), ('chamomile', 'Chamomile'), ('lavender', 'Lavender'), ('moringa', 'Moringa')]]},
+   {'k': 'sweet', 'label': 'Sweetness', 'one': True, 'def': 'none', 'opts': [{'k': 'none', 'n': 'As it is'}, {'k': 'honey', 'n': 'Honey'}, {'k': 'jaggery', 'n': 'Jaggery'}]},
+  ]},
+ 'bowl': {
+  'name': 'Your Smoothie Bowl', 'title': 'Make your bowl', 'blurb': 'Pick a bowl, then choose up to four toppings. No refined sugar.',
+  'cat': 'bowl', 'prep': 6, 'eat': 12,
+  'groups': [
+   {'k': 'base', 'label': 'Bowl', 'one': True, 'base': True, 'def': 'dragon', 'opts': [
+     {'k': k, 'n': n, 'p': 280} for k, n in [('dragon', 'Dragon Bloom'), ('cacao', 'Cacao'), ('avo', 'Avo-licious'), ('gutglow', 'Gut Glow'), ('protein', 'Protein Brew'), ('detox', 'Detox Elixir')]]},
+   {'k': 'top', 'label': 'Toppings', 'many': True, 'max': 4, 'def': ['granola', 'banana', 'chia'], 'opts': [
+     {'k': k, 'n': n} for k, n in [('granola', 'Granola'), ('banana', 'Banana'), ('fruit', 'Seasonal fruit'), ('chia', 'Chia seeds'), ('flax', 'Flaxseeds'), ('pumpkin', 'Pumpkin seeds'),
+       ('nibs', 'Cacao nibs'), ('coconut', 'Coconut flakes'), ('almonds', 'Almonds'), ('pbutter', 'Peanut butter')]]},
+   {'k': 'sweet', 'label': 'Sweetness', 'one': True, 'def': 'none', 'opts': [{'k': 'none', 'n': 'Just the fruit'}, {'k': 'honey', 'n': 'Honey drizzle'}, {'k': 'dates', 'n': 'Date syrup'}]},
+  ]},
+ 'eggs': {
+  'name': 'Eggs Your Way', 'title': 'Eggs your way', 'blurb': 'Free-range eggs, cooked the way you like them.',
+  'cat': 'eggs', 'prep': 9, 'eat': 15,
+  'groups': [
+   {'k': 'style', 'label': 'Style', 'one': True, 'base': True, 'def': 'scrambled', 'opts': [
+     {'k': k, 'n': n, 'p': 180, 'veg': False} for k, n in [('scrambled', 'Scrambled'), ('fried', 'Fried, sunny side up'), ('poached', 'Poached'), ('boiled', 'Boiled'),
+       ('masala', 'Masala omelette'), ('spanish', 'Spanish omelette'), ('mushroom', 'Mushroom, pepper & cheese omelette')]]},
+   {'k': 'side', 'label': 'On the side', 'one': True, 'def': 'bread', 'opts': [{'k': 'bread', 'n': 'Bread & butter'}, {'k': 'nobread', 'n': 'No bread'}]},
+   {'k': 'add', 'label': 'Add', 'many': True, 'max': 2, 'def': [], 'opts': [{'k': 'egg', 'n': 'Extra egg', 'p': 60, 'veg': False}, {'k': 'cheese', 'n': 'Extra cheese', 'p': 30}]},
   ]},
  'paratha': {
   'name': 'Paratha', 'title': 'Parathas', 'blurb': 'Indian flatbread baked with ghee, stuffed with your choice of filling.',

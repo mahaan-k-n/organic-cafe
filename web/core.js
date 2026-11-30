@@ -134,12 +134,12 @@
     const B = BUILDERS[p[1]]; if (p.length !== 2 + B.groups.length) return undefined;
     const picked = [];
     for (let i = 0; i < B.groups.length; i++) {
-      const g = B.groups[i], v = p[2 + i], ks = v === 'none' ? [] : v.split('-');
-      if (g.one && ks.length !== 1) return undefined;
+      // a pick-one group names its option literally (an option may be called 'none'); only a pick-many group uses 'none' for nothing, as on the server
+      const g = B.groups[i], v = p[2 + i], ks = g.one ? [v] : v === 'none' ? [] : v.split('-');
       if (g.many && (ks.length > g.max || new Set(ks).size !== ks.length)) return undefined;
       for (const k of ks) { const op = g.opts.find(x => x.k === k); if (!op) return undefined; picked.push(op); }
     }
-    const extras = B.groups.filter(g => g.many).reduce((n, g) => n + p[2 + B.groups.indexOf(g)].split('-').filter(x => x !== 'none').length, 0);
+    const extras = B.groups.filter(g => g.many).reduce((n, g) => { const v = p[2 + B.groups.indexOf(g)]; return n + (v === 'none' ? 0 : v.split('-').length); }, 0);
     return { id, custom: true, built: p[1], name: B.name, kn: B.kn, desc: picked.map(x => x.n).join(' · '), descKn: picked.map(x => x.kn).join(' · '),
       price: picked.reduce((s, x) => s + x.p, 0), cat: B.cat, veg: picked.every(x => x.veg !== false), prep: B.prep + Math.floor(extras / 2), eat: B.eat };
   }

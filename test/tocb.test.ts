@@ -26,7 +26,7 @@ test('the menu is the printed card: categories, prices from the card, eggs marke
     assert.equal((by.get(id) as any).pricePaise, rupees * 100, id);
   assert.equal((by.get('ros') as any).veg, false); assert.equal((by.get('millet') as any).veg, true);   // egg dishes carry the egg mark
   assert.deepEqual((by.get('ftoast') as any).allergens.sort(), ['dairy', 'egg', 'gluten']);
-  assert.equal(r.body.thali, null); assert.deepEqual(Object.keys(r.body.builders).sort(), ['paratha', 'pizza']);
+  assert.equal(r.body.thali, null); assert.deepEqual(Object.keys(r.body.builders).sort(), ['bowl', 'brew', 'eggs', 'paratha', 'pizza', 'teapot']);
   assert.equal(r.body.settings.cafe, 'The Organic Café & Bakehouse'); assert.equal(r.body.settings.gstRate, 0);
 });
 
@@ -110,4 +110,22 @@ test('dietary passport: the guest diet travels with the order and the kitchen se
     assert.equal((await h.req('POST', '/api/orders', { body: { t: code('F06'), idem: key(), mode: 'dine', items: [{ id: 'latte', qty: 1 }], diet: bad } })).status, 400, JSON.stringify(bad));
   const by = new Map((await h.req('GET', '/api/menu')).body.items.map((i: any) => [i.id, i]));
   assert.equal((by.get('cappuccino') as any).onionGarlic, 'no'); assert.equal((by.get('rajma') as any).onionGarlic, 'ask');
+});
+
+test('make-it-yours builders: card prices, free swaps, limits, egg mark', async () => {
+  const one = async (id: string) => { const q = await quote([{ id, qty: 1 }]); return q.status === 200 && q.body.lines[0].ok ? q.body.total : q.status; };
+  assert.equal(await one('bld_brew_cappuccino_oat_jaggery_none'), 16000);            // plant milk and jaggery: free until the owner prices them
+  assert.equal(await one('bld_brew_icedmocha_almond_none_hazelnut'), 20000);
+  assert.equal(await one('bld_brew_cappuccino_soy_none_none'), 400);                 // no soy milk on the card
+  assert.equal(await one('bld_teapot_bluepea_honey'), 8000);
+  assert.equal(await one('bld_bowl_dragon_granola-banana-chia-nibs_none'), 28000);
+  assert.equal(await one('bld_bowl_cacao_granola-banana-chia-nibs-flax_none'), 400);  // five toppings: the limit is four
+  assert.equal(await one('bld_eggs_scrambled_bread_egg-cheese'), 18000 + 6000 + 3000); // extra egg 60, extra cheese 30, as on the card
+  assert.equal(await one('bld_eggs_masala_nobread_none'), 18000);
+  const by = new Map((await h.req('GET', '/api/menu')).body.items.map((i: any) => [i.id, i]));
+  assert.equal(by.has('eggsway'), false); assert.equal(by.has('greentea'), false);     // these became builders
+  const o = await h.req('POST', '/api/orders', { body: { t: code('G11'), idem: key(), mode: 'dine', items: [{ id: 'bld_eggs_poached_bread_none', qty: 1 }] } });
+  assert.equal(o.status, 201, o.raw); assert.match(JSON.stringify(o.body.order.items[0]), /Poached/);
+  const menu = (await h.req('GET', '/api/menu')).body;
+  assert.equal(menu.builders.eggs.groups[0].opts.every((x: any) => x.veg === false), true);   // every egg style carries the egg mark
 });

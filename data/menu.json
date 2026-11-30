@@ -36,23 +36,6 @@
    "og": "ask"
   },
   {
-   "id": "eggsway",
-   "name": "Eggs Your Way",
-   "desc": "Eggs cooked to order (boiled, scrambled or fried), served with bread and butter.",
-   "price": 180,
-   "cat": "eggs",
-   "veg": false,
-   "prep": 10,
-   "eat": 15,
-   "allergens": [
-    "egg",
-    "gluten",
-    "dairy"
-   ],
-   "tags": [],
-   "og": "ask"
-  },
-  {
    "id": "ftoast",
    "name": "French Toast",
    "desc": "Bread soaked in egg and cinnamon, fried, served with syrup.",
@@ -70,22 +53,6 @@
    "kcal": 320,
    "protein": 10,
    "og": "no"
-  },
-  {
-   "id": "omelette",
-   "name": "Omelettes Your Way",
-   "desc": "3-egg Spanish, masala, or mushroom, bell pepper and cheese omelette.",
-   "price": 180,
-   "cat": "eggs",
-   "veg": false,
-   "prep": 10,
-   "eat": 15,
-   "allergens": [
-    "egg",
-    "dairy"
-   ],
-   "tags": [],
-   "og": "ask"
   },
   {
    "id": "pancakes",
@@ -1413,40 +1380,6 @@
    "og": "no"
   },
   {
-   "id": "greentea",
-   "name": "Infused Green Tea",
-   "desc": "Green, lemon, jasmine, mint, honey-lemon, kashmiri kahwa, hibiscus or blue pea.",
-   "price": 80,
-   "cat": "hot",
-   "veg": true,
-   "prep": 4,
-   "eat": 10,
-   "allergens": [],
-   "tags": [
-    "vegan"
-   ],
-   "kcal": 5,
-   "protein": 0,
-   "og": "no"
-  },
-  {
-   "id": "floraltea",
-   "name": "Floral Tea",
-   "desc": "Jasmine, blue pea, chamomile, hibiscus, moringa or lavender.",
-   "price": 80,
-   "cat": "hot",
-   "veg": true,
-   "prep": 4,
-   "eat": 10,
-   "allergens": [],
-   "tags": [
-    "vegan"
-   ],
-   "kcal": 5,
-   "protein": 0,
-   "og": "no"
-  },
-  {
    "id": "espresso",
    "name": "Espresso",
    "desc": "Strong black coffee shot.",
@@ -2600,6 +2533,574 @@
    "kn": "Your Pizza",
    "titleKn": "Build your pizza (9\")",
    "blurbKn": "Pick the crust, one sauce and up to five toppings. Hand-rolled and oven-fired."
+  },
+  "brew": {
+   "name": "Your Coffee",
+   "title": "Make your coffee",
+   "blurb": "Pick the drink, your milk and how sweet. Hot or over ice.",
+   "cat": "coffee",
+   "prep": 4,
+   "eat": 10,
+   "groups": [
+    {
+     "k": "drink",
+     "label": "Drink",
+     "one": true,
+     "base": true,
+     "def": "cappuccino",
+     "opts": [
+      {
+       "k": "espresso",
+       "n": "Espresso",
+       "p": 110,
+       "kn": "Espresso"
+      },
+      {
+       "k": "americano",
+       "n": "Americano",
+       "p": 120,
+       "kn": "Americano"
+      },
+      {
+       "k": "cappuccino",
+       "n": "Cappuccino",
+       "p": 160,
+       "kn": "Cappuccino"
+      },
+      {
+       "k": "latte",
+       "n": "Latte",
+       "p": 160,
+       "kn": "Latte"
+      },
+      {
+       "k": "flatwhite",
+       "n": "Flat white",
+       "p": 160,
+       "kn": "Flat white"
+      },
+      {
+       "k": "cortado",
+       "n": "Cortado",
+       "p": 160,
+       "kn": "Cortado"
+      },
+      {
+       "k": "spanish",
+       "n": "Spanish latte",
+       "p": 180,
+       "kn": "Spanish latte"
+      },
+      {
+       "k": "mocha",
+       "n": "Mocha",
+       "p": 200,
+       "kn": "Mocha"
+      },
+      {
+       "k": "icedamericano",
+       "n": "Iced Americano",
+       "p": 180,
+       "kn": "Iced Americano"
+      },
+      {
+       "k": "icedlatte",
+       "n": "Iced latte",
+       "p": 200,
+       "kn": "Iced latte"
+      },
+      {
+       "k": "icedmocha",
+       "n": "Iced mocha",
+       "p": 200,
+       "kn": "Iced mocha"
+      },
+      {
+       "k": "coldcoffee",
+       "n": "Cold coffee",
+       "p": 180,
+       "kn": "Cold coffee"
+      }
+     ]
+    },
+    {
+     "k": "milk",
+     "label": "Milk",
+     "one": true,
+     "def": "cow",
+     "opts": [
+      {
+       "k": "cow",
+       "n": "Cow milk (A2)",
+       "p": 0,
+       "kn": "Cow milk (A2)"
+      },
+      {
+       "k": "oat",
+       "n": "Oat milk",
+       "p": 0,
+       "kn": "Oat milk"
+      },
+      {
+       "k": "almond",
+       "n": "Almond milk",
+       "p": 0,
+       "kn": "Almond milk"
+      }
+     ]
+    },
+    {
+     "k": "sweet",
+     "label": "Sweetness",
+     "one": true,
+     "def": "none",
+     "opts": [
+      {
+       "k": "none",
+       "n": "Unsweetened",
+       "p": 0,
+       "kn": "Unsweetened"
+      },
+      {
+       "k": "jaggery",
+       "n": "Jaggery",
+       "p": 0,
+       "kn": "Jaggery"
+      },
+      {
+       "k": "brown",
+       "n": "Brown sugar",
+       "p": 0,
+       "kn": "Brown sugar"
+      },
+      {
+       "k": "sugar",
+       "n": "Sugar",
+       "p": 0,
+       "kn": "Sugar"
+      }
+     ]
+    },
+    {
+     "k": "syrup",
+     "label": "Flavour",
+     "one": true,
+     "def": "none",
+     "opts": [
+      {
+       "k": "none",
+       "n": "No syrup",
+       "p": 0,
+       "kn": "No syrup"
+      },
+      {
+       "k": "caramel",
+       "n": "Caramel",
+       "p": 0,
+       "kn": "Caramel"
+      },
+      {
+       "k": "vanilla",
+       "n": "Vanilla",
+       "p": 0,
+       "kn": "Vanilla"
+      },
+      {
+       "k": "hazelnut",
+       "n": "Hazelnut",
+       "p": 0,
+       "kn": "Hazelnut"
+      }
+     ]
+    }
+   ],
+   "kn": "Your Coffee",
+   "titleKn": "Make your coffee",
+   "blurbKn": "Pick the drink, your milk and how sweet. Hot or over ice."
+  },
+  "teapot": {
+   "name": "Your Teapot",
+   "title": "Brew a teapot",
+   "blurb": "Infused and floral teas, steeped to order. Watch the colour change.",
+   "cat": "hot",
+   "prep": 4,
+   "eat": 15,
+   "groups": [
+    {
+     "k": "tea",
+     "label": "Tea",
+     "one": true,
+     "base": true,
+     "def": "bluepea",
+     "opts": [
+      {
+       "k": "green",
+       "n": "Green tea",
+       "p": 80,
+       "kn": "Green tea"
+      },
+      {
+       "k": "lemon",
+       "n": "Lemon",
+       "p": 80,
+       "kn": "Lemon"
+      },
+      {
+       "k": "jasmine",
+       "n": "Jasmine",
+       "p": 80,
+       "kn": "Jasmine"
+      },
+      {
+       "k": "mint",
+       "n": "Mint",
+       "p": 80,
+       "kn": "Mint"
+      },
+      {
+       "k": "honeylemon",
+       "n": "Honey-lemon",
+       "p": 80,
+       "kn": "Honey-lemon"
+      },
+      {
+       "k": "kahwa",
+       "n": "Kashmiri kahwa",
+       "p": 80,
+       "kn": "Kashmiri kahwa"
+      },
+      {
+       "k": "hibiscus",
+       "n": "Hibiscus",
+       "p": 80,
+       "kn": "Hibiscus"
+      },
+      {
+       "k": "bluepea",
+       "n": "Blue pea",
+       "p": 80,
+       "kn": "Blue pea"
+      },
+      {
+       "k": "chamomile",
+       "n": "Chamomile",
+       "p": 80,
+       "kn": "Chamomile"
+      },
+      {
+       "k": "lavender",
+       "n": "Lavender",
+       "p": 80,
+       "kn": "Lavender"
+      },
+      {
+       "k": "moringa",
+       "n": "Moringa",
+       "p": 80,
+       "kn": "Moringa"
+      }
+     ]
+    },
+    {
+     "k": "sweet",
+     "label": "Sweetness",
+     "one": true,
+     "def": "none",
+     "opts": [
+      {
+       "k": "none",
+       "n": "As it is",
+       "p": 0,
+       "kn": "As it is"
+      },
+      {
+       "k": "honey",
+       "n": "Honey",
+       "p": 0,
+       "kn": "Honey"
+      },
+      {
+       "k": "jaggery",
+       "n": "Jaggery",
+       "p": 0,
+       "kn": "Jaggery"
+      }
+     ]
+    }
+   ],
+   "kn": "Your Teapot",
+   "titleKn": "Brew a teapot",
+   "blurbKn": "Infused and floral teas, steeped to order. Watch the colour change."
+  },
+  "bowl": {
+   "name": "Your Smoothie Bowl",
+   "title": "Make your bowl",
+   "blurb": "Pick a bowl, then choose up to four toppings. No refined sugar.",
+   "cat": "bowl",
+   "prep": 6,
+   "eat": 12,
+   "groups": [
+    {
+     "k": "base",
+     "label": "Bowl",
+     "one": true,
+     "base": true,
+     "def": "dragon",
+     "opts": [
+      {
+       "k": "dragon",
+       "n": "Dragon Bloom",
+       "p": 280,
+       "kn": "Dragon Bloom"
+      },
+      {
+       "k": "cacao",
+       "n": "Cacao",
+       "p": 280,
+       "kn": "Cacao"
+      },
+      {
+       "k": "avo",
+       "n": "Avo-licious",
+       "p": 280,
+       "kn": "Avo-licious"
+      },
+      {
+       "k": "gutglow",
+       "n": "Gut Glow",
+       "p": 280,
+       "kn": "Gut Glow"
+      },
+      {
+       "k": "protein",
+       "n": "Protein Brew",
+       "p": 280,
+       "kn": "Protein Brew"
+      },
+      {
+       "k": "detox",
+       "n": "Detox Elixir",
+       "p": 280,
+       "kn": "Detox Elixir"
+      }
+     ]
+    },
+    {
+     "k": "top",
+     "label": "Toppings",
+     "many": true,
+     "max": 4,
+     "def": [
+      "granola",
+      "banana",
+      "chia"
+     ],
+     "opts": [
+      {
+       "k": "granola",
+       "n": "Granola",
+       "p": 0,
+       "kn": "Granola"
+      },
+      {
+       "k": "banana",
+       "n": "Banana",
+       "p": 0,
+       "kn": "Banana"
+      },
+      {
+       "k": "fruit",
+       "n": "Seasonal fruit",
+       "p": 0,
+       "kn": "Seasonal fruit"
+      },
+      {
+       "k": "chia",
+       "n": "Chia seeds",
+       "p": 0,
+       "kn": "Chia seeds"
+      },
+      {
+       "k": "flax",
+       "n": "Flaxseeds",
+       "p": 0,
+       "kn": "Flaxseeds"
+      },
+      {
+       "k": "pumpkin",
+       "n": "Pumpkin seeds",
+       "p": 0,
+       "kn": "Pumpkin seeds"
+      },
+      {
+       "k": "nibs",
+       "n": "Cacao nibs",
+       "p": 0,
+       "kn": "Cacao nibs"
+      },
+      {
+       "k": "coconut",
+       "n": "Coconut flakes",
+       "p": 0,
+       "kn": "Coconut flakes"
+      },
+      {
+       "k": "almonds",
+       "n": "Almonds",
+       "p": 0,
+       "kn": "Almonds"
+      },
+      {
+       "k": "pbutter",
+       "n": "Peanut butter",
+       "p": 0,
+       "kn": "Peanut butter"
+      }
+     ]
+    },
+    {
+     "k": "sweet",
+     "label": "Sweetness",
+     "one": true,
+     "def": "none",
+     "opts": [
+      {
+       "k": "none",
+       "n": "Just the fruit",
+       "p": 0,
+       "kn": "Just the fruit"
+      },
+      {
+       "k": "honey",
+       "n": "Honey drizzle",
+       "p": 0,
+       "kn": "Honey drizzle"
+      },
+      {
+       "k": "dates",
+       "n": "Date syrup",
+       "p": 0,
+       "kn": "Date syrup"
+      }
+     ]
+    }
+   ],
+   "kn": "Your Smoothie Bowl",
+   "titleKn": "Make your bowl",
+   "blurbKn": "Pick a bowl, then choose up to four toppings. No refined sugar."
+  },
+  "eggs": {
+   "name": "Eggs Your Way",
+   "title": "Eggs your way",
+   "blurb": "Free-range eggs, cooked the way you like them.",
+   "cat": "eggs",
+   "prep": 9,
+   "eat": 15,
+   "groups": [
+    {
+     "k": "style",
+     "label": "Style",
+     "one": true,
+     "base": true,
+     "def": "scrambled",
+     "opts": [
+      {
+       "k": "scrambled",
+       "n": "Scrambled",
+       "p": 180,
+       "veg": false,
+       "kn": "Scrambled"
+      },
+      {
+       "k": "fried",
+       "n": "Fried, sunny side up",
+       "p": 180,
+       "veg": false,
+       "kn": "Fried, sunny side up"
+      },
+      {
+       "k": "poached",
+       "n": "Poached",
+       "p": 180,
+       "veg": false,
+       "kn": "Poached"
+      },
+      {
+       "k": "boiled",
+       "n": "Boiled",
+       "p": 180,
+       "veg": false,
+       "kn": "Boiled"
+      },
+      {
+       "k": "masala",
+       "n": "Masala omelette",
+       "p": 180,
+       "veg": false,
+       "kn": "Masala omelette"
+      },
+      {
+       "k": "spanish",
+       "n": "Spanish omelette",
+       "p": 180,
+       "veg": false,
+       "kn": "Spanish omelette"
+      },
+      {
+       "k": "mushroom",
+       "n": "Mushroom, pepper & cheese omelette",
+       "p": 180,
+       "veg": false,
+       "kn": "Mushroom, pepper & cheese omelette"
+      }
+     ]
+    },
+    {
+     "k": "side",
+     "label": "On the side",
+     "one": true,
+     "def": "bread",
+     "opts": [
+      {
+       "k": "bread",
+       "n": "Bread & butter",
+       "p": 0,
+       "kn": "Bread & butter"
+      },
+      {
+       "k": "nobread",
+       "n": "No bread",
+       "p": 0,
+       "kn": "No bread"
+      }
+     ]
+    },
+    {
+     "k": "add",
+     "label": "Add",
+     "many": true,
+     "max": 2,
+     "def": [],
+     "opts": [
+      {
+       "k": "egg",
+       "n": "Extra egg",
+       "p": 60,
+       "veg": false,
+       "kn": "Extra egg"
+      },
+      {
+       "k": "cheese",
+       "n": "Extra cheese",
+       "p": 30,
+       "kn": "Extra cheese"
+      }
+     ]
+    }
+   ],
+   "kn": "Eggs Your Way",
+   "titleKn": "Eggs your way",
+   "blurbKn": "Free-range eggs, cooked the way you like them."
   },
   "paratha": {
    "name": "Paratha",
