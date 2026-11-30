@@ -14,7 +14,7 @@ const text = (max: number): Rule => (v) => { if (typeof v !== 'string' || v.leng
 /** The settings an owner may change, each with its own check. Anything else is refused. */
 const SETTINGS: Record<string, Rule> = {
   cafe: (v) => { const s = text(60)(v) as string; if (!s) throw bad('invalid', 'cannot be empty'); return s; },
-  address: text(80),
+  address: text(80), wifiName: text(40), wifiPass: text(40),
   gstRate: num(0, 28),
   gstMode: (v) => { if (v !== 'incl' && v !== 'excl') throw bad('invalid', 'must be incl or excl'); return v; },
   gstin: (v) => { const s = (text(15)(v) as string).toUpperCase(); if (s && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(s)) throw bad('invalid', 'is not a valid GSTIN'); return s; },

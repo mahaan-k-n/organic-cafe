@@ -392,7 +392,7 @@
   function cleared(p) { tx(d => { (d.places[p] = d.places[p] || {}).clearing = 0; d.places[p].scanAt = 0; }); }
   function assign(id, table) { tx(d => { const o = d.orders.find(x => x.id === id); if (o) o.assignedTable = table; }); }
   function scan(p) { tx(d => { (d.places[p] = d.places[p] || {}).scanAt = Date.now(); }); }
-  const CALL_KINDS = { waiter: 'a waiter', water: 'water', napkins: 'napkins', bill: 'the bill' };
+  const CALL_KINDS = { waiter: 'a waiter', water: 'water', napkins: 'napkins', bill: 'the bill', fan: 'the fan or cooler', cushion: 'a cushion', dogbowl: 'a water bowl for their dog', wifi: 'help: Wi-Fi is down', issue: 'the manager' };   // TOCB adds the comfort calls and "something's wrong"
   function callWaiter(p, kind) { kind = CALL_KINDS[kind] ? kind : 'waiter'; tx(d => { if (!d.calls.find(c => c.place === p && c.kind === kind && !c.done)) d.calls.push({ place: p, kind, at: Date.now(), done: false }); }); }
   function answerCall(p, kind) { tx(d => d.calls.forEach(c => { if (c.place === p && (!kind || (c.kind || 'waiter') === kind)) c.done = true; })); }
   const setSold = (id, v) => tx(d => { if (v) d.soldOut[id] = v; else delete d.soldOut[id]; });

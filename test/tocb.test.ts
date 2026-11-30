@@ -129,3 +129,37 @@ test('make-it-yours builders: card prices, free swaps, limits, egg mark', async 
   const menu = (await h.req('GET', '/api/menu')).body;
   assert.equal(menu.builders.eggs.groups[0].opts.every((x: any) => x.veg === false), true);   // every egg style carries the egg mark
 });
+
+test('service from the cushion: comfort calls, Wi-Fi only with a table code, keep my table', async () => {
+  for (const kind of ['fan', 'cushion', 'dogbowl', 'wifi']) assert.equal((await h.req('POST', '/api/calls', { body: { t: code('F02'), kind } })).status, 200, kind);
+  assert.equal((await h.req('POST', '/api/calls', { body: { t: code('F02'), kind: 'massage' } })).status, 400);
+  assert.equal((await h.req('POST', '/api/calls', { body: { t: code('F02'), kind: 'fan', note: 'hot' } })).status, 400);   // only an issue takes words
+  const fl = await h.req('GET', '/api/staff/floor', { cookie: owner });
+  assert.deepEqual(fl.body.places.find((p: any) => p.id === 'F02').calls.sort(), ['cushion', 'dogbowl', 'fan', 'wifi']);
+  assert.equal((await h.req('POST', '/api/staff/calls/answer', { cookie: owner, body: { place: 'F02' } })).body.answered, 4);
+  // Wi-Fi: not on the public menu, only for a table's code, and only once the owner sets it
+  assert.equal((await h.req('GET', `/api/place?t=${encodeURIComponent(code('F02'))}`)).body.wifi, null);
+  assert.equal((await h.req('PATCH', '/api/staff/settings', { cookie: owner, body: { wifiName: 'TOCB-Guest', wifiPass: 'grow-the-pie' } })).status, 200);
+  assert.deepEqual((await h.req('GET', `/api/place?t=${encodeURIComponent(code('F02'))}`)).body.wifi, { name: 'TOCB-Guest', pass: 'grow-the-pie' });
+  assert.doesNotMatch(JSON.stringify((await h.req('GET', '/api/menu')).body), /grow-the-pie/);
+  // keep my table
+  const a = await h.req('POST', '/api/away', { body: { t: code('G09'), minutes: 30 } });
+  assert.equal(a.status, 200); assert.ok(Date.parse(a.body.awayUntil) > Date.now() + 29 * 60000);
+  assert.equal((await h.req('GET', '/api/staff/floor', { cookie: owner })).body.places.find((p: any) => p.id === 'G09').awayUntil, a.body.awayUntil);
+  assert.equal((await h.req('POST', '/api/away', { body: { t: code('G09'), minutes: 45 } })).status, 400);
+  assert.equal((await h.req('POST', '/api/away', { body: { t: code('G09'), minutes: 0 } })).body.awayUntil, null);
+  assert.equal((await h.req('GET', '/api/staff/floor', { cookie: owner })).body.places.find((p: any) => p.id === 'G09').awayUntil, null);
+});
+
+test("something's wrong: reaches the manager at once, needs a resolution to close, and is logged", async () => {
+  assert.equal((await h.req('POST', '/api/calls', { body: { t: code('G10'), kind: 'issue' } })).status, 400);          // a topic is needed
+  const r = await h.req('POST', '/api/calls', { body: { t: code('G10'), kind: 'issue', topic: 'food', note: 'Soup is cold' } });
+  assert.equal(r.status, 200);
+  const al = (await h.req('GET', '/api/staff/floor', { cookie: owner })).body.alerts.find((x: any) => x.kind === 'issue');
+  assert.ok(al, 'alert at once, not after two minutes'); assert.match(al.message, /Ground 10: something's wrong \(food\): "Soup is cold"/);
+  assert.equal((await h.req('POST', '/api/staff/calls/answer', { cookie: owner, body: { place: 'G10', kind: 'issue' } })).status, 400);
+  assert.equal((await h.req('POST', '/api/staff/calls/answer', { cookie: owner, body: { place: 'G10' } })).body.answered, 0);   // a plain "answer all" does not close it
+  assert.equal((await h.req('POST', '/api/staff/calls/answer', { cookie: owner, body: { place: 'G10', kind: 'issue', resolution: 'Soup reheated, apologised' } })).body.answered, 1);
+  const log = (await h.req('GET', '/api/staff/issues', { cookie: owner })).body.issues[0];
+  assert.equal(log.label, 'Ground 10'); assert.equal(log.topic, 'food'); assert.equal(log.resolution, 'Soup reheated, apologised'); assert.ok(log.done_at);
+});

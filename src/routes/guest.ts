@@ -7,6 +7,7 @@ import type { OrderView } from '../orders.ts';
 import { verifyPlaceToken } from '../qr.ts';
 import { Limiter } from '../limits.ts';
 import { announce, changes } from '../events.ts';
+import { CALL_KINDS, ISSUE_TOPICS } from '../floor.ts';
 import type { App } from '../app.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -55,8 +56,16 @@ export async function guestRoutes(app0: FastifyInstance): Promise<void> {
 
   app.get('/api/place', async (req) => {
     const p = await placeFromToken((req.query as Record<string, unknown>).t);
-    const calls = await app.db.query<{ kind: string }>('select kind from call where place_id = $1 and done_at is null', [p.id]);
-    return { place: p, openCalls: calls.rows.map((c) => c.kind) };
+    const [calls, st, wifi] = await Promise.all([
+      app.db.query<{ kind: string }>('select kind from call where place_id = $1 and done_at is null', [p.id]),
+      app.db.query<{ away_until: Date | null }>('select away_until from place_state where place_id = $1', [p.id]),
+      app.db.query<{ key: string; value: unknown }>("select key, value from setting where key in ('wifiName', 'wifiPass')"),
+    ]);
+    const w = new Map(wifi.rows.map((r) => [r.key, String(r.value ?? '')]));
+    const away = st.rows[0]?.away_until;
+    // the Wi-Fi details are only given to someone holding a table's code, never on the public menu
+    return { place: p, openCalls: calls.rows.map((c) => c.kind), wifi: w.get('wifiName') ? { name: w.get('wifiName'), pass: w.get('wifiPass') ?? '' } : null,
+      awayUntil: away && away.getTime() > Date.now() ? away.toISOString() : null };
   });
 
   // The guest opened the page at this table: staff see it as "browsing" for a few minutes.
@@ -74,10 +83,29 @@ export async function guestRoutes(app0: FastifyInstance): Promise<void> {
     if (!orderLimit.allow('c:' + req.ip)) throw new HttpError(429, 'slow_down', 'Please wait a moment before asking again.');
     const p = await placeFromToken(b.t);
     const kind = b.kind === undefined ? 'waiter' : b.kind;
-    if (typeof kind !== 'string' || !['waiter', 'water', 'napkins', 'bill'].includes(kind)) throw bad('invalid', 'kind must be waiter, water, napkins or bill');
-    const r = await app.db.query('insert into call (place_id, kind) values ($1, $2) on conflict (place_id, kind) where done_at is null do nothing returning id', [p.id, kind]);
+    if (typeof kind !== 'string' || !CALL_KINDS.includes(kind)) throw bad('invalid', `kind must be one of ${CALL_KINDS.join(', ')}`);
+    // "something's wrong" carries a topic and the guest's own words, for the manager only
+    let topic: string | null = null, note = '';
+    if (kind === 'issue') {
+      if (typeof b.topic !== 'string' || !(ISSUE_TOPICS as readonly string[]).includes(b.topic)) throw bad('invalid', `topic must be one of ${ISSUE_TOPICS.join(', ')}`);
+      topic = b.topic; note = b.note === undefined ? '' : str(b.note, 'note', 0, 300).trim();
+    } else if (b.topic !== undefined || b.note !== undefined) throw bad('invalid', 'Only a "something\'s wrong" call takes a topic and a note');
+    const r = await app.db.query('insert into call (place_id, kind, topic, note) values ($1, $2, $3, $4) on conflict (place_id, kind) where done_at is null do nothing returning id', [p.id, kind, topic, note]);
     if (r.rowCount) announce('floor');
     return { ok: true, already: !r.rowCount };
+  });
+
+  // "Keep my table": the guest steps out and is back in 15, 30 or 60 minutes (0 = I'm back). Staff see "back by".
+  app.post('/api/away', async (req) => {
+    const b = obj(req.body);
+    if (!orderLimit.allow('a:' + req.ip)) throw new HttpError(429, 'slow_down', 'Please wait a moment.');
+    const p = await placeFromToken(b.t);
+    if (p.kind !== 'table') throw bad('invalid', 'Only a table can be kept');
+    if (![0, 15, 30, 60].includes(b.minutes as number)) throw bad('invalid', 'minutes must be 0, 15, 30 or 60');
+    const until = b.minutes ? new Date(Date.now() + (b.minutes as number) * 60000) : null;
+    await app.db.query('insert into place_state (place_id, away_until) values ($1, $2) on conflict (place_id) do update set away_until = $2', [p.id, until]);
+    announce('floor');
+    return { ok: true, awayUntil: until ? until.toISOString() : null };
   });
 
   app.post('/api/quote', async (req) => {

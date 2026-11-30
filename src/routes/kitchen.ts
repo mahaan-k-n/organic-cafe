@@ -50,11 +50,21 @@ export async function kitchenRoutes(app0: FastifyInstance): Promise<void> {
     return f;
   });
 
+  // The owner's log of guests' "something's wrong" reports and what was done, newest first.
+  app.get('/api/staff/issues', { onRequest: need('owner', 'billing') }, async () => {
+    const r = await app.db.query(`select c.id, c.place_id place, p.label, c.topic, c.note, c.created_at at, c.done_at, c.resolution, s.name "by"
+      from call c join place p on p.id = c.place_id left join staff_user s on s.id = c.done_by where c.kind = 'issue' order by c.created_at desc limit 200`);
+    return { issues: r.rows };
+  });
+
   app.post('/api/staff/calls/answer', { onRequest: need(...STAFF) }, async (req) => {
     const b = obj(req.body);
     const place = str(b.place, 'place', 1, 16);
     const kind = b.kind === undefined ? null : str(b.kind, 'kind', 3, 10);
-    const r = await app.db.query('update call set done_at = now(), done_by = $3 where place_id = $1 and done_at is null and ($2::text is null or kind = $2) returning id', [place, kind, req.user!.id]);
+    // closing a "something's wrong" records what was done about it (remade, refunded, fixed)
+    const resolution = b.resolution === undefined ? null : str(b.resolution, 'resolution', 2, 300).trim();
+    if (kind === 'issue' && !resolution) throw bad('invalid', 'Say what was done about it');
+    const r = await app.db.query('update call set done_at = now(), done_by = $3, resolution = case when kind = \'issue\' then $4 else resolution end where place_id = $1 and done_at is null and ($2::text is null or kind = $2) and (kind <> \'issue\' or $4::text is not null) returning id', [place, kind, req.user!.id, resolution]);
     if (r.rowCount) announce('floor');
     return { answered: r.rowCount };
   });

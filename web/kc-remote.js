@@ -133,7 +133,9 @@
       d.orders = list; d.v = 1;
       d.soldOut = {}; if (menu) menu.items.forEach((i) => { if (i.soldOut) d.soldOut[i.id] = i.backAt || 'Sold out'; });
       d.places = {}; (S.floorv.places || []).forEach((p) => { const t = ms(p.since); d.places[p.id] = { clearing: p.state === 'clearing' ? t : 0, scanAt: p.state === 'browsing' ? t : 0 }; });
-      d.calls = [];
+      // open calls per place (the Kaadu adapter left these empty, so staff only saw a call once its alert fired)
+      d.calls = []; (S.floorv.places || []).forEach((p) => (p.callList || []).forEach((c) => d.calls.push({ place: p.id, kind: c.kind, at: ms(c.at), topic: c.topic, note: c.note || '', done: false })));
+      d.away = {}; (S.floorv.places || []).forEach((p) => { if (p.awayUntil) d.away[p.id] = ms(p.awayUntil); });
       d.supply = {}; S.supplyv.forEach((s) => { d.supply[s.id] = { stock: s.stock, batch: s.batch, made: 0, shelf: s.daysLeft == null ? 999 : s.daysLeft }; });
       d.bills = bills ? bills.bills.map(mapBill) : d.bills || [];
       d.reviews = (S.reviews.reviews || []).map((r) => ({ id: 'r' + r.orderId, orderId: r.orderId, token: r.token, place: r.place, stars: r.stars, text: r.text || '', at: ms(r.at) }));
@@ -187,7 +189,11 @@
   KC.back = (id) => act('POST', `/api/staff/orders/${idOf(id)}/back`, {}).then(then);
   KC.assign = (id, place) => act('POST', `/api/staff/orders/${idOf(id)}/assign`, { place }).then(then);
   KC.cleared = (p) => act('POST', `/api/staff/places/${encodeURIComponent(p)}/cleared`, {}).then(then);
-  KC.answerCall = (p, kind) => act('POST', '/api/staff/calls/answer', kind ? { place: p, kind } : { place: p }).then(then);
+  KC.answerCall = (p, kind, resolution) => act('POST', '/api/staff/calls/answer', Object.assign(kind ? { place: p, kind } : { place: p }, resolution ? { resolution } : {})).then(then);
+  // one-tap answers for a guest's "something's wrong"; the choice is recorded with the report
+  KC.ISSUE_FIXES = ['Remade the dish', 'Refunded', 'Fixed it', 'Apologised and comped'];
+  KC.issueHTML = (p, msg) => `<div class="issue-box" role="group" aria-label="Something's wrong"><b>Something's wrong</b><span>${msg}</span><span class="fixes">${KC.ISSUE_FIXES.map((f) => `<button class="btn" type="button" data-act="resolve" data-p="${p}" data-r="${f}">${f}</button>`).join('')}</span></div>`;
+  KC.awayText = (p) => { const u = (KC.db().away || {})[p]; return u && u > Date.now() ? 'Stepped out, back by ' + new Date(u).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''; };
   KC.setSold = (id, text) => act('PATCH', `/api/staff/menu/${encodeURIComponent(id)}`, { soldOut: !!text }).then(then);
   KC.setting = (k, v) => {
     if (k === 'speed') return Promise.resolve();         // demo-only control: real time is the only time
@@ -316,7 +322,9 @@
     });
   }
   async function pullGuest() {
-    const [menu, rush, notice] = await Promise.all([api('GET', '/api/menu').catch(() => null), api('GET', '/api/rush').catch(() => null), Promise.resolve(null)]);
+    const [menu, rush, notice, place] = await Promise.all([api('GET', '/api/menu').catch(() => null), api('GET', '/api/rush').catch(() => null), Promise.resolve(null),
+      R.token ? api('GET', '/api/place?t=' + encodeURIComponent(R.token)).catch(() => null) : Promise.resolve(null)]);
+    if (place) G.place = place;               // Wi-Fi details, open calls and "stepped out" for this table
     if (menu) syncMenu(menu);
     if (rush) { G.rush = rush; if (rush.backlog) G.backlog = rush.backlog; }
     if (notice) G.notice = notice.notice;
@@ -345,6 +353,10 @@
     };
     KC.scan = () => act('POST', '/api/scan', { t: R.token });
     KC.callWaiter = (p, kind) => act('POST', '/api/calls', { t: R.token, kind: kind || 'waiter' });
+    // TOCB stay mode: this table's Wi-Fi and "stepped out" state, a private "something's wrong", and keeping the table
+    KC.placeInfo = () => G.place || null;
+    KC.reportIssue = (topic, note) => act('POST', '/api/calls', { t: R.token, kind: 'issue', topic, note: note || '' });
+    KC.stepOut = async (minutes) => { const r = await act('POST', '/api/away', { t: R.token, minutes }); if (r.ok) { G.place = Object.assign({}, G.place, { awayUntil: r.awayUntil }); KC.tx(() => {}); } return r; };
     KC.setting = () => Promise.resolve();
     KC.advance = KC.assign = KC.settle = KC.pay = () => Promise.resolve({ ok: false });
     KC.rewardState = (phone) => {

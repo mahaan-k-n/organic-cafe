@@ -505,6 +505,19 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 .dcount { margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
 .drow { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
 .btn-ghost { background: transparent; border: 1.5px solid #CFDCC3; border-radius: 12px; min-height: 44px; padding: 0 18px; font-weight: 600; color: var(--muted); }
+/* TOCB stay mode and "tell the manager" */
+.stay { background: var(--forest); color: #FFF8E4; border-radius: 18px; padding: 14px 16px; margin: 4px 0 16px; box-shadow: 0 8px 22px rgba(31,58,43,.18); }
+.stay-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.stay-k { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: #C9D8BE; display: block; }
+.stay-v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+.stay-s { font-size: 13px; font-weight: 500; color: #C9D8BE; }
+.stay-away { background: var(--turmeric); color: #1F2A22; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 12px; white-space: nowrap; }
+.stay-acts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.stay-b { min-height: 40px; border-radius: 20px; border: 1.5px solid rgba(255,248,228,.35); background: rgba(255,248,228,.08); color: #FFF8E4; padding: 0 14px; font-weight: 600; font-size: 14px; }
+.issue-link { display: block; width: 100%; margin-top: 14px; min-height: 44px; border-radius: 12px; border: 1.5px dashed #D9A59A; background: #FBEFEC; color: #8A2E22; font-weight: 600; }
+.issue-note { width: 100%; border-radius: 12px; border: 1.5px solid #CFDCC3; padding: 10px 12px; font: inherit; resize: vertical; background: var(--card); }
+.wifi-card { display: grid; gap: 12px; background: var(--card); border: 1.5px solid #CFDCC3; border-radius: 14px; padding: 14px; margin-top: 10px; }
+.wifi-card b { font-size: 18px; }
 </style>
 </head>
 <body>
@@ -936,7 +949,7 @@ function renderChips() {
   $('#chips').innerHTML = all.map(([k, l]) => `<button class="chip press" type="button" data-action="cat" data-cat="${k}" aria-pressed="${state.cat === k}">${l}</button>`).join('');
 }
 let menuSig = '';
-const menuSigOf = v => v.items.concat(v.combos).map(m => m.id + (isSold(m) ? 'x' : '')).join();
+const menuSigOf = v => v.items.concat(v.combos).map(m => m.id + (isSold(m) ? 'x' : '')).join() + '|' + staySig();
 function visibleItems() {
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   const hay = m => (m.name + ' ' + (m.kn || '') + ' ' + m.desc + ' ' + CATS[m.cat]).toLowerCase();
@@ -970,6 +983,7 @@ function renderMenu(animate = true) {
   else if (state.showAll) state.showAll = false;
   const bRow = !state.q && !state.budget ? buildRow(state.cat) : '';
   if (!n && !bRow) { list.innerHTML = html + (searched && !hidden ? `<p class="empty">No dish matches “${state.q.replace(/[<>&"]/g, '')}”.<br><button type="button" class="linkish" data-action="clearq">Clear search</button></p>` : state.budget ? '<p class="empty">Nothing fits that time right now. Try a longer stop or takeaway.</p>' : '<p class="empty">Nothing here right now.</p>'); return; }
+  if (state.cat === 'all' && !state.q && !state.budget) html += stayCardHTML();
   html += bRow;
   html += comboRow(combos);
   let i = 0;
@@ -1142,12 +1156,70 @@ function detailHTML(it) {
     ${sold ? `<button class="btn" type="button" aria-disabled="true">${t('Sold out')}</button>` : `<button class="btn pri" type="button" data-action="sheetadd" data-id="${it.id}">${t('Add to order')}</button>`}</div>
     <p class="sheet-note" role="status" id="sheet-count">${n ? t('{n} in your order', { n }) : ''}</p>`;
 }
-const REQS = [['waiter', 'Call a waiter'], ['water', 'Water'], ['napkins', 'Napkins'], ['bill', 'The bill']];
+const REQS_BASE = [['waiter', 'Call a waiter'], ['water', 'Water'], ['napkins', 'Napkins'], ['bill', 'The bill']];
+// TOCB: the upstairs floor seating gets cushions; everyone can ask for the fan, a bowl of water for their dog, or help with the Wi-Fi
+const reqsFor = p => REQS_BASE.concat([['fan', 'Fan or cooler']], /^F\d/.test(p) ? [['cushion', 'Extra cushion']] : [], [['dogbowl', 'Water for my dog'], ['wifi', 'Wi-Fi not working']]);
 function reqPlace() { const l = live(); return l && l.assignedTable ? l.assignedTable : PLACE; }
 function requestsHTML() {
   const p = reqPlace(), now = Date.now();
   return `<h2 id="sheet-title">${t('Need something?')}</h2><p class="sheet-note" style="margin-top:4px">${t("We'll come to {p}.", { p: pl(p) })}</p>
-    <div class="req-list">${REQS.map(([k, l]) => { const done = (state.reqUntil[p + k] || 0) > now; return `<button class="btn${k === 'waiter' ? ' wide' : ''}" type="button" data-action="req" data-k="${k}"${done ? ' aria-disabled="true"' : ''}${k === 'waiter' ? ' data-autofocus' : ''}>${done ? l + ' · asked' : l}</button>`; }).join('')}</div>
+    <div class="req-list">${reqsFor(p).map(([k, l]) => { const done = (state.reqUntil[p + k] || 0) > now; return `<button class="btn${k === 'waiter' ? ' wide' : ''}" type="button" data-action="req" data-k="${k}"${done ? ' aria-disabled="true"' : ''}${k === 'waiter' ? ' data-autofocus' : ''}>${done ? l + ' · asked' : l}</button>`; }).join('')}</div>
+    <button type="button" class="issue-link press" data-action="issue">${t("Something's not right? Tell the manager")}</button>
+    <div class="sheet-actions"><button class="btn" type="button" data-action="sheetclose">${t('Close')}</button></div>`;
+}
+// owner-entered text (Wi-Fi name and password) is escaped before it goes into the page
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// ───────────────────────── TELL US NOW (TOCB) ─────────────────────────
+// A private word with the manager during the visit, instead of a review afterwards.
+const ISSUE_TOPICS = [['food', 'The food'], ['service', 'The service'], ['comfort', 'Too hot, too loud, seating'], ['washroom', 'The washroom'], ['other', 'Something else']];
+let issueTopic = '';
+function issueHTML() {
+  return `<div data-issue-sheet><h2 id="sheet-title">${t('Tell the manager')}</h2><p class="item-desc">${t('This goes straight to the manager on the floor, not online. We would rather fix it now.')}</p>
+    <h3 class="dh">${t('What is it about?')}</h3><div class="dchips">${ISSUE_TOPICS.map(([k, n]) => `<button type="button" class="dchip press${issueTopic === k ? ' on' : ''}" data-action="itopic" data-k="${k}" aria-pressed="${issueTopic === k}">${t(n)}</button>`).join('')}</div>
+    <label class="dh" for="issue-note">${t('In a few words (optional)')}</label><textarea id="issue-note" class="issue-note" maxlength="300" rows="3" placeholder="${t('e.g. my soup is cold')}"></textarea>
+    <div class="drow"><button type="button" class="btn-ghost press" data-action="sheetclose">${t('Cancel')}</button><button type="button" class="btn-gold press" data-action="isend"${issueTopic ? '' : ' disabled'}>${t('Send to the manager')}</button></div></div>`;
+}
+async function sendIssue() {
+  const note = ($('#issue-note') || {}).value || '';
+  const r = await KC.reportIssue(issueTopic, note.trim().slice(0, 300));
+  closeSheet(); issueTopic = '';
+  toast(r.ok ? (r.already ? 'The manager already has your note and is on the way.' : 'The manager has it and is coming to you.') : "Couldn't send. Please tell anyone at the counter.");
+}
+
+// ───────────────────────── STAY MODE (TOCB) ─────────────────────────
+// For guests who stay for hours: what they have ordered so far, "same again", the Wi-Fi, and keeping the table while they step out.
+const myOpen = () => (KC.db().orders || []).filter(o => (o.assignedTable || o.place) === PLACE && !['paid', 'cancelled'].includes(o.status));
+const tabTotal = () => myOpen().reduce((s, o) => s + o.items.reduce((a, i) => a + (i.price || 0) * i.qty, 0), 0);
+const awayUntil = () => { const i = KC.placeInfo && KC.placeInfo(); const u = i && i.awayUntil ? Date.parse(i.awayUntil) : 0; return u > Date.now() ? u : 0; };
+const staySig = () => [myOpen().length, tabTotal(), awayUntil(), !!(KC.placeInfo && KC.placeInfo() && KC.placeInfo().wifi)].join(':');
+const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function stayCardHTML() {
+  if (KIND !== 'table') return '';
+  const info = (KC.placeInfo && KC.placeInfo()) || {}, open = myOpen(), last = open[open.length - 1], away = awayUntil();
+  if (!open.length && !info.wifi) return '';
+  return `<section class="stay" aria-label="${t('Your table')}"><div class="stay-top"><div><div class="stay-k">${t('Your table')} · ${pl(PLACE)}</div>
+      <div class="stay-v num">${open.length ? t('{p} so far', { p: inr(tabTotal()) }) + ` <span class="stay-s">· ${open.length} ${open.length === 1 ? t('order') : t('orders')}</span>` : t('Stay as long as you like')}</div></div>
+      ${away ? `<span class="stay-away">${t('Kept for you till {h}', { h: hhmm(away) })}</span>` : ''}</div>
+    <div class="stay-acts">${last ? `<button type="button" class="stay-b press" data-action="again" data-id="${last.id}">↻ ${t('Same again')}</button>` : ''}
+      ${info.wifi ? `<button type="button" class="stay-b press" data-action="wifi">${t('Wi-Fi')}</button>` : ''}
+      <button type="button" class="stay-b press" data-action="stepout">${away ? t("I'm back") : t('Stepping out')}</button></div></section>`;
+}
+function sameAgain(orderId) {
+  const o = myOpen().find(x => x.id === orderId); if (!o) return;
+  let n = 0; o.items.forEach(i => { const m = byId(i.id); if (m && !isSold(m)) { state.cart[i.id] = (state.cart[i.id] || 0) + i.qty; n += i.qty; } });
+  persistCart(); updateDock(); renderMenu(false);
+  toast(n ? t('Added {n} to your cart. Review it and place when ready.', { n }) : t('Those are not available right now.'));
+}
+function wifiHTML() {
+  const w = (KC.placeInfo() || {}).wifi || {};
+  return `<h2 id="sheet-title">${t('Wi-Fi')}</h2><div class="wifi-card"><div><span class="stay-k">${t('Network')}</span><b>${esc(w.name)}</b></div><div><span class="stay-k">${t('Password')}</span><b class="num">${esc(w.pass)}</b></div>
+    <button type="button" class="btn-gold press" data-action="wcopy" data-autofocus>${t('Copy password')}</button></div>
+    <button type="button" class="issue-link press" data-action="req" data-k="wifi">${t('Not working? Tell the staff')}</button>
+    <div class="sheet-actions"><button class="btn" type="button" data-action="sheetclose">${t('Close')}</button></div>`;
+}
+function stepOutHTML() {
+  return `<h2 id="sheet-title">${t('Stepping out?')}</h2><p class="item-desc">${t("We'll keep your table and your things. Staff will see when you're back.")}</p>
+    <div class="dchips">${[15, 30, 60].map(m => `<button type="button" class="dchip press" data-action="away" data-m="${m}">${t('{n} min', { n: m })}</button>`).join('')}</div>
     <div class="sheet-actions"><button class="btn" type="button" data-action="sheetclose">${t('Close')}</button></div>`;
 }
 function askFor(kind) {
@@ -1668,6 +1740,14 @@ document.addEventListener('click', async e => {
     case 'place': if (b.id === 'place-btn' && Date.now() < swipeSuppressUntil) break; placeOrder(); break;
     case 'requests': openRequests(); break;
     case 'req': askFor(b.dataset.k); break;
+    case 'issue': issueTopic = ''; openSheet(issueHTML(), b); break;
+    case 'itopic': { const note = ($('#issue-note') || {}).value || ''; issueTopic = b.dataset.k; $('#sheet-card').innerHTML = issueHTML(); $('#issue-note').value = note; break; }
+    case 'isend': sendIssue(); break;
+    case 'again': sameAgain(b.dataset.id); break;
+    case 'wifi': openSheet(wifiHTML(), b); break;
+    case 'wcopy': { const w = (KC.placeInfo() || {}).wifi; if (w && navigator.clipboard) navigator.clipboard.writeText(w.pass).catch(() => {}); toast(t('Password copied')); break; }
+    case 'stepout': if (awayUntil()) { KC.stepOut(0).then(() => { renderMenu(false); toast(t('Welcome back!')); }); } else openSheet(stepOutHTML(), b); break;
+    case 'away': { const m = +b.dataset.m; KC.stepOut(m).then(r => { closeSheet(); renderMenu(false); toast(r.ok ? t('Your table is kept till {h}.', { h: hhmm(r.awayUntil ? Date.parse(r.awayUntil) : Date.now() + m * 60000) }) : t("Couldn't reach the café. Tell the staff on your way out.")); }); break; }
     case 'detail': openSheet(detailHTML(byId(id)), b); break;
     case 'sheetclose': closeSheet(); break;
     case 'sheetadd': { addItem(id); const c = $('#sheet-count'); if (c) c.textContent = t('{n} in your order', { n: state.cart[id] }); break; }

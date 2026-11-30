@@ -119,6 +119,12 @@ th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color:
 .low td { background: #FFF8F7; }
 .stars-t { color: #8A5A00; font-weight: 700; letter-spacing: 1px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* TOCB: a guest's "something's wrong" and "stepped out" */
+.issue-box { display: grid; gap: 6px; border: 2px solid #E36A5A; background: rgba(227,106,90,.12); border-radius: 12px; padding: 10px 12px; }
+.issue-box b { color: #FF8C7C; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+.issue-box .fixes { display: flex; flex-wrap: wrap; gap: 6px; }
+.alert.issue { display: block; }
+.away-note { font-size: 13px; font-weight: 600; color: #F6D27A; }
 </style>
 </head>
 <body>
@@ -207,8 +213,10 @@ function floorHTML() {
     if (st.s === 'dining' || (p[0] === 'T' && st.s === 'dining')) acts += `<button class="btn pri" type="button" data-act="pay" data-p="${p}" data-fk="pay${p}">Bill paid</button>`;
     if (st.s === 'clearing') acts += `<button class="btn pri" type="button" data-act="clear" data-p="${p}" data-fk="clr${p}">Table cleared</button>`;
     const calls = (d.calls || []).filter(c => c.place === p && !c.done), call = calls[0];
-    calls.forEach(c => { const k = c.kind || 'waiter'; acts += `<button class="btn" type="button" data-act="call" data-p="${p}" data-ck="${k}" data-fk="call${p}${k}"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg> ${KC.CALL_KINDS[k][0].toUpperCase() + KC.CALL_KINDS[k].slice(1)}: done</button>`; });
-    if (calls.length) lines = `<div class="asks"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Asked for ${calls.map(c => KC.CALL_KINDS[c.kind || 'waiter']).join(', ')}</div>` + lines;
+    calls.filter(c => c.kind === 'issue').forEach(c => { lines = KC.issueHTML(p, `${esc(c.topic)}${c.note ? ': "' + esc(c.note) + '"' : ''}`) + lines; });
+    if (KC.awayText(p)) lines += `<div class="away-note">${KC.awayText(p)}</div>`;
+    calls.filter(c => c.kind !== 'issue').forEach(c => { const k = c.kind || 'waiter'; acts += `<button class="btn" type="button" data-act="call" data-p="${p}" data-ck="${k}" data-fk="call${p}${k}"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg> ${KC.CALL_KINDS[k][0].toUpperCase() + KC.CALL_KINDS[k].slice(1)}: done</button>`; });
+    if (calls.some(c => c.kind !== 'issue')) lines = `<div class="asks"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Asked for ${calls.filter(c => c.kind !== 'issue').map(c => KC.CALL_KINDS[c.kind || 'waiter']).join(', ')}</div>` + lines;
     orders.filter(o => o.phone && KC.rewardState(o.phone).available > 0).slice(0, 1).forEach(o => { lines += `<div class="reward-note">Free ${KC.REWARD_ITEM} owed to this guest</div>`; acts += `<button class="btn gold" type="button" data-act="redeem" data-phone="${o.phone}" data-fk="rw${p}">Give free ${KC.REWARD_ITEM}</button>`; });
     const timer = st.since ? `${Math.floor(KC.elapsed(st.since))} min` : '';
     return `<article class="place s-${st.s}" aria-label="${KC.label(p)}: ${STATE_TXT[st.s]}"><div class="place-top"><h3 class="place-name">${KC.label(p)}</h3><span class="pill p-${st.s}">${STATE_TXT[st.s]}</span></div>
@@ -333,7 +341,7 @@ function chrome() {
   const al = KC.alerts(), box = $('#alerts');
   const sig = al.map(a => a.k + a.mins).join();
   if (box.dataset.sig !== sig) { box.dataset.sig = sig;
-    box.innerHTML = al.length ? al.map(a => { const lab = { unacked: 'Start cooking', unserved: 'Serve', call: 'Answered', clearing: 'Table cleared' }[a.kind]; return `<div class="alert" role="group"><span>${esc(a.msg)}<span class="when num">${a.mins} min</span></span><button type="button" data-act="alert" data-kind="${a.kind}" data-ck="${a.ck || ""}" data-k="${a.k}" data-p="${a.place}" data-fk="al${a.k}">${lab}</button></div>`; }).join('') : '<p class="calm">All quiet. Nobody has been waiting too long.</p>';
+    box.innerHTML = al.length ? al.map(a => { if (a.kind === 'issue') return `<div class="alert issue" role="group">${KC.issueHTML(a.place, esc(a.msg))}<span class="when num">${a.mins} min</span></div>`; const lab = { unacked: 'Start cooking', unserved: 'Serve', call: 'Answered', clearing: 'Table cleared' }[a.kind]; return `<div class="alert" role="group"><span>${esc(a.msg)}<span class="when num">${a.mins} min</span></span><button type="button" data-act="alert" data-kind="${a.kind}" data-ck="${a.ck || ""}" data-k="${a.k}" data-p="${a.place}" data-fk="al${a.k}">${lab}</button></div>`; }).join('') : '<p class="calm">All quiet. Nobody has been waiting too long.</p>';
   }
 }
 document.addEventListener('click', e => {
@@ -344,6 +352,7 @@ document.addEventListener('click', e => {
   else if (a === 'pay') KC.pay(p);
   else if (a === 'clear') KC.cleared(p);
   else if (a === 'call') KC.answerCall(p, b.dataset.ck);
+  else if (a === 'resolve') KC.answerCall(p, 'issue', b.dataset.r);
   else if (a === 'stn') { stn = b.dataset.v; render.last = null; render(); }
   else if (a === 'redeem') { KC.redeemReward(b.dataset.phone); }
   else if (a === 'sold') KC.setSold(id, KC.db().soldOut[id] ? '' : 'Sold out');

@@ -261,6 +261,12 @@ dialog::backdrop { background: rgba(17,26,20,.6); }
 @media print { body > *:not(dialog) { display: none !important; } dialog { position: static; box-shadow: none; max-width: none; } .noprint { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .emb .toplink { display: none !important; }
+/* TOCB: a guest's "something's wrong" and "stepped out" */
+.issue-box { display: grid; gap: 6px; border: 2px solid #E36A5A; background: rgba(227,106,90,.12); border-radius: 12px; padding: 10px 12px; }
+.issue-box b { color: #FF8C7C; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+.issue-box .fixes { display: flex; flex-wrap: wrap; gap: 6px; }
+.alert.issue { display: block; }
+.away-note { font-size: 13px; font-weight: 600; color: #F6D27A; }
 </style><script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('emb');</script>
 </head><body>
 <header class="top on-dark"><h1 class="brand">Organic <span>Café &amp; Bakehouse</span><small>Counter · owner · cashier</small></h1>
@@ -484,7 +490,8 @@ function sideHTML() {
   const p = sel, d = KC.db(), st = KC.placeState(p), orders = d.orders.filter(o => (o.assignedTable || o.place) === p && o.status !== 'paid');
   const calls = d.calls.filter(c => c.place === p && !c.done);
   let h = peekHTML(p, st, orders) + `<div class="card"><h2 class="sr-only">${KC.label(p)}: orders, requests and bill</h2>`;
-  h += calls.map(c => { const k = c.kind || 'waiter'; return `<div class="asks"><span>Asked for ${KC.CALL_KINDS[k]}</span><button class="btn" type="button" data-act="call" data-p="${p}" data-ck="${k}" data-fk="c${k}">Done</button></div>`; }).join('');
+  if (KC.awayText(p)) h += `<div class="away-note">${KC.awayText(p)}</div>`;
+  h += calls.map(c => { const k = c.kind || 'waiter'; if (k === 'issue') return KC.issueHTML(p, `${esc(c.topic)}${c.note ? ': "' + esc(c.note) + '"' : ''}`); return `<div class="asks"><span>Asked for ${KC.CALL_KINDS[k]}</span><button class="btn" type="button" data-act="call" data-p="${p}" data-ck="${k}" data-fk="c${k}">Done</button></div>`; }).join('');
   h += orders.length ? orders.map(o => { const [l, c] = STAT_PILL[o.status]; const a = o.status === 'new' ? 'Start cooking' : o.status === 'cooking' ? 'Mark ready' : o.status === 'ready' ? (isTake(o) ? 'Hand over' : 'Serve') : '';
     return `<div class="ord"><span><b>#${o.token}</b> ${itemsText(o)}${o.car ? `<br><span class="dim">Car: ${esc(o.car)}</span>` : ''}${o.note ? `<br><span class="dim">Note: ${esc(o.note)}</span>` : ''}</span><span style="display:flex;gap:6px;align-items:center"><span class="pill ${c}">${l}</span>${a ? `<button class="btn" type="button" data-act="adv" data-id="${o.id}" data-fk="o${o.id}">${a}</button>` : ''}</span></div>`; }).join('') : '<p class="empty">No open orders here.</p>';
   const bayDine = orders.find(o => o.kind === 'bay' && o.mode === 'dine' && !o.assignedTable && o.status !== 'served');
@@ -715,7 +722,7 @@ function chrome() {
   $$('[data-act=speed]').forEach(b => b.setAttribute('aria-pressed', String(parseInt(b.dataset.v, 10) === d.settings.speed)));
   const al = KC.alerts(), box = $('#alerts'), sig = al.map(a => a.k + a.mins).join();
   if (box.dataset.sig !== sig) { box.dataset.sig = sig;
-    box.innerHTML = al.length ? al.map(a => { const lab = { unacked: 'Start cooking', unserved: 'Serve', call: 'Answered', clearing: 'Table cleared' }[a.kind]; return `<div class="alert" role="group"><span>${esc(a.msg)}<span class="when num">${a.mins} min</span></span><button type="button" data-act="alert" data-kind="${a.kind}" data-ck="${a.ck || ''}" data-k="${a.k}" data-p="${a.place}" data-fk="al${a.k}">${lab}</button></div>`; }).join('') : '<p class="calm">All quiet. Nobody has been waiting too long.</p>'; }
+    box.innerHTML = al.length ? al.map(a => { if (a.kind === 'issue') return `<div class="alert issue" role="group">${KC.issueHTML(a.place, esc(a.msg))}<span class="when num">${a.mins} min</span></div>`; const lab = { unacked: 'Start cooking', unserved: 'Serve', call: 'Answered', clearing: 'Table cleared' }[a.kind]; return `<div class="alert" role="group"><span>${esc(a.msg)}<span class="when num">${a.mins} min</span></span><button type="button" data-act="alert" data-kind="${a.kind}" data-ck="${a.ck || ''}" data-k="${a.k}" data-p="${a.place}" data-fk="al${a.k}">${lab}</button></div>`; }).join('') : '<p class="calm">All quiet. Nobody has been waiting too long.</p>'; }
 }
 function floorInput() { if (tab !== 'floor') return; patch('f-side', sideHTML(), ['#bill-totals', '#refwrap', '#settle-wrap']); }
 
@@ -730,6 +737,7 @@ document.addEventListener('click', async e => {
     case 'adv': KC.advance(id); break;
     case 'back': KC.back(id); break;
     case 'call': KC.answerCall(p, b.dataset.ck); break;
+    case 'resolve': KC.answerCall(p, 'issue', b.dataset.r); break;
     case 'clear': KC.cleared(p); break;
     case 'redeem': KC.redeemReward(b.dataset.phone); break;
     case 'settle': { const dc = dscOf(p), r = await KC.settle(p, { mode: S.pay[p] || 'cash', discount: { type: dc.type, value: dc.value }, ref: S.ref[p] || '' }); if (!r.ok) { toast(r.error); break; } delete S.disc[p]; delete S.ref[p]; delete S.pay[p]; toast(`Paid ${inr(r.bill.total)}. Bill ${r.bill.no}.`); openInvoice(r.bill, 'paid'); break; }
