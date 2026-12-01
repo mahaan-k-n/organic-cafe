@@ -65,7 +65,7 @@ function bMount(key) {
   bShown = null; bGet(key);
   $('#build-body').innerHTML = `<div class="bhead"><div class="bstage">${BSTAGE[key].svg()}</div><p class="thint" role="status" id="b-hint"></p></div>`
     + B.groups.map(g => `<fieldset class="bgrp"><legend>${t(g.label)}${g.many ? ` <span class="bnote">· ${t('up to {n}', { n: g.max })}</span>` : ''}</legend><div class="bchips">`
-      + g.opts.filter(bVegOk).map(x => `<button type="button" class="bchip press" data-action="bpick" data-g="${g.k}" data-k="${x.k}" aria-pressed="false">${x.veg === false ? vegHTML(x) : ''}<span>${bName(x)}</span>${x.p ? `<span class="bp num">${g.base ? '' : '+'}${inr(x.p)}</span>` : ''}</button>`).join('') + `</div></fieldset>`).join('');
+      + g.opts.filter(bVegOk).map(x => `<button type="button" class="bchip press" data-action="bpick" data-g="${g.k}" data-k="${x.k}" aria-pressed="false"${bFit(x).length ? ' data-nofit="1"' : ''}>${x.veg === false ? vegHTML(x) : ''}<span>${bName(x)}</span>${bFit(x).length ? `<span class="bnofit">${bFit(x).join(', ')}</span>` : ''}${x.p ? `<span class="bp num">${g.base ? '' : '+'}${inr(x.p)}</span>` : ''}</button>`).join('') + `</div></fieldset>`).join('');
   $('#b-add').innerHTML = `<span>${t('Add to cart')}</span><span class="num" id="b-amt"></span>`;
   $('#b-add').style.gap = '10px';
   bUpdate(key, null, true);
@@ -81,7 +81,8 @@ function bUpdate(key, changed, first) {
   });
   const svg = $('.bstage svg'); svg.setAttribute('aria-label', `${state.lang === 'kn' ? B.kn : B.name}: ${state.lang === 'kn' ? it.descKn : it.desc}`);
   BSTAGE[key].update(svg, sel, changed, first);
-  $('#b-hint').textContent = waitText(it);
+  const miss = bFitSummary(key), dOn = typeof dietOn === 'function' && dietOn();
+  $('#b-hint').innerHTML = esc(waitText(it)) + (dOn ? (miss.length ? `<span class="bfit no">${t('Not for your diet')}: ${esc(miss.join('; '))}</span>` : `<span class="bfit yes">✓ ${t('Fits your diet')}</span>`) : '');
   bTween($('#b-amt'), it.price);
   store.set('b_' + key, sel);
 }
@@ -466,4 +467,107 @@ Object.assign(B_MINI, {
   teapot: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 15 q-1 -5 5 -5 h8 q6 0 5 5 q1 11 -9 13 q-10 -2 -9 -13z" fill="#3552B5" stroke="#AEB8B1"/><path d="M26 15 q5 -1 6 -6" stroke="#B9C3BC" stroke-width="2" fill="none"/><circle cx="17" cy="8" r="2" fill="#E3E8E4"/></svg>',
   bowl: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#B88A5A"/><circle cx="17" cy="17" r="12" fill="#D6377A"/><path d="M8 12 l18 10" stroke="#C98F4A" stroke-width="3"/><circle cx="13" cy="20" r="2.6" fill="#FBEFB6"/><circle cx="21" cy="12" r="2.4" fill="#FBEFB6"/></svg>',
   eggs: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#E3E8E4" stroke="#B7BFB9"/><path d="M6 17 q0 -9 10 -9 q11 -1 12 8 q1 9 -10 10 q-12 1 -12 -9z" fill="#FFFFFF" stroke="#E6E2D6"/><circle cx="16" cy="16" r="5" fill="#F4B53A"/></svg>',
+});
+
+/* ───────── BOWLS (TOCB): Buddha bowl and breakfast bowl ───────── */
+// Diet passport inside a builder: options the guest's diet rules out are marked, and the hint says what the bowl contains.
+function bFit(x) {
+  const d = (typeof state !== 'undefined' && state.diet) || {}, al = x.al || [], no = [];
+  if ((d.vegan) && (x.vg === false || x.veg === false)) no.push(t('not vegan'));
+  else if (d.eggFree && x.veg === false) no.push(t('egg'));
+  if (!d.vegan && d.dairyFree && al.includes('dairy')) no.push(t('dairy'));
+  if (d.glutenFree && al.includes('gluten')) no.push(t('gluten'));
+  if (d.nutFree && al.includes('nuts')) no.push(t('nuts / sesame / soy'));
+  return no;
+}
+function bFitSummary(key) {
+  const B = bCfg(key), sel = bGet(key), no = new Set();
+  B.groups.forEach(g => [].concat(sel[g.k]).forEach(k => { const x = g.opts.find(o => o.k === k); if (x) bFit(x).forEach(n => no.add(bName(x) + ' (' + n + ')')); }));
+  return [...no];
+}
+
+const BU_BASE = { quinoa: ['#E9DCC0', '#D8C49A'], greens: ['#7FB069', '#5E9450'], millet: ['#F1D98A', '#DDBF62'], rice: ['#C9A97E', '#B08F66'] };
+const BU_ITEM = {   // each topping drawn as a little heap in its own wedge of the bowl
+  chickpea: (x, y) => [[0, 0], [9, 3], [-8, 5], [3, 10], [-3, -8], [8, -7]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="5" fill="#D9A55B" stroke="#B9822F"/>`).join(''),
+  tofu: (x, y) => [[0, 0], [14, 4], [-12, 6], [2, 14]].map(([a, b]) => `<rect x="${x + a - 7}" y="${y + b - 7}" width="14" height="14" rx="2" fill="#F5EBD0" stroke="#C9A44A"/><path d="M${x + a - 6} ${y + b} h12" stroke="#B9822F" stroke-width="1.5"/>`).join(''),
+  paneer: (x, y) => [[0, 0], [14, 4], [-12, 6], [2, 14]].map(([a, b]) => `<rect x="${x + a - 7}" y="${y + b - 7}" width="14" height="14" rx="2" fill="#FFF7E6" stroke="#E07B39" stroke-width="2"/>`).join(''),
+  falafel: (x, y) => [[0, 0], [16, 6], [-14, 8]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="9" fill="#8A5A2E" stroke="#6B4220"/><circle cx="${x + a - 3}" cy="${y + b - 3}" r="2" fill="#5E8A3F"/>`).join(''),
+  sprouts: (x, y) => [[0, 0], [8, 4], [-8, 6], [4, 11], [-4, -6], [10, -6]].map(([a, b]) => `<ellipse cx="${x + a}" cy="${y + b}" rx="4" ry="3" fill="#8DBF5A"/><path d="M${x + a} ${y + b} q5 4 8 -1" stroke="#F4F0D8" stroke-width="2" fill="none"/>`).join(''),
+  egg: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="15" ry="12" fill="#FFFFFF" stroke="#E6E2D6"/><circle cx="${x}" cy="${y}" r="7" fill="#F2B83E"/>`,
+  pumpkin: (x, y) => [[0, 0], [12, 5], [-12, 6], [2, 13]].map(([a, b]) => `<path d="M${x + a - 8} ${y + b} q8 -10 16 0 z" fill="#F08A24" stroke="#C96A10"/>`).join(''),
+  beet: (x, y) => [[0, 0], [11, 6], [-10, 7], [2, 13]].map(([a, b]) => `<rect x="${x + a - 5}" y="${y + b - 5}" width="10" height="10" rx="2" fill="#8E1F4A"/>`).join(''),
+  cucumber: (x, y) => [[0, 0], [13, 5], [-12, 6], [1, 13]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="7" fill="#CFE7B0" stroke="#4E8A3A" stroke-width="2"/>`).join(''),
+  tomato: (x, y) => [[0, 0], [12, 6], [-11, 6], [1, 13]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="6" fill="#E2453A"/><circle cx="${x + a + 2}" cy="${y + b - 2}" r="1.6" fill="#FFB3A8"/>`).join(''),
+  carrot: (x, y) => `<path d="M${x - 16} ${y} q8 -12 16 0 t16 0" fill="none" stroke="#F08A24" stroke-width="5" stroke-linecap="round"/><path d="M${x - 14} ${y + 10} q8 -10 16 0 t14 0" fill="none" stroke="#F6A54A" stroke-width="5" stroke-linecap="round"/>`,
+  avocado: (x, y) => [[0, 0], [12, 6]].map(([a, b]) => `<path d="M${x + a - 6} ${y + b - 10} q14 4 10 18 q-10 4 -14 -6 z" fill="#B9D77A" stroke="#4E6B2A" stroke-width="2"/>`).join(''),
+  corn: (x, y) => [[0, 0], [7, 3], [-7, 4], [3, 9], [-3, -6], [9, -5], [-9, -3]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="3.4" fill="#F6CF3A"/>`).join(''),
+  broccoli: (x, y) => [[0, 0], [15, 6], [-13, 7]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b - 3}" r="7" fill="#3F7A3A"/><circle cx="${x + a - 5}" cy="${y + b}" r="5" fill="#4E8A3A"/><circle cx="${x + a + 5}" cy="${y + b}" r="5" fill="#4E8A3A"/>`).join(''),
+  cabbage: (x, y) => `<path d="M${x - 16} ${y} q16 -12 32 0 M${x - 14} ${y + 7} q14 -10 28 0 M${x - 12} ${y + 14} q12 -8 24 0" fill="none" stroke="#7B3F8E" stroke-width="3.5" stroke-linecap="round"/>`,
+};
+const BU_DRESS = { tahini: '#EADBB8', herb: '#C6D98A', peanut: '#C98F4A', miso: '#D9A55B', hummus: '#E8D2A6', curd: '#F7F4EC' };
+BSTAGE.buddha = {
+  svg: () => `<svg viewBox="0 0 320 250" role="img" aria-label="" style="overflow:visible">
+  <ellipse cx="160" cy="132" rx="148" ry="104" fill="#2F4A3A"/><ellipse cx="160" cy="126" rx="142" ry="98" fill="#E9E3D2"/><ellipse cx="160" cy="124" rx="126" ry="84" fill="#F7F3E8"/>
+  <ellipse id="bu-base" cx="160" cy="126" rx="116" ry="76" fill="#E9DCC0" style="transition:fill .7s ease"/><g id="bu-grain"></g>
+  <g id="bu-items"></g><g id="bu-dress"></g><g id="bu-crunch"></g></svg>`,
+  update(svg, sel, changed, first) {
+    const $s = id => svg.querySelector('#' + id), [c1, c2] = BU_BASE[sel.base] || BU_BASE.quinoa;
+    $s('bu-base').setAttribute('fill', c1);
+    if (first || changed === 'base') {
+      let g = ''; for (let i = 0; i < 70; i++) { const a = i * 2.39996, r = Math.sqrt(i / 70) * 70; g += sel.base === 'greens' ? `<path d="M${160 + Math.cos(a) * r * 1.5} ${126 + Math.sin(a) * r} q6 -8 12 0 q-6 6 -12 0z" fill="${i % 2 ? c2 : '#9CC67E'}"/>` : `<circle cx="${(160 + Math.cos(a) * r * 1.5).toFixed(1)}" cy="${(126 + Math.sin(a) * r).toFixed(1)}" r="${sel.base === 'rice' ? 2.4 : 1.8}" fill="${c2}"/>`; }
+      $s('bu-grain').innerHTML = g;
+    }
+    if (first || changed === 'pro' || changed === 'veg') {
+      const picks = sel.pro.concat(sel.veg), host = $s('bu-items'); host.innerHTML = '';
+      picks.forEach((k, i) => {   // wedges around the bowl, Buddha-bowl style, with the base showing in the middle
+        const a = -Math.PI / 2 + (i / Math.max(picks.length, 1)) * Math.PI * 2, x = Math.round(160 + Math.cos(a) * 78), y = Math.round(126 + Math.sin(a) * 48);
+        const g = svgEl('g', { 'data-k': k }, BU_ITEM[k] ? BU_ITEM[k](x, y) : '');
+        host.appendChild(g); if (!first && (sel.pro.includes(k) ? changed === 'pro' : changed === 'veg')) bAnim(g, [{ opacity: 0, transform: 'translateY(-18px)' }, { opacity: 1, transform: 'none' }], { duration: 380 + i * 50 });
+      });
+    }
+    $s('bu-dress').innerHTML = `<path d="M118 112 q22 -18 42 0 t42 0" fill="none" stroke="${BU_DRESS[sel.dress] || '#EADBB8'}" stroke-width="6" stroke-linecap="round" opacity=".95"/><path d="M126 138 q18 12 34 0 t34 0" fill="none" stroke="${BU_DRESS[sel.dress] || '#EADBB8'}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
+    $s('bu-crunch').innerHTML = sel.crunch.map((k, j) => [[150, 120], [170, 128], [160, 108], [140, 132], [178, 114], [158, 140]].map(([x, y]) => k === 'seeds' ? `<ellipse cx="${x + j * 4}" cy="${y}" rx="3" ry="1.6" fill="#6FA34A"/>` : k === 'nuts' ? `<ellipse cx="${x + j * 4}" cy="${y}" rx="4" ry="2.6" fill="#C98F5A"/>` : k === 'crispy' ? `<circle cx="${x + j * 4}" cy="${y}" r="3" fill="#B9822F"/>` : `<path d="M${x + j * 4 - 5} ${y + 3} l5 -8 l5 8z" fill="#E7C383" stroke="#B9822F"/>`).join('')).join('');
+    if (!first && changed === 'dress') bAnim($s('bu-dress'), [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 420 });
+  }
+};
+
+const BK_BASE = { muesli: '#D8B27A', oats: '#EBDDBE', chia: '#B9B0C9', granola: '#F7F2E4' };
+const BK_MILK = { oat: '#EFE3C4', almond: '#F3E7D6', coconut: '#FBF8F0', cow: '#FFFFFF' };
+const BK_FRUIT = {
+  banana: SB_TOP.banana, papaya: (x, y) => `<path d="M${x - 9} ${y - 5} h18 l-3 11 h-12z" fill="#F6914A" stroke="#D9692A"/><circle cx="${x}" cy="${y}" r="1.4" fill="#2E2A26"/>`,
+  apple: (x, y) => `<path d="M${x - 8} ${y + 4} q8 -16 16 0 z" fill="#F7E9B8" stroke="#C9452E" stroke-width="2"/>`,
+  pomegranate: (x, y) => [[0, 0], [5, 3], [-4, 4], [2, -4]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="2.6" fill="#B5123A"/>`).join(''),
+  mango: (x, y) => `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" rx="3" fill="#F6B42A" stroke="#D99312"/>`,
+  berries: (x, y) => [[0, 0], [8, 2], [-7, 3]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="4.5" fill="#3B2A6B"/><circle cx="${x + a - 1}" cy="${y + b - 1.5}" r="1.2" fill="#8C7BC9"/>`).join(''),
+};
+BSTAGE.brekkie = {
+  svg: () => `<svg viewBox="0 0 320 250" role="img" aria-label="" style="overflow:visible">
+  <ellipse cx="160" cy="138" rx="138" ry="98" fill="#5E7C8A"/><ellipse cx="160" cy="132" rx="134" ry="94" fill="#8FB0BD"/><ellipse cx="160" cy="128" rx="118" ry="80" fill="#F3F0E6"/>
+  <ellipse id="bk-milk" cx="160" cy="128" rx="114" ry="77" fill="#EFE3C4" style="transition:fill .7s ease"/>
+  <ellipse id="bk-base" cx="160" cy="124" rx="96" ry="62" fill="#EBDDBE" style="transition:fill .7s ease"/><g id="bk-tex"></g>
+  <g id="bk-fruit"></g><g id="bk-top"></g><g id="bk-sweet"></g></svg>`,
+  update(svg, sel, changed, first) {
+    const $s = id => svg.querySelector('#' + id);
+    $s('bk-base').setAttribute('fill', BK_BASE[sel.base] || '#EBDDBE'); $s('bk-milk').setAttribute('fill', BK_MILK[sel.milk] || '#EFE3C4');
+    if (first || changed === 'base') {
+      let g = ''; for (let i = 0; i < 46; i++) { const a = i * 2.39996, r = Math.sqrt(i / 46) * 56, x = (160 + Math.cos(a) * r * 1.5).toFixed(1), y = (124 + Math.sin(a) * r).toFixed(1);
+        g += sel.base === 'chia' ? `<circle cx="${x}" cy="${y}" r="1.4" fill="#3A3346"/>` : sel.base === 'granola' ? (i % 3 ? '' : `<path d="M${x} ${y} l4 -3 l4 3 l-4 3z" fill="#C98F4A"/>`) : `<ellipse cx="${x}" cy="${y}" rx="3" ry="1.8" fill="${sel.base === 'muesli' ? '#B98350' : '#D9C49A'}"/>`; }
+      $s('bk-tex').innerHTML = g;
+      if (!first) bAnim($s('bk-base'), [{ transform: 'scale(.92)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 420 });
+    }
+    if (first || changed === 'fruit') {
+      const host = $s('bk-fruit'); host.innerHTML = '';
+      sel.fruit.forEach((k, i) => {   // each fruit fans out in its own row across the top of the bowl
+        const pts = []; for (let j = 0; j < 5; j++) pts.push([108 + j * 26, 96 + i * 22 + (j % 2) * 4]);
+        const g = svgEl('g', { 'data-k': k }, pts.map(([x, y]) => (BK_FRUIT[k] || SB_TOP.fruit)(x, y)).join(''));
+        host.appendChild(g); if (!first) bAnim(g, [{ opacity: 0, transform: 'translateY(-20px)' }, { opacity: 1, transform: 'none' }], { duration: 420 + i * 80 });
+      });
+    }
+    if (first || changed === 'top') $s('bk-top').innerHTML = sel.top.map((k, i) => [[120, 150], [150, 156], [180, 152], [204, 142], [136, 140]].map(([x, y]) => SB_TOP[k] ? SB_TOP[k](x + i * 6, y - i * 4) : '').join('')).join('');
+    $s('bk-sweet').innerHTML = sel.sweet === 'honey' ? '<path d="M100 104 q30 30 64 4 t64 20" fill="none" stroke="#E8B23A" stroke-width="4" stroke-linecap="round" opacity=".85"/>' : sel.sweet === 'dates' ? '<path d="M104 150 q30 -20 60 0 t60 -6" fill="none" stroke="#7A3E1E" stroke-width="4" stroke-linecap="round" opacity=".8"/>' : sel.sweet === 'jaggery' ? [[130, 118], [160, 112], [190, 122]].map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="8" rx="2" fill="#B5762A"/>`).join('') : '';
+  }
+};
+Object.assign(B_MINI, {
+  buddha: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#2F4A3A"/><circle cx="17" cy="17" r="12.5" fill="#F7F3E8"/><path d="M17 17 L17 6 A11 11 0 0 1 27 14 Z" fill="#8E1F4A"/><path d="M17 17 L27 14 A11 11 0 0 1 22 27 Z" fill="#F08A24"/><path d="M17 17 L22 27 A11 11 0 0 1 8 24 Z" fill="#7FB069"/><path d="M17 17 L8 24 A11 11 0 0 1 17 6 Z" fill="#E9DCC0"/><circle cx="17" cy="17" r="3" fill="#D9A55B"/></svg>',
+  brekkie: '<svg class="tmini" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#8FB0BD"/><circle cx="17" cy="17" r="12" fill="#EBDDBE"/><circle cx="12" cy="13" r="3" fill="#FBEFB6" stroke="#E5D27A"/><circle cx="19" cy="12" r="3" fill="#FBEFB6" stroke="#E5D27A"/><rect x="20" y="17" width="5" height="5" rx="1" fill="#F6914A"/><circle cx="13" cy="21" r="1.6" fill="#B5123A"/><circle cx="16" cy="23" r="1.6" fill="#B5123A"/></svg>',
 });

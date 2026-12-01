@@ -47,7 +47,7 @@
   KC.notify = toast;
 
   // ───────────────────────── server → core data shape ─────────────────────────
-  const mapItem = (i) => ({ id: i.id, name: i.name, qty: i.qty, price: rupees(i.unitPaise), detail: i.detail || '', pack: !!i.pack });
+  const mapItem = (i) => ({ id: i.id, name: i.name, qty: i.qty, price: rupees(i.unitPaise), detail: i.detail || '', pack: !!i.pack, station: i.station || '', done: !!i.done });
   function mapOrder(v) {
     const items = v.items.map(mapItem), cook = items.filter((i) => !i.pack);
     let work = { k: 0, b: 0 }, span = 8;
@@ -124,6 +124,7 @@
       Promise.resolve(null), soft(api('GET', '/api/staff/rush')), soft(api('GET', '/api/staff/overview')), soft(api('GET', '/api/staff/settings')), soft(api('GET', '/api/staff/bills')),
       soft(api('GET', '/api/staff/report')), soft(api('GET', '/api/staff/reviews')), Promise.resolve(null), soft(api('GET', '/api/staff/forecast')), soft(api('GET', '/api/staff/customers'))]);
     if (menu) syncMenu(menu);
+    if (open && open.stations) KC.STATIONS = open.stations;
     const byId = new Map();
     for (const v of ((orders && orders.orders) || []).concat((open && open.orders) || [])) byId.set(v.id, v);   // today's list plus anything still open from an earlier day
     const list = [...byId.values()].map(mapOrder).sort((a, b) => a.createdAt - b.createdAt);
@@ -187,6 +188,8 @@
   const idOf = (id) => id;
   KC.advance = (id) => { const o = order(id); return act('POST', `/api/staff/orders/${idOf(id)}/advance`, o ? { from: o.status } : {}).then(then); };
   KC.ack = (id) => act('POST', `/api/staff/orders/${idOf(id)}/ack`, {}).then(then);
+  // a kitchen section marks its lines of an order done (or not, after a mis-tap)
+  KC.stationDone = (id, st, done) => act('POST', `/api/staff/orders/${idOf(id)}/stations/${st}`, { done: !!done }).then(then);
   KC.back = (id) => act('POST', `/api/staff/orders/${idOf(id)}/back`, {}).then(then);
   KC.assign = (id, place) => act('POST', `/api/staff/orders/${idOf(id)}/assign`, { place }).then(then);
   KC.cleared = (p) => act('POST', `/api/staff/places/${encodeURIComponent(p)}/cleared`, {}).then(then);

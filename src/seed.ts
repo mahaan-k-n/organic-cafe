@@ -19,6 +19,8 @@ type Menu = {
   stock?: Array<[string, number, string, number]>;
   /** Settings that differ from the café defaults below (the test fixture uses this for the old Kaadu values). */
   settings?: Record<string, unknown>;
+  /** Kitchen sections (see stations.ts). Without it the café keeps the two lines: main kitchen and bar. */
+  stations?: unknown[];
 };
 
 /** The menu the café runs on. Tests pass their own fixture instead. */
@@ -49,6 +51,7 @@ export async function seedMenu(db: Db, file: URL | string = MENU_FILE): Promise<
     // opening stock for counted goods (bakery, shop); the counter keeps it current after that
     for (const [id, stock, batch, shelf] of m.stock ?? [])
       await c.query('insert into pack_stock (item_id, stock, batch, shelf_days, made_on) values ($1,$2,$3,$4,current_date) on conflict (item_id) do nothing', [id, stock, batch, shelf]);
+    if (m.stations) await c.query("insert into setting (key, value) values ('stations', $1) on conflict (key) do nothing", [JSON.stringify(m.stations)]);
     for (const [k, v] of Object.entries({ ...DEFAULT_SETTINGS, ...m.settings })) await c.query('insert into setting (key, value) values ($1, $2) on conflict (key) do nothing', [k, JSON.stringify(v)]);
     return { items: m.menu.length };
   });

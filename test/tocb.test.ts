@@ -26,7 +26,7 @@ test('the menu is the printed card: categories, prices from the card, eggs marke
     assert.equal((by.get(id) as any).pricePaise, rupees * 100, id);
   assert.equal((by.get('ros') as any).veg, false); assert.equal((by.get('millet') as any).veg, true);   // egg dishes carry the egg mark
   assert.deepEqual((by.get('ftoast') as any).allergens.sort(), ['dairy', 'egg', 'gluten']);
-  assert.equal(r.body.thali, null); assert.deepEqual(Object.keys(r.body.builders).sort(), ['bowl', 'brew', 'eggs', 'paratha', 'pizza', 'teapot']);
+  assert.equal(r.body.thali, null); assert.deepEqual(Object.keys(r.body.builders).sort(), ['bowl', 'brekkie', 'brew', 'buddha', 'eggs', 'paratha', 'pizza', 'teapot']);
   assert.equal(r.body.settings.cafe, 'The Organic Café & Bakehouse'); assert.equal(r.body.settings.gstRate, 0);
 });
 

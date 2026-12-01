@@ -173,6 +173,7 @@ export async function stepBack(db: Db, id: string): Promise<void> {
     if (!prev || o.bill_no) throw new HttpError(409, 'cannot_step_back', 'This order cannot be stepped back');
     const clear = prev === 'new' ? ', cook_at = null' : prev === 'cooking' ? ', ready_at = null' : ', served_at = null';
     await c.query(`update orders set status = $2${clear} where id = $1`, [id, prev]);
+    if (prev === 'cooking') await c.query('update order_item set done_at = null where order_id = $1', [id]);   // reopened: every section looks at it again
   });
   announce('orders'); announce('floor');
 }

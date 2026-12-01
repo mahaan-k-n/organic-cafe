@@ -1,3 +1,5 @@
+import { loadStations, stationOf } from './stations.ts';
+import type { Station } from './stations.ts';
 import crypto from 'node:crypto';
 import type { Db, Tx } from './db.ts';
 import { tx } from './db.ts';
@@ -46,7 +48,7 @@ export function requestHash(i: Pick<OrderInput, 'placeId' | 'mode' | 'note' | 'c
   return crypto.createHash('sha256').update(JSON.stringify([i.placeId, i.mode, i.note, i.car, i.budget, i.phone, i.items, i.diet && Object.keys(i.diet).length ? i.diet : null])).digest('hex');
 }
 
-export type OrderItemView = { id: string; name: string; detail: string; cat: string; qty: number; unitPaise: number; pack: boolean };
+export type OrderItemView = { id: string; name: string; detail: string; cat: string; qty: number; unitPaise: number; pack: boolean; station: string; done: boolean };
 export type OrderView = {
   id: string; token: number; place: string; assignedPlace: string | null; kind: string; mode: string; status: string; note: string; car: string;
   diet: Diet; dietBanner: string[];
@@ -74,8 +76,8 @@ export const venueDay = (db: Db | Tx) => db.query<{ d: string }>("select (now() 
 export async function viewOrder(db: Db | Tx, id: string): Promise<OrderView | null> {
   const r = await db.query<OrderRow>('select * from orders where id = $1', [id]);
   const row = r.rows[0]; if (!row) return null;
-  const items = await db.query('select item_id, name, detail, cat, qty, unit_price_paise, is_pack from order_item where order_id = $1 order by id', [id]);
-  return buildView(await loadOpen(db), row, items.rows);
+  const items = await db.query('select item_id, name, detail, cat, qty, unit_price_paise, is_pack, station, done_at from order_item where order_id = $1 order by id', [id]);
+  return buildView(await loadOpen(db), row, items.rows, await loadStations(db));
 }
 
 /** Staff-only: adds each guest's phone number (used for rewards). Never applied to what a guest is shown. */
@@ -99,21 +101,24 @@ export async function viewOpenOrders(db: Db | Tx): Promise<OrderView[]> {
 async function viewRows(db: Db | Tx, rowsIn: OrderRow[]): Promise<OrderView[]> {
   const rows = { rows: rowsIn };
   if (!rows.rows.length) return [];
-  const items = await db.query('select order_id, item_id, name, detail, cat, qty, unit_price_paise, is_pack from order_item where order_id = any($1) order by id', [rows.rows.map((r) => r.id)]);
+  const items = await db.query('select order_id, item_id, name, detail, cat, qty, unit_price_paise, is_pack, station, done_at from order_item where order_id = any($1) order by id', [rows.rows.map((r) => r.id)]);
   const by = new Map<string, Array<Record<string, any>>>();
   for (const i of items.rows) { const l = by.get(i.order_id) ?? []; l.push(i); by.set(i.order_id, l); }
   const open = await loadOpen(db);
-  return rows.rows.map((r) => buildView(open, r, by.get(r.id) ?? []));
+  const st = await loadStations(db);
+  return rows.rows.map((r) => buildView(open, r, by.get(r.id) ?? [], st));
 }
 
-function buildView(open: OpenOrder[], row: OrderRow, itemRows: Array<Record<string, any>>): OrderView {
+function buildView(open: OpenOrder[], row: OrderRow, itemRows: Array<Record<string, any>>, st: Station[]): OrderView {
   const now = Date.now();
   const me = toOpen({ ...row, status: row.status === 'new' || row.status === 'cooking' ? row.status : 'new' } as OrderRow);
   const live = row.status === 'new' || row.status === 'cooking';
   const eta = live ? etaMin(me, open, now) : 0;
   const aheadList = live ? queueAhead(me, open) : [];
   const ahead = aheadList.length;
-  const items: OrderItemView[] = itemRows.map((i) => ({ id: i.item_id, name: i.name, detail: i.detail, cat: i.cat, qty: i.qty, unitPaise: i.unit_price_paise, pack: i.is_pack }));
+  const finished = row.status === 'ready' || row.status === 'served' || row.status === 'paid';
+  const items: OrderItemView[] = itemRows.map((i) => ({ id: i.item_id, name: i.name, detail: i.detail, cat: i.cat, qty: i.qty, unitPaise: i.unit_price_paise, pack: i.is_pack,
+    station: i.station ?? stationOf(st, i.item_id, i.cat), done: finished || i.is_pack || i.done_at != null }));
   return {
     id: row.id, token: row.token, place: row.place_id, assignedPlace: row.assigned_place, kind: row.kind, mode: row.mode, status: row.status, note: row.note, diet: row.diet ?? {}, dietBanner: dietBanner(row.diet ?? {}), car: row.car,
     total: row.total_paise, items, createdAt: row.created_at.toISOString(), billNo: row.bill_no, ackAt: iso(row.ack_at), cookAt: iso(row.cook_at), readyAt: iso(row.ready_at), servedAt: iso(row.served_at),
@@ -198,8 +203,9 @@ export async function placeOrderTx(c: Tx, input: OrderInput): Promise<{ id: stri
       [day, token, place.id, kind, input.mode, cookable ? 'new' : 'ready', input.idem, hash, input.note, input.car, input.budget, input.phone, total, work.k, work.b, spanOf(load), input.source, input.createdBy ?? null, cookable ? null : new Date(), JSON.stringify(input.diet ?? {})],
     );
     const id = ins.rows[0]!.id;
+    const st = await loadStations(c);   // each line is stamped with its kitchen section, so moving a dish later never moves old tickets
     for (const p of priced) {
-      await c.query('insert into order_item (order_id, item_id, name, detail, cat, qty, unit_price_paise, is_pack) values ($1,$2,$3,$4,$5,$6,$7,$8)', [id, p.r.id, p.r.name, p.r.custom ? p.r.desc : '', p.r.cat, p.qty, p.r.price, p.r.pack]);
+      await c.query('insert into order_item (order_id, item_id, name, detail, cat, qty, unit_price_paise, is_pack, station) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [id, p.r.id, p.r.name, p.r.custom ? p.r.desc : '', p.r.cat, p.qty, p.r.price, p.r.pack, stationOf(st, p.r.id, p.r.cat)]);
     }
     return { id, replayed: false };
   }

@@ -112,6 +112,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 .order-bar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--turmeric); margin-right: 8px; display: inline-block; }
 .cart-bar { background: var(--turmeric); border: none; border-radius: 16px; min-height: 52px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; color: var(--dark); font-size: 14px; font-weight: 700; box-shadow: 0 4px 16px rgba(17,26,20,.18); }
 .cart-bar[hidden], .order-bar[hidden] { display: none; }
+[data-langs][hidden] { display: none !important; }
 .cart-bar .r { display: inline-flex; align-items: center; gap: 4px; }
 
 /* ── CART SCREEN ── */
@@ -518,6 +519,11 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 .issue-note { width: 100%; border-radius: 12px; border: 1.5px solid #CFDCC3; padding: 10px 12px; font: inherit; resize: vertical; background: var(--card); }
 .wifi-card { display: grid; gap: 12px; background: var(--card); border: 1.5px solid #CFDCC3; border-radius: 14px; padding: 14px; margin-top: 10px; }
 .wifi-card b { font-size: 18px; }
+.bchip[data-nofit] { border-style: dashed; flex-wrap: wrap; padding: 4px 14px; row-gap: 0; }
+.bchip .bnofit { display: block; width: 100%; font-size: 11px; font-weight: 600; color: #9A3B1E; }
+.bchip.on .bnofit { color: #FFD2C2; }
+.bfit { display: block; margin-top: 4px; font-weight: 700; font-size: 13px; }
+.bfit.yes { color: #2E6B3A; } .bfit.no { color: #9A3B1E; }
 /* TOCB farm to fork and the oven */
 .item-from { display: flex; gap: 5px; align-items: flex-start; font-size: 12px; color: #4E6B3D; margin: 4px 0 0; line-height: 1.35; }
 .item-from svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }
@@ -609,7 +615,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
     <h1 class="wl-title" tabindex="-1" data-title translate="no">Organic <span>Café &amp; Bakehouse</span></h1>
     <div class="wl-where"><div class="table-chip" id="wl-where"></div></div>
     <p class="wl-kit" id="wl-kit" role="status"></p>
-    <fieldset class="wl-grp"><legend data-t>Choose your language</legend>
+    <fieldset class="wl-grp" data-langs hidden><legend data-t>Choose your language</legend>
       <div class="wl-two"><button class="wl-opt press" type="button" data-action="lang" data-lang="en" aria-pressed="true" lang="en">English</button><button class="wl-opt press" type="button" data-action="lang" data-lang="kn" aria-pressed="false" lang="kn">ಕನ್ನಡ</button></div></fieldset>
     <fieldset class="wl-grp"><legend data-t>How would you like it?</legend>
       <div class="wl-two"><button class="wl-opt press" type="button" data-action="wmode" data-mode="dine" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-plate"/></svg><span id="wl-dine">Dine-in</span><small id="wl-dine-s">At your table</small></button>
@@ -640,7 +646,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
       </div>
       <div style="display:flex;align-items:center;gap:2px;">
         <div class="table-chip" data-place-chip>Table 06</div>
-        <button class="lang-btn press" type="button" id="lang-btn" data-action="langtoggle" lang="kn">ಕನ್ನಡ</button>
+        <button class="lang-btn press" type="button" id="lang-btn" data-action="langtoggle" lang="kn" data-langs hidden>ಕನ್ನಡ</button>
         <button class="icon-btn press" type="button" data-action="requests" aria-label="Call a waiter or ask for something"><svg class="ic"><use href="#i-bell"/></svg></button>
       </div>
     </div>
@@ -821,6 +827,9 @@ const state = {
   budget: store.get('budget', 0), lang: store.get('lang', 'en'), veg: store.get('veg', false), diet: store.get('diet', {}), welcomed: store.get('welcomed', 0), showAll: false, waiterUntil: 0, q: '', phone: store.get('phone', ''), reqUntil: {},
   g: store.get('g', { name: '', vehicle: '', driver: '', head: 20, sets: { gs1: 20 } }),
 };
+// TOCB runs in English only for now (Keerthi, 1 Dec). The Kannada words stay in the code; set this to true to bring the switch back.
+const LANGS_ON = false;
+if (!LANGS_ON) state.lang = 'en';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inr = n => '₹' + n.toLocaleString('en-IN');

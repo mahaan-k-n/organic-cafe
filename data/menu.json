@@ -2,7 +2,7 @@
  "cats": {
   "eggs": "Free-range eggs",
   "bfast": "Veg & vegan breakfast",
-  "bowl": "Smoothie bowls",
+  "bowl": "Bowls",
   "sand": "Sandwiches & toasts",
   "salad": "Salads",
   "soup": "Soups",
@@ -2388,6 +2388,695 @@
   ]
  ],
  "builders": {
+  "bowl": {
+   "name": "Your Smoothie Bowl",
+   "title": "Make your bowl",
+   "blurb": "Pick a bowl, then choose up to four toppings. No refined sugar.",
+   "cat": "bowl",
+   "prep": 6,
+   "eat": 12,
+   "groups": [
+    {
+     "k": "base",
+     "label": "Bowl",
+     "one": true,
+     "base": true,
+     "def": "dragon",
+     "opts": [
+      {
+       "k": "dragon",
+       "n": "Dragon Bloom",
+       "p": 280,
+       "kn": "Dragon Bloom"
+      },
+      {
+       "k": "cacao",
+       "n": "Cacao",
+       "p": 280,
+       "kn": "Cacao"
+      },
+      {
+       "k": "avo",
+       "n": "Avo-licious",
+       "p": 280,
+       "kn": "Avo-licious"
+      },
+      {
+       "k": "gutglow",
+       "n": "Gut Glow",
+       "p": 280,
+       "kn": "Gut Glow"
+      },
+      {
+       "k": "protein",
+       "n": "Protein Brew",
+       "p": 280,
+       "kn": "Protein Brew"
+      },
+      {
+       "k": "detox",
+       "n": "Detox Elixir",
+       "p": 280,
+       "kn": "Detox Elixir"
+      }
+     ]
+    },
+    {
+     "k": "top",
+     "label": "Toppings",
+     "many": true,
+     "max": 4,
+     "def": [
+      "granola",
+      "banana",
+      "chia"
+     ],
+     "opts": [
+      {
+       "k": "granola",
+       "n": "Granola",
+       "al": [
+        "gluten",
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Granola"
+      },
+      {
+       "k": "banana",
+       "n": "Banana",
+       "al": [],
+       "p": 0,
+       "kn": "Banana"
+      },
+      {
+       "k": "fruit",
+       "n": "Seasonal fruit",
+       "al": [],
+       "p": 0,
+       "kn": "Seasonal fruit"
+      },
+      {
+       "k": "chia",
+       "n": "Chia seeds",
+       "al": [],
+       "p": 0,
+       "kn": "Chia seeds"
+      },
+      {
+       "k": "flax",
+       "n": "Flaxseeds",
+       "al": [],
+       "p": 0,
+       "kn": "Flaxseeds"
+      },
+      {
+       "k": "pumpkin",
+       "n": "Pumpkin seeds",
+       "al": [],
+       "p": 0,
+       "kn": "Pumpkin seeds"
+      },
+      {
+       "k": "nibs",
+       "n": "Cacao nibs",
+       "al": [],
+       "p": 0,
+       "kn": "Cacao nibs"
+      },
+      {
+       "k": "coconut",
+       "n": "Coconut flakes",
+       "al": [],
+       "p": 0,
+       "kn": "Coconut flakes"
+      },
+      {
+       "k": "almonds",
+       "n": "Almonds",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Almonds"
+      },
+      {
+       "k": "pbutter",
+       "n": "Peanut butter",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Peanut butter"
+      }
+     ]
+    },
+    {
+     "k": "sweet",
+     "label": "Sweetness",
+     "one": true,
+     "def": "none",
+     "opts": [
+      {
+       "k": "none",
+       "n": "Just the fruit",
+       "p": 0,
+       "kn": "Just the fruit"
+      },
+      {
+       "k": "honey",
+       "n": "Honey drizzle",
+       "vg": false,
+       "p": 0,
+       "kn": "Honey drizzle"
+      },
+      {
+       "k": "dates",
+       "n": "Date syrup",
+       "p": 0,
+       "kn": "Date syrup"
+      }
+     ]
+    }
+   ],
+   "kn": "Your Smoothie Bowl",
+   "titleKn": "Make your bowl",
+   "blurbKn": "Pick a bowl, then choose up to four toppings. No refined sugar."
+  },
+  "buddha": {
+   "name": "Your Buddha Bowl",
+   "title": "Build a Buddha bowl",
+   "blurb": "A grain or greens base, your proteins, a rainbow of vegetables, one dressing and some crunch.",
+   "cat": "bowl",
+   "prep": 8,
+   "eat": 15,
+   "groups": [
+    {
+     "k": "base",
+     "label": "Base",
+     "one": true,
+     "base": true,
+     "def": "quinoa",
+     "opts": [
+      {
+       "k": "quinoa",
+       "n": "Quinoa",
+       "p": 240,
+       "kn": "Quinoa"
+      },
+      {
+       "k": "greens",
+       "n": "Garden greens",
+       "p": 220,
+       "kn": "Garden greens"
+      },
+      {
+       "k": "millet",
+       "n": "Foxtail millet",
+       "p": 220,
+       "kn": "Foxtail millet"
+      },
+      {
+       "k": "rice",
+       "n": "Brown rice",
+       "p": 220,
+       "kn": "Brown rice"
+      }
+     ]
+    },
+    {
+     "k": "pro",
+     "label": "Protein",
+     "many": true,
+     "max": 2,
+     "def": [
+      "chickpea"
+     ],
+     "opts": [
+      {
+       "k": "chickpea",
+       "n": "Spiced chickpeas",
+       "p": 0,
+       "kn": "Spiced chickpeas"
+      },
+      {
+       "k": "tofu",
+       "n": "Grilled tofu",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Grilled tofu"
+      },
+      {
+       "k": "paneer",
+       "n": "Paneer tikka",
+       "al": [
+        "dairy"
+       ],
+       "vg": false,
+       "p": 0,
+       "kn": "Paneer tikka"
+      },
+      {
+       "k": "falafel",
+       "n": "Falafel",
+       "al": [
+        "gluten"
+       ],
+       "p": 0,
+       "kn": "Falafel"
+      },
+      {
+       "k": "sprouts",
+       "n": "Moong sprouts",
+       "p": 0,
+       "kn": "Moong sprouts"
+      },
+      {
+       "k": "egg",
+       "n": "Boiled egg",
+       "p": 60,
+       "veg": false,
+       "kn": "Boiled egg"
+      }
+     ]
+    },
+    {
+     "k": "veg",
+     "label": "Vegetables",
+     "many": true,
+     "max": 5,
+     "def": [
+      "pumpkin",
+      "beet",
+      "cucumber",
+      "avocado"
+     ],
+     "opts": [
+      {
+       "k": "pumpkin",
+       "n": "Roast pumpkin",
+       "p": 0,
+       "kn": "Roast pumpkin"
+      },
+      {
+       "k": "beet",
+       "n": "Beetroot",
+       "p": 0,
+       "kn": "Beetroot"
+      },
+      {
+       "k": "cucumber",
+       "n": "Cucumber",
+       "p": 0,
+       "kn": "Cucumber"
+      },
+      {
+       "k": "tomato",
+       "n": "Cherry tomato",
+       "p": 0,
+       "kn": "Cherry tomato"
+      },
+      {
+       "k": "carrot",
+       "n": "Carrot ribbons",
+       "p": 0,
+       "kn": "Carrot ribbons"
+      },
+      {
+       "k": "avocado",
+       "n": "Avocado",
+       "p": 0,
+       "kn": "Avocado"
+      },
+      {
+       "k": "corn",
+       "n": "Sweet corn",
+       "p": 0,
+       "kn": "Sweet corn"
+      },
+      {
+       "k": "broccoli",
+       "n": "Broccoli",
+       "p": 0,
+       "kn": "Broccoli"
+      },
+      {
+       "k": "cabbage",
+       "n": "Purple cabbage",
+       "p": 0,
+       "kn": "Purple cabbage"
+      }
+     ]
+    },
+    {
+     "k": "dress",
+     "label": "Dressing",
+     "one": true,
+     "def": "tahini",
+     "opts": [
+      {
+       "k": "tahini",
+       "n": "Lemon tahini",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Lemon tahini"
+      },
+      {
+       "k": "herb",
+       "n": "Lemon & herb",
+       "p": 0,
+       "kn": "Lemon & herb"
+      },
+      {
+       "k": "peanut",
+       "n": "Peanut lime",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Peanut lime"
+      },
+      {
+       "k": "miso",
+       "n": "Miso ginger",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Miso ginger"
+      },
+      {
+       "k": "hummus",
+       "n": "Hummus",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Hummus"
+      },
+      {
+       "k": "curd",
+       "n": "Mint curd",
+       "al": [
+        "dairy"
+       ],
+       "vg": false,
+       "p": 0,
+       "kn": "Mint curd"
+      }
+     ]
+    },
+    {
+     "k": "crunch",
+     "label": "Crunch",
+     "many": true,
+     "max": 2,
+     "def": [
+      "seeds"
+     ],
+     "opts": [
+      {
+       "k": "seeds",
+       "n": "Toasted seeds",
+       "p": 0,
+       "kn": "Toasted seeds"
+      },
+      {
+       "k": "nuts",
+       "n": "Roasted nuts",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Roasted nuts"
+      },
+      {
+       "k": "crispy",
+       "n": "Crispy chickpeas",
+       "p": 0,
+       "kn": "Crispy chickpeas"
+      },
+      {
+       "k": "pita",
+       "n": "Pita chips",
+       "al": [
+        "gluten"
+       ],
+       "p": 0,
+       "kn": "Pita chips"
+      }
+     ]
+    }
+   ],
+   "kn": "Your Buddha Bowl",
+   "titleKn": "Build a Buddha bowl",
+   "blurbKn": "A grain or greens base, your proteins, a rainbow of vegetables, one dressing and some crunch."
+  },
+  "brekkie": {
+   "name": "Your Breakfast Bowl",
+   "title": "Build a breakfast bowl",
+   "blurb": "Muesli, overnight oats or chia pudding, your milk, fresh fruit and toppings.",
+   "cat": "bowl",
+   "prep": 5,
+   "eat": 12,
+   "groups": [
+    {
+     "k": "base",
+     "label": "Bowl",
+     "one": true,
+     "base": true,
+     "def": "oats",
+     "opts": [
+      {
+       "k": "muesli",
+       "n": "House muesli",
+       "p": 240,
+       "al": [
+        "gluten",
+        "nuts"
+       ],
+       "kn": "House muesli"
+      },
+      {
+       "k": "oats",
+       "n": "Overnight oats",
+       "p": 240,
+       "al": [
+        "gluten"
+       ],
+       "kn": "Overnight oats"
+      },
+      {
+       "k": "chia",
+       "n": "Chia pudding",
+       "p": 240,
+       "kn": "Chia pudding"
+      },
+      {
+       "k": "granola",
+       "n": "Granola & curd",
+       "p": 240,
+       "al": [
+        "gluten",
+        "dairy"
+       ],
+       "vg": false,
+       "kn": "Granola & curd"
+      }
+     ]
+    },
+    {
+     "k": "milk",
+     "label": "Milk",
+     "one": true,
+     "def": "oat",
+     "opts": [
+      {
+       "k": "oat",
+       "n": "Oat milk",
+       "al": [
+        "gluten"
+       ],
+       "p": 0,
+       "kn": "Oat milk"
+      },
+      {
+       "k": "almond",
+       "n": "Almond milk",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Almond milk"
+      },
+      {
+       "k": "coconut",
+       "n": "Coconut milk",
+       "p": 0,
+       "kn": "Coconut milk"
+      },
+      {
+       "k": "cow",
+       "n": "A2 cow milk",
+       "al": [
+        "dairy"
+       ],
+       "vg": false,
+       "p": 0,
+       "kn": "A2 cow milk"
+      }
+     ]
+    },
+    {
+     "k": "fruit",
+     "label": "Fruit",
+     "many": true,
+     "max": 3,
+     "def": [
+      "banana",
+      "papaya"
+     ],
+     "opts": [
+      {
+       "k": "banana",
+       "n": "Banana",
+       "p": 0,
+       "kn": "Banana"
+      },
+      {
+       "k": "papaya",
+       "n": "Papaya",
+       "p": 0,
+       "kn": "Papaya"
+      },
+      {
+       "k": "apple",
+       "n": "Apple",
+       "p": 0,
+       "kn": "Apple"
+      },
+      {
+       "k": "pomegranate",
+       "n": "Pomegranate",
+       "p": 0,
+       "kn": "Pomegranate"
+      },
+      {
+       "k": "mango",
+       "n": "Mango (in season)",
+       "p": 0,
+       "kn": "Mango (in season)"
+      },
+      {
+       "k": "berries",
+       "n": "Berries",
+       "p": 0,
+       "kn": "Berries"
+      }
+     ]
+    },
+    {
+     "k": "top",
+     "label": "Toppings",
+     "many": true,
+     "max": 3,
+     "def": [
+      "chia",
+      "pumpkin"
+     ],
+     "opts": [
+      {
+       "k": "chia",
+       "n": "Chia seeds",
+       "p": 0,
+       "kn": "Chia seeds"
+      },
+      {
+       "k": "flax",
+       "n": "Flaxseeds",
+       "p": 0,
+       "kn": "Flaxseeds"
+      },
+      {
+       "k": "pumpkin",
+       "n": "Pumpkin seeds",
+       "p": 0,
+       "kn": "Pumpkin seeds"
+      },
+      {
+       "k": "nibs",
+       "n": "Cacao nibs",
+       "p": 0,
+       "kn": "Cacao nibs"
+      },
+      {
+       "k": "coconut",
+       "n": "Coconut flakes",
+       "p": 0,
+       "kn": "Coconut flakes"
+      },
+      {
+       "k": "almonds",
+       "n": "Almonds",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Almonds"
+      },
+      {
+       "k": "pbutter",
+       "n": "Peanut butter",
+       "al": [
+        "nuts"
+       ],
+       "p": 0,
+       "kn": "Peanut butter"
+      }
+     ]
+    },
+    {
+     "k": "sweet",
+     "label": "Sweetness",
+     "one": true,
+     "def": "none",
+     "opts": [
+      {
+       "k": "none",
+       "n": "Just the fruit",
+       "p": 0,
+       "kn": "Just the fruit"
+      },
+      {
+       "k": "honey",
+       "n": "Honey",
+       "vg": false,
+       "p": 0,
+       "kn": "Honey"
+      },
+      {
+       "k": "jaggery",
+       "n": "Jaggery",
+       "p": 0,
+       "kn": "Jaggery"
+      },
+      {
+       "k": "dates",
+       "n": "Date syrup",
+       "p": 0,
+       "kn": "Date syrup"
+      }
+     ]
+    }
+   ],
+   "kn": "Your Breakfast Bowl",
+   "titleKn": "Build a breakfast bowl",
+   "blurbKn": "Muesli, overnight oats or chia pudding, your milk, fresh fruit and toppings."
+  },
   "pizza": {
    "name": "Your Pizza",
    "title": "Build your pizza (9\")",
@@ -2816,6 +3505,7 @@
       {
        "k": "honey",
        "n": "Honey",
+       "vg": false,
        "p": 0,
        "kn": "Honey"
       },
@@ -2831,163 +3521,6 @@
    "kn": "Your Teapot",
    "titleKn": "Brew a teapot",
    "blurbKn": "Infused and floral teas, steeped to order. Watch the colour change."
-  },
-  "bowl": {
-   "name": "Your Smoothie Bowl",
-   "title": "Make your bowl",
-   "blurb": "Pick a bowl, then choose up to four toppings. No refined sugar.",
-   "cat": "bowl",
-   "prep": 6,
-   "eat": 12,
-   "groups": [
-    {
-     "k": "base",
-     "label": "Bowl",
-     "one": true,
-     "base": true,
-     "def": "dragon",
-     "opts": [
-      {
-       "k": "dragon",
-       "n": "Dragon Bloom",
-       "p": 280,
-       "kn": "Dragon Bloom"
-      },
-      {
-       "k": "cacao",
-       "n": "Cacao",
-       "p": 280,
-       "kn": "Cacao"
-      },
-      {
-       "k": "avo",
-       "n": "Avo-licious",
-       "p": 280,
-       "kn": "Avo-licious"
-      },
-      {
-       "k": "gutglow",
-       "n": "Gut Glow",
-       "p": 280,
-       "kn": "Gut Glow"
-      },
-      {
-       "k": "protein",
-       "n": "Protein Brew",
-       "p": 280,
-       "kn": "Protein Brew"
-      },
-      {
-       "k": "detox",
-       "n": "Detox Elixir",
-       "p": 280,
-       "kn": "Detox Elixir"
-      }
-     ]
-    },
-    {
-     "k": "top",
-     "label": "Toppings",
-     "many": true,
-     "max": 4,
-     "def": [
-      "granola",
-      "banana",
-      "chia"
-     ],
-     "opts": [
-      {
-       "k": "granola",
-       "n": "Granola",
-       "p": 0,
-       "kn": "Granola"
-      },
-      {
-       "k": "banana",
-       "n": "Banana",
-       "p": 0,
-       "kn": "Banana"
-      },
-      {
-       "k": "fruit",
-       "n": "Seasonal fruit",
-       "p": 0,
-       "kn": "Seasonal fruit"
-      },
-      {
-       "k": "chia",
-       "n": "Chia seeds",
-       "p": 0,
-       "kn": "Chia seeds"
-      },
-      {
-       "k": "flax",
-       "n": "Flaxseeds",
-       "p": 0,
-       "kn": "Flaxseeds"
-      },
-      {
-       "k": "pumpkin",
-       "n": "Pumpkin seeds",
-       "p": 0,
-       "kn": "Pumpkin seeds"
-      },
-      {
-       "k": "nibs",
-       "n": "Cacao nibs",
-       "p": 0,
-       "kn": "Cacao nibs"
-      },
-      {
-       "k": "coconut",
-       "n": "Coconut flakes",
-       "p": 0,
-       "kn": "Coconut flakes"
-      },
-      {
-       "k": "almonds",
-       "n": "Almonds",
-       "p": 0,
-       "kn": "Almonds"
-      },
-      {
-       "k": "pbutter",
-       "n": "Peanut butter",
-       "p": 0,
-       "kn": "Peanut butter"
-      }
-     ]
-    },
-    {
-     "k": "sweet",
-     "label": "Sweetness",
-     "one": true,
-     "def": "none",
-     "opts": [
-      {
-       "k": "none",
-       "n": "Just the fruit",
-       "p": 0,
-       "kn": "Just the fruit"
-      },
-      {
-       "k": "honey",
-       "n": "Honey drizzle",
-       "p": 0,
-       "kn": "Honey drizzle"
-      },
-      {
-       "k": "dates",
-       "n": "Date syrup",
-       "p": 0,
-       "kn": "Date syrup"
-      }
-     ]
-    }
-   ],
-   "kn": "Your Smoothie Bowl",
-   "titleKn": "Make your bowl",
-   "blurbKn": "Pick a bowl, then choose up to four toppings. No refined sugar."
   },
   "eggs": {
    "name": "Eggs Your Way",
@@ -3160,6 +3693,112 @@
   "k": 3,
   "b": 1
  },
+ "stations": [
+  {
+   "id": "chai",
+   "name": "Chai & milk drinks",
+   "cats": [
+    "hot"
+   ],
+   "builders": [
+    "teapot"
+   ]
+  },
+  {
+   "id": "coffee",
+   "name": "Coffee bar",
+   "cats": [
+    "coffee"
+   ],
+   "builders": [
+    "brew"
+   ]
+  },
+  {
+   "id": "juice",
+   "name": "Juice & bowl bar",
+   "cats": [
+    "juice",
+    "bowl"
+   ],
+   "builders": [
+    "bowl",
+    "brekkie"
+   ],
+   "items": [
+    "fruitbowl",
+    "muesli"
+   ]
+  },
+  {
+   "id": "pizza",
+   "name": "Pizzeria",
+   "cats": [
+    "pizza"
+   ],
+   "builders": [
+    "pizza"
+   ]
+  },
+  {
+   "id": "wok",
+   "name": "Noodles, pasta & soups",
+   "cats": [
+    "soup",
+    "small"
+   ],
+   "items": [
+    "sichuan",
+    "thai",
+    "tofubowl"
+   ]
+  },
+  {
+   "id": "indian",
+   "name": "Paratha & Indian",
+   "builders": [
+    "paratha"
+   ],
+   "items": [
+    "dosa",
+    "idli",
+    "akoori",
+    "thepla",
+    "chana",
+    "thali",
+    "rajma",
+    "khichdi",
+    "kadhi",
+    "bombay"
+   ]
+  },
+  {
+   "id": "eggs",
+   "name": "Eggs, toasts & griddle",
+   "cats": [
+    "eggs",
+    "sand",
+    "addon"
+   ],
+   "builders": [
+    "eggs"
+   ]
+  },
+  {
+   "id": "cold",
+   "name": "Salads & Mediterranean",
+   "cats": [
+    "salad",
+    "med",
+    "large",
+    "rice"
+   ],
+   "builders": [
+    "buddha"
+   ],
+   "default": true
+  }
+ ],
  "stock": [
   [
    "carrotcake",

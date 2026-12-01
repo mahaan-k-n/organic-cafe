@@ -2,7 +2,9 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { audit } from '../audit.ts';
 import { HttpError, bad, obj, str } from '../http.ts';
 import { need, FRONT, STAFF } from '../guards.ts';
-import { ackOrder, advanceOrder, assignOrder, cancelOrder, viewOpenOrders, withPhones } from '../orders.ts';
+import { ackOrder, advanceOrder, assignOrder, cancelOrder, viewOpenOrders, viewOrder, withPhones } from '../orders.ts';
+import { loadStations } from '../stations.ts';
+import { tx } from '../db.ts';
 import { floor } from '../floor.ts';
 import { announce, changes } from '../events.ts';
 import type { App } from '../app.ts';
@@ -17,13 +19,37 @@ export async function kitchenRoutes(app0: FastifyInstance): Promise<void> {
   // Kitchen board: what is open, oldest first, with live ETAs. The "ready" column is the pick-up bell.
   app.get('/api/staff/kitchen', { onRequest: need(...STAFF) }, async () => {
     const orders = await withPhones(app.db, await viewOpenOrders(app.db));
-    return { orders, columns: { new: orders.filter((o) => o.status === 'new'), cooking: orders.filter((o) => o.status === 'cooking'), ready: orders.filter((o) => o.status === 'ready') } };
+    return { orders, stations: await loadStations(app.db), columns: { new: orders.filter((o) => o.status === 'new'), cooking: orders.filter((o) => o.status === 'cooking'), ready: orders.filter((o) => o.status === 'ready') } };
   });
 
   app.post('/api/staff/orders/:id/advance', { onRequest: need(...STAFF) }, async (req) => {
     const b = req.body === undefined || req.body === null ? {} : obj(req.body);
     const from = b.from === undefined ? undefined : str(b.from, 'from', 3, 10);
     return { order: await advanceOrder(app.db, oid(req), req.user!, from) };
+  });
+
+  app.get('/api/staff/stations', { onRequest: need(...STAFF) }, async () => ({ stations: await loadStations(app.db) }));
+
+  // A kitchen section marks its own lines done (or not done, after a mis-tap). The first section to finish anything also starts
+  // the order; when every cooked line of the order is done, the order is ready for the floor.
+  app.post('/api/staff/orders/:id/stations/:st', { onRequest: need('kitchen', 'owner', 'waiter', 'billing') }, async (req) => {
+    const id = oid(req), st = (req.params as { st: string }).st, b = obj(req.body);
+    if (!/^[a-z0-9-]{1,20}$/.test(st)) throw bad('invalid', 'Unknown section');
+    if (typeof b.done !== 'boolean') throw bad('invalid', 'done must be true or false');
+    await tx(app.db, async (c) => {
+      const o = (await c.query<{ status: string }>('select status from orders where id = $1 for update', [id])).rows[0];
+      if (!o) throw new HttpError(404, 'not_found', 'Order not found');
+      if (o.status !== 'new' && o.status !== 'cooking') throw new HttpError(409, 'stale', o.status === 'ready' ? 'This order is already ready. Use Undo on the pass to reopen it.' : 'This order is finished', { status: o.status });
+      const r = await c.query("update order_item set done_at = case when $3 then coalesce(done_at, now()) else null end where order_id = $1 and station = $2 and not is_pack", [id, st, b.done]);
+      if (!r.rowCount) throw new HttpError(404, 'not_found', 'Nothing for this section in this order');
+      if (!b.done) return;
+      if (o.status === 'new') await c.query("update orders set status = 'cooking', cook_at = now(), ack_at = coalesce(ack_at, now()) where id = $1", [id]);
+      const left = Number((await c.query('select count(*) n from order_item where order_id = $1 and not is_pack and done_at is null', [id])).rows[0]!.n);
+      if (left === 0) await c.query("update orders set status = 'ready', ready_at = now() where id = $1", [id]);
+    });
+    await audit(app.db, { actorId: req.user!.id, actorRole: req.user!.role, action: b.done ? 'station.done' : 'station.undo', entity: 'orders', entityId: id, detail: { station: st }, ip: req.ip });
+    announce('orders'); announce('floor');
+    return { order: await viewOrder(app.db, id) };
   });
 
   app.post('/api/staff/orders/:id/ack', { onRequest: need(...STAFF) }, async (req) => { await ackOrder(app.db, oid(req)); return { ok: true }; });

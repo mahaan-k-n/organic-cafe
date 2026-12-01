@@ -48,7 +48,8 @@ h1, h2 { font-weight: inherit; }
 .prep .none { color: var(--muted); font-size: 15px; }
 
 .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 16px 22px 26px; align-items: start; }
-@media (max-width: 980px) { .board { grid-template-columns: 1fr; } }
+.board.two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 980px) { .board, .board.two { grid-template-columns: 1fr; } }
 .col { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 12px; min-height: 160px; }
 .col > h2 { display: flex; justify-content: space-between; align-items: baseline; font: 700 15px 'DM Sans'; letter-spacing: .14em; text-transform: uppercase; color: var(--moss-l); padding: 4px 6px 12px; }
 .col > h2 .n { font-size: 28px; color: var(--text); letter-spacing: 0; }
@@ -96,6 +97,14 @@ details.avail summary { font-weight: 700; min-height: 40px; display: flex; align
 .bsl .tx { flex: 1; min-width: 200px; font-size: 15px; } .bsl .tx b { font-size: 17px; } .bsl .tx span { display: block; opacity: .85; font-size: 14px; margin-top: 2px; }
 .bsl[data-s="due"] .tx span { color: #FFD79A; font-weight: 700; opacity: 1; }
 .emb .knav { display: none !important; }
+.line.done { opacity: .45; text-decoration: line-through; }
+.line .det { font-size: 15px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.items .stl.ok { color: #8EE6A1; }
+.others { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.others .oth { border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+.others .oth.ok { color: #8EE6A1; border-color: #2D6B41; }
+.ticket.ok { opacity: .8; }
+#stations .btn { min-height: 48px; font-size: 15px; }
 </style>
 <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('emb');</script>
 </head>
@@ -103,7 +112,7 @@ details.avail summary { font-weight: 700; min-height: 40px; display: flex; align
 <div id="sr-live" class="sr-only" role="status" aria-live="polite"></div>
 <header class="top">
   <h1 class="brand" translate="no">Organic <span>Café &amp; Bakehouse</span><small>Kitchen display</small></h1>
-  <nav class="knav" aria-label="Other screens"><a href="counter.html">&larr; Counter</a><a href="index.html">All screens</a></nav>
+  <nav class="knav" aria-label="Other screens"><a href="counter.html">&larr; Counter</a><a href="kot.html">Chit printer</a><a href="index.html">All screens</a></nav>
   <span class="live"><i aria-hidden="true"></i>LIVE</span>
   <div class="grow"></div>
   <div class="stats" aria-label="Right now">
@@ -133,25 +142,43 @@ details.avail summary { font-weight: 700; min-height: 40px; display: flex; align
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const STN = { k: 'Main kitchen', b: 'Bar & dessert' };
-const stOf = i => (KC.byId(i.id) || {}).pack ? 'p' : KC.lineOf(i.id);
+// Kitchen sections come from the server (chai, coffee, pizzeria, paratha...). Each tablet remembers the section it shows.
+const STATIONS = () => (KC.STATIONS && KC.STATIONS.length ? KC.STATIONS : [{ id: 'k', name: 'Main kitchen' }, { id: 'b', name: 'Bar & dessert' }]);
+const STN = new Proxy({}, { get: (_, k) => (STATIONS().find(x => x.id === k) || { name: k === 'p' ? 'Counter' : k }).name });
+const stOf = i => i.pack || (KC.byId(i.id) || {}).pack ? 'p' : (i.station || KC.lineOf(i.id));
 const HL = { ok: 'On time', slow: 'Slow', late: 'Late' };
 const q = new URLSearchParams(location.search);
-let stn = ['k', 'b'].includes(q.get('station')) ? q.get('station') : 'all';
+let stn = q.get('station') || (() => { try { return localStorage.getItem('tocb.kds.station') || 'all'; } catch (e) { return 'all'; } })();
 let sound = false, audio = null, known = null;
 const ALLERGY = /allerg|nut|peanut|dairy|milk|gluten|wheat|egg|jain|no onion|no garlic|vegan/i;
 
 const anchor = o => o.status === 'new' ? o.createdAt : o.status === 'cooking' ? o.cookAt : o.readyAt;
 const mmss = o => { const s = Math.floor(KC.elapsed(anchor(o)) * 60); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const mine = o => stn === 'all' || o.items.some(i => stOf(i) === stn);
+const myLines = o => o.items.filter(i => stOf(i) === stn);
+const myDone = o => stn !== 'all' && myLines(o).every(i => i.done);
+function stationTicket(o) {
+  const h = KC.ticketHealth(o), take = o.mode === 'take' || o.kind === 'counter', done = myDone(o);
+  const where = KC.label(o.assignedTable || o.place);
+  const lines = myLines(o).map(i => `<div class="line${i.done ? ' done' : ''}"><b class="num">${i.qty}×</b>${esc(i.name)}${i.detail ? `<div class="det">${esc(i.detail)}</div>` : ''}</div>`).join('');
+  // what the rest of the kitchen is making for this table, so the plates can go out together
+  const others = [...new Set(o.items.filter(i => stOf(i) !== stn && stOf(i) !== 'p').map(stOf))].map(k => `<span class="oth${o.items.filter(i => stOf(i) === k).every(i => i.done) ? ' ok' : ''}">${esc(STN[k])}${o.items.filter(i => stOf(i) === k).every(i => i.done) ? ' ✓' : ''}</span>`).join('');
+  const diet = (o.dietBanner || []).length ? `<div class="note allergy diet" role="note">DIET: ${o.dietBanner.map(esc).join(' · ')}</div>` : '';
+  const note = o.note ? `<div class="note${ALLERGY.test(o.note) ? ' allergy' : ''}">${ALLERGY.test(o.note) ? 'ALLERGY / DIET: ' : 'Note: '}${esc(o.note)}</div>` : '';
+  const act = done ? `<button class="btn ghost" type="button" data-act="sundo" data-id="${o.id}" data-fk="u${o.id}">Not done yet<span class="sr-only"> order ${o.token}</span></button>`
+    : `<button class="btn go" type="button" data-act="sdone" data-id="${o.id}" data-fk="d${o.id}">Done</button>`;
+  return `<article class="ticket ${done ? 'ok' : h.level}" data-tid="${o.id}" aria-label="Order ${o.token}, ${esc(where)}"><div class="t-top"><span class="tok num">#${o.token}</span><span class="where">${where}<small>${take ? 'Takeaway' : ''}</small></span></div>
+    <div class="timer"><span class="t num" data-timer>${mmss(o)}</span><span class="lvl ${h.level}" data-lvl>${HL[h.level]}</span></div>
+    ${diet}<div class="items">${lines}</div>${note}${others ? `<div class="others">Also on this order: ${others}</div>` : ''}<div class="acts">${act}</div></article>`;
+}
 
 function ticket(o) {
   const h = KC.ticketHealth(o), grp = o.kind === 'group', take = o.mode === 'take' || o.kind === 'counter';
   const where = grp ? esc(o.group.name) : KC.label(o.assignedTable || o.place);
   const sub = grp ? `${o.group.headcount} people${o.group.vehicle ? ' · ' + esc(o.group.vehicle) : ''}` : o.assignedTable ? 'from ' + KC.label(o.place) : o.kind === 'bay' && o.car ? 'Car: ' + esc(o.car) : '';
-  const by = { k: [], b: [], p: [] }; o.items.forEach(i => by[stOf(i)].push(i));
-  const items = (stn === 'all' ? ['k', 'b', 'p'] : [stn]).filter(k => by[k].length).map(k =>
-    `${stn === 'all' ? `<div class="stl">${k === 'p' ? 'Counter' : STN[k]}</div>` : ''}${by[k].map(i => `<div class="line"><b class="num">${i.qty}×</b>${esc(i.name)}${(((KC.byId(i.id) || {}).includes || []).length || (KC.byId(i.id) || {}).custom) ? `<div class="sub" style="font-size:.8em;opacity:.8;font-weight:400">${esc(KC.byId(i.id).desc)}</div>` : ''}</div>`).join('')}`).join('');
+  const by = {}; o.items.forEach(i => (by[stOf(i)] = by[stOf(i)] || []).push(i));
+  const items = (stn === 'all' ? STATIONS().map(x => x.id).concat('p') : [stn]).filter(k => (by[k] || []).length).map(k =>
+    `${stn === 'all' ? `<div class="stl${k !== 'p' && by[k].every(i => i.done) ? ' ok' : ''}">${STN[k]}${k !== 'p' && by[k].every(i => i.done) ? ' ✓ done' : ''}</div>` : ''}${by[k].map(i => `<div class="line"><b class="num">${i.qty}×</b>${esc(i.name)}${(((KC.byId(i.id) || {}).includes || []).length || (KC.byId(i.id) || {}).custom) ? `<div class="sub" style="font-size:.8em;opacity:.8;font-weight:400">${esc(KC.byId(i.id).desc)}</div>` : ''}</div>`).join('')}`).join('');
   const badges = [grp ? 'Group order' : '', take ? 'Takeaway' : '', o.kind === 'bay' ? 'Car / parking' : '', o.budget ? `Guest has ${o.budget} min` : ''].filter(Boolean).map(b => `<span class="badge${b === 'Takeaway' ? ' take' : ''}">${esc(b)}</span>`).join('');
   const diet = (o.dietBanner || []).length ? `<div class="note allergy diet" role="note">DIET: ${o.dietBanner.map(esc).join(' · ')}</div>` : '';
   const note = o.note ? `<div class="note${ALLERGY.test(o.note) ? ' allergy' : ''}">${ALLERGY.test(o.note) ? 'ALLERGY / DIET: ' : 'Note: '}${esc(o.note)}</div>` : '';
@@ -164,7 +191,14 @@ function ticket(o) {
     ${badges ? `<div class="badges">${badges}</div>` : ''}${diet}<div class="items">${items}</div>${note}<div class="acts">${act}${undo}</div></article>`;
 }
 function build() {
-  const d = KC.db(), os = d.orders.filter(o => ['new', 'cooking', 'ready'].includes(o.status) && mine(o));
+  const d = KC.db();
+  if (stn !== 'all') {   // a section's own screen: what it still has to make, and what it finished that waits for the rest
+    const os = d.orders.filter(o => ['new', 'cooking'].includes(o.status) && mine(o)).sort((a, b) => a.createdAt - b.createdAt);
+    const todo = os.filter(o => !myDone(o)), wait = os.filter(myDone);
+    const col = (id, title, l, empty) => `<section class="col" aria-labelledby="h-${id}"><h2 id="h-${id}"><span>${title}</span><span class="n num">${l.length}</span></h2>${l.length ? l.map(stationTicket).join('') : `<p class="empty">${empty}</p>`}</section>`;
+    return col('todo', 'To make · ' + esc(STN[stn]), todo, 'Nothing to make. Nice.') + col('wait', 'Done, waiting for the rest', wait, 'Nothing waiting.');
+  }
+  const os = d.orders.filter(o => ['new', 'cooking', 'ready'].includes(o.status) && mine(o));
   const col = (st, title) => { const l = os.filter(o => o.status === st).sort((a, b) => (a.createdAt - b.createdAt)); return `<section class="col" aria-labelledby="h-${st}"><h2 id="h-${st}"><span>${title}</span><span class="n num">${l.length}</span></h2>${l.length ? l.map(ticket).join('') : '<p class="empty">Nothing here.</p>'}</section>`; };
   return col('new', 'New') + col('cooking', 'Cooking') + col('ready', 'Ready to go');
 }
@@ -174,16 +208,17 @@ function render() {
   const d = KC.db();
   $('#net').hidden = d.settings.serverUp;
   const sb = $('#stations');
-  if (!sb.children.length) sb.innerHTML = [['all', 'All stations'], ['k', STN.k], ['b', STN.b]].map(([k, l]) => `<button class="btn" type="button" data-act="stn" data-v="${k}">${l}</button>`).join('');
+  const stSig = STATIONS().map(x => x.id).join();
+  if (sb.dataset.sig !== stSig) { sb.dataset.sig = stSig; if (stn !== 'all' && !STATIONS().some(x => x.id === stn)) stn = 'all'; sb.innerHTML = [['all', 'Pass · all sections']].concat(STATIONS().map(x => [x.id, x.name])).map(([k, l]) => `<button class="btn" type="button" data-act="stn" data-v="${k}">${esc(l)}</button>`).join(''); }
   $$('[data-act=stn]', sb).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === stn)));
   const act = document.activeElement, fk = act && act.dataset && act.dataset.fk;
   const os = d.orders.filter(o => ['new', 'cooking', 'ready'].includes(o.status) && mine(o));
-  const sig = stn + '|' + os.map(o => o.id + o.status + (o.assignedTable || '') + (o.note || '') + (o.dietBanner || []).join() + o.items.map(i => i.id + i.qty)).join(',') + '|' + Object.keys(d.soldOut).join(',') + '|' + d.settings.serverUp;
+  const sig = stn + '|' + os.map(o => o.id + o.status + (o.assignedTable || '') + (o.note || '') + (o.dietBanner || []).join() + o.items.map(i => i.id + i.qty + (i.done ? 'd' : ''))).join(',') + '|' + Object.keys(d.soldOut).join(',') + '|' + d.settings.serverUp;
   if (sig === lastSig) { chrome(); return; }
   const fresh = os.filter(o => o.status === 'new' && known && !known.has(o.id));
-  lastSig = sig; $('#board').innerHTML = build();
+  lastSig = sig; $('#board').classList.toggle('two', stn !== 'all'); $('#board').innerHTML = build();
   if (fk) { const n = $(`[data-fk="${fk}"]`); if (n) n.focus({ preventScroll: true }); }
-  const tot = {}; os.filter(o => o.status !== 'ready').forEach(o => o.items.forEach(i => { if (stn !== 'all' && stOf(i) !== stn) return; if ((KC.byId(i.id) || {}).pack) return; tot[i.name] = (tot[i.name] || 0) + i.qty; }));
+  const tot = {}; os.filter(o => o.status !== 'ready').forEach(o => o.items.forEach(i => { if (stn !== 'all' && stOf(i) !== stn) return; if (i.done || stOf(i) === 'p') return; tot[i.name] = (tot[i.name] || 0) + i.qty; }));
   const rows = Object.entries(tot).sort((a, b) => b[1] - a[1]);
   $('#prep').innerHTML = rows.length ? rows.map(([n, c]) => `<li><b class="num">${c}×</b>${esc(n)}</li>`).join('') : '<li class="none">Nothing waiting.</li>';
   $('#avail').innerHTML = KC.MENU.filter(m => !m.pack).map(m => { const so = d.soldOut[m.id]; return `<div class="av"><span>${esc(m.name)}${so ? ' · <b style="color:#E0564F">sold out</b>' : ''}</span><button class="btn" type="button" data-act="sold" data-id="${m.id}" data-fk="s${m.id}" aria-pressed="${!!so}">${so ? 'Back on' : 'Sold out'}<span class="sr-only"> ${esc(m.name)}</span></button></div>`; }).join('');
@@ -219,8 +254,9 @@ document.addEventListener('click', e => {
   if (b.id === 'full') { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } catch (err) {} return; }
   const a = b.dataset.act, id = b.dataset.id; if (!a) return;
   if (a === 'adv') KC.advance(id); else if (a === 'back') KC.back(id);
+  else if (a === 'sdone' || a === 'sundo') { b.disabled = true; KC.stationDone(id, stn, a === 'sdone'); }
   else if (a === 'sold') KC.setSold(id, KC.db().soldOut[id] ? '' : 'Sold out');
-  else if (a === 'stn') { stn = b.dataset.v; lastSig = ''; render(); const n = $(`[data-act=stn][data-v="${stn}"]`); if (n) n.focus(); }
+  else if (a === 'stn') { stn = b.dataset.v; try { localStorage.setItem('tocb.kds.station', stn); } catch (err) {} lastSig = ''; render(); const n = $(`[data-act=stn][data-v="${stn}"]`); if (n) n.focus(); }
 });
 KC.on(render);
 setInterval(render, 2000); setInterval(tick, 1000);

@@ -13,7 +13,7 @@ import json, pathlib
 CATS = {
     'eggs':   ('Free-range eggs', 10, 15),
     'bfast':  ('Veg & vegan breakfast', 10, 15),
-    'bowl':   ('Smoothie bowls', 6, 12),
+    'bowl':   ('Bowls', 6, 12),
     'sand':   ('Sandwiches & toasts', 8, 12),
     'salad':  ('Salads', 7, 12),
     'soup':   ('Soups', 4, 10),
@@ -253,7 +253,7 @@ builders = {
    {'k': 'tea', 'label': 'Tea', 'one': True, 'base': True, 'def': 'bluepea', 'opts': [
      {'k': k, 'n': n, 'p': 80} for k, n in [('green', 'Green tea'), ('lemon', 'Lemon'), ('jasmine', 'Jasmine'), ('mint', 'Mint'), ('honeylemon', 'Honey-lemon'), ('kahwa', 'Kashmiri kahwa'),
        ('hibiscus', 'Hibiscus'), ('bluepea', 'Blue pea'), ('chamomile', 'Chamomile'), ('lavender', 'Lavender'), ('moringa', 'Moringa')]]},
-   {'k': 'sweet', 'label': 'Sweetness', 'one': True, 'def': 'none', 'opts': [{'k': 'none', 'n': 'As it is'}, {'k': 'honey', 'n': 'Honey'}, {'k': 'jaggery', 'n': 'Jaggery'}]},
+   {'k': 'sweet', 'label': 'Sweetness', 'one': True, 'def': 'none', 'opts': [{'k': 'none', 'n': 'As it is'}, {'k': 'honey', 'n': 'Honey', 'vg': False}, {'k': 'jaggery', 'n': 'Jaggery'}]},
   ]},
  'bowl': {
   'name': 'Your Smoothie Bowl', 'title': 'Make your bowl', 'blurb': 'Pick a bowl, then choose up to four toppings. No refined sugar.',
@@ -264,7 +264,45 @@ builders = {
    {'k': 'top', 'label': 'Toppings', 'many': True, 'max': 4, 'def': ['granola', 'banana', 'chia'], 'opts': [
      {'k': k, 'n': n} for k, n in [('granola', 'Granola'), ('banana', 'Banana'), ('fruit', 'Seasonal fruit'), ('chia', 'Chia seeds'), ('flax', 'Flaxseeds'), ('pumpkin', 'Pumpkin seeds'),
        ('nibs', 'Cacao nibs'), ('coconut', 'Coconut flakes'), ('almonds', 'Almonds'), ('pbutter', 'Peanut butter')]]},
-   {'k': 'sweet', 'label': 'Sweetness', 'one': True, 'def': 'none', 'opts': [{'k': 'none', 'n': 'Just the fruit'}, {'k': 'honey', 'n': 'Honey drizzle'}, {'k': 'dates', 'n': 'Date syrup'}]},
+   {'k': 'sweet', 'label': 'Sweetness', 'one': True, 'def': 'none', 'opts': [{'k': 'none', 'n': 'Just the fruit'}, {'k': 'honey', 'n': 'Honey drizzle', 'vg': False}, {'k': 'dates', 'n': 'Date syrup'}]},
+  ]},
+ # TOCB bowls (Keerthi, 1 Dec: guests are mostly foreigners who love healthy bowls). Base prices follow the card's
+ # nearest dish (quinoa salad 240, green and millet salads 220, muesli bowl 240); add-on prices are 0 until the owner sets them.
+ # 'al' marks allergens and 'vg': False marks a choice that is vegetarian but not vegan, so the builder can flag it for the diet passport.
+ 'buddha': {
+  'name': 'Your Buddha Bowl', 'title': 'Build a Buddha bowl', 'blurb': 'A grain or greens base, your proteins, a rainbow of vegetables, one dressing and some crunch.',
+  'cat': 'bowl', 'prep': 8, 'eat': 15,
+  'groups': [
+   {'k': 'base', 'label': 'Base', 'one': True, 'base': True, 'def': 'quinoa', 'opts': [
+     {'k': 'quinoa', 'n': 'Quinoa', 'p': 240}, {'k': 'greens', 'n': 'Garden greens', 'p': 220}, {'k': 'millet', 'n': 'Foxtail millet', 'p': 220}, {'k': 'rice', 'n': 'Brown rice', 'p': 220}]},
+   {'k': 'pro', 'label': 'Protein', 'many': True, 'max': 2, 'def': ['chickpea'], 'opts': [
+     {'k': 'chickpea', 'n': 'Spiced chickpeas'}, {'k': 'tofu', 'n': 'Grilled tofu', 'al': ['nuts']}, {'k': 'paneer', 'n': 'Paneer tikka', 'al': ['dairy'], 'vg': False},
+     {'k': 'falafel', 'n': 'Falafel', 'al': ['gluten']}, {'k': 'sprouts', 'n': 'Moong sprouts'}, {'k': 'egg', 'n': 'Boiled egg', 'p': 60, 'veg': False}]},
+   {'k': 'veg', 'label': 'Vegetables', 'many': True, 'max': 5, 'def': ['pumpkin', 'beet', 'cucumber', 'avocado'], 'opts': [
+     {'k': k, 'n': n} for k, n in [('pumpkin', 'Roast pumpkin'), ('beet', 'Beetroot'), ('cucumber', 'Cucumber'), ('tomato', 'Cherry tomato'), ('carrot', 'Carrot ribbons'),
+       ('avocado', 'Avocado'), ('corn', 'Sweet corn'), ('broccoli', 'Broccoli'), ('cabbage', 'Purple cabbage')]]},
+   {'k': 'dress', 'label': 'Dressing', 'one': True, 'def': 'tahini', 'opts': [
+     {'k': 'tahini', 'n': 'Lemon tahini', 'al': ['nuts']}, {'k': 'herb', 'n': 'Lemon & herb'}, {'k': 'peanut', 'n': 'Peanut lime', 'al': ['nuts']},
+     {'k': 'miso', 'n': 'Miso ginger', 'al': ['nuts']}, {'k': 'hummus', 'n': 'Hummus', 'al': ['nuts']}, {'k': 'curd', 'n': 'Mint curd', 'al': ['dairy'], 'vg': False}]},
+   {'k': 'crunch', 'label': 'Crunch', 'many': True, 'max': 2, 'def': ['seeds'], 'opts': [
+     {'k': 'seeds', 'n': 'Toasted seeds'}, {'k': 'nuts', 'n': 'Roasted nuts', 'al': ['nuts']}, {'k': 'crispy', 'n': 'Crispy chickpeas'}, {'k': 'pita', 'n': 'Pita chips', 'al': ['gluten']}]},
+  ]},
+ 'brekkie': {
+  'name': 'Your Breakfast Bowl', 'title': 'Build a breakfast bowl', 'blurb': 'Muesli, overnight oats or chia pudding, your milk, fresh fruit and toppings.',
+  'cat': 'bowl', 'prep': 5, 'eat': 12,
+  'groups': [
+   {'k': 'base', 'label': 'Bowl', 'one': True, 'base': True, 'def': 'oats', 'opts': [
+     {'k': 'muesli', 'n': 'House muesli', 'p': 240, 'al': ['gluten', 'nuts']}, {'k': 'oats', 'n': 'Overnight oats', 'p': 240, 'al': ['gluten']},
+     {'k': 'chia', 'n': 'Chia pudding', 'p': 240}, {'k': 'granola', 'n': 'Granola & curd', 'p': 240, 'al': ['gluten', 'dairy'], 'vg': False}]},
+   {'k': 'milk', 'label': 'Milk', 'one': True, 'def': 'oat', 'opts': [
+     {'k': 'oat', 'n': 'Oat milk', 'al': ['gluten']}, {'k': 'almond', 'n': 'Almond milk', 'al': ['nuts']}, {'k': 'coconut', 'n': 'Coconut milk'}, {'k': 'cow', 'n': 'A2 cow milk', 'al': ['dairy'], 'vg': False}]},
+   {'k': 'fruit', 'label': 'Fruit', 'many': True, 'max': 3, 'def': ['banana', 'papaya'], 'opts': [
+     {'k': k, 'n': n} for k, n in [('banana', 'Banana'), ('papaya', 'Papaya'), ('apple', 'Apple'), ('pomegranate', 'Pomegranate'), ('mango', 'Mango (in season)'), ('berries', 'Berries')]]},
+   {'k': 'top', 'label': 'Toppings', 'many': True, 'max': 3, 'def': ['chia', 'pumpkin'], 'opts': [
+     {'k': 'chia', 'n': 'Chia seeds'}, {'k': 'flax', 'n': 'Flaxseeds'}, {'k': 'pumpkin', 'n': 'Pumpkin seeds'}, {'k': 'nibs', 'n': 'Cacao nibs'},
+     {'k': 'coconut', 'n': 'Coconut flakes'}, {'k': 'almonds', 'n': 'Almonds', 'al': ['nuts']}, {'k': 'pbutter', 'n': 'Peanut butter', 'al': ['nuts']}]},
+   {'k': 'sweet', 'label': 'Sweetness', 'one': True, 'def': 'none', 'opts': [
+     {'k': 'none', 'n': 'Just the fruit'}, {'k': 'honey', 'n': 'Honey', 'vg': False}, {'k': 'jaggery', 'n': 'Jaggery'}, {'k': 'dates', 'n': 'Date syrup'}]},
   ]},
  'eggs': {
   'name': 'Eggs Your Way', 'title': 'Eggs your way', 'blurb': 'Free-range eggs, cooked the way you like them.',
@@ -285,6 +323,26 @@ builders = {
   ]},
 }
 
+# bowls lead the "make it your way" row: they are what TOCB's guests order most (Keerthi, 1 Dec)
+builders = {k: builders[k] for k in ['bowl', 'buddha', 'brekkie'] + [k for k in builders if k not in ('bowl', 'buddha', 'brekkie')]}
+
+for o in builders['bowl']['groups'][1]['opts']:   # smoothie bowl toppings: same allergen marks as the other bowls
+    o['al'] = {'granola': ['gluten', 'nuts'], 'almonds': ['nuts'], 'pbutter': ['nuts']}.get(o['k'], [])
+
+# Kitchen sections. TOCB has one kitchen with a counter for each kind of food (Keerthi, 1 Dec). Each order line goes to the
+# first section that names its item, its builder or its category; anything else goes to the section marked default.
+# Every section gets its own screen (kitchen.html?station=pizza) and its own printed chit (kot.html?station=pizza).
+STATIONS = [
+ {'id': 'chai',    'name': 'Chai & milk drinks',       'cats': ['hot'], 'builders': ['teapot']},
+ {'id': 'coffee',  'name': 'Coffee bar',               'cats': ['coffee'], 'builders': ['brew']},
+ {'id': 'juice',   'name': 'Juice & bowl bar',         'cats': ['juice', 'bowl'], 'builders': ['bowl', 'brekkie'], 'items': ['fruitbowl', 'muesli']},
+ {'id': 'pizza',   'name': 'Pizzeria',                 'cats': ['pizza'], 'builders': ['pizza']},
+ {'id': 'wok',     'name': 'Noodles, pasta & soups',   'cats': ['soup', 'small'], 'items': ['sichuan', 'thai', 'tofubowl']},
+ {'id': 'indian',  'name': 'Paratha & Indian',         'builders': ['paratha'], 'items': ['dosa', 'idli', 'akoori', 'thepla', 'chana', 'thali', 'rajma', 'khichdi', 'kadhi', 'bombay']},
+ {'id': 'eggs',    'name': 'Eggs, toasts & griddle',   'cats': ['eggs', 'sand', 'addon'], 'builders': ['eggs']},
+ {'id': 'cold',    'name': 'Salads & Mediterranean',   'cats': ['salad', 'med', 'large', 'rice'], 'builders': ['buddha'], 'default': True},
+]
+
 # Every option carries a price (0 when free) and a Kannada name (English until translated), as the screens expect.
 for b in builders.values():
     b.setdefault('kn', b['name']); b.setdefault('titleKn', b['title']); b.setdefault('blurbKn', b['blurb'])
@@ -296,7 +354,7 @@ out = {
  'cats': {k: v[0] for k, v in CATS.items()},
  'menu': menu, 'sets': [], 'tables': tables, 'tableLabels': labels, 'bays': [],
  'extraPlaces': [['COUNTER', 'counter', 'Counter & take-away']],
- 'builders': builders, 'thali': None, 'lines': {'k': 3, 'b': 1},
+ 'builders': builders, 'thali': None, 'lines': {'k': 3, 'b': 1}, 'stations': STATIONS,
  'stock': [[k, v, 'DAY', 2] for k, v in BAKE_STOCK.items()],
 }
 p = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'menu.json'
