@@ -204,6 +204,13 @@
     show: (id, active) => act('PATCH', '/api/staff/farms/' + id, { active }),
     setItems: (id, items) => act('PUT', `/api/staff/farms/${id}/items`, { items }),
   };
+  // take it home (counter): pre-orders to pack and bill at pickup, and shop products
+  KC.preorders = {
+    load: () => api('GET', '/api/staff/preorders').then((r) => r.preorders),
+    status: (id, status) => act('PATCH', '/api/staff/preorders/' + id, { status }),
+    collect: (id, mode) => act('POST', `/api/staff/preorders/${id}/collect`, { mode }),
+    addShop: (b) => act('POST', '/api/staff/shop-items', b),
+  };
   KC.community = {
     load: () => Promise.all([api('GET', '/api/staff/events'), api('GET', '/api/staff/venue-requests')]).then(([e, v]) => ({ events: e.events, requests: v.requests })),
     add: (b) => act('POST', '/api/staff/events', b),
@@ -348,6 +355,7 @@
     if (place) G.place = place;               // Wi-Fi details, open calls and "stepped out" for this table
     const ev = await api('GET', '/api/events?device=' + encodeURIComponent(KC.deviceId())).catch(() => null);
     if (ev) G.events = ev.events;
+    if (R.token) { const po = await api('GET', '/api/preorders?device=' + encodeURIComponent(KC.deviceId())).catch(() => null); if (po) G.preorders = po.preorders; }
     if (!G.farmsAt || Date.now() - G.farmsAt > 60000) { const f = await api('GET', '/api/farms').catch(() => null); if (f) { G.farms = f.farms; G.farmsAt = Date.now(); } }
     if (menu) syncMenu(menu);
     if (rush) { G.rush = rush; if (rush.backlog) G.backlog = rush.backlog; }
@@ -382,6 +390,10 @@
     // TOCB community board
     KC.events = () => G.events || [];
     KC.farmList = () => G.farms || [];
+    KC.myPreorders = () => G.preorders || [];
+    KC.loadPreorders = () => api('GET', '/api/preorders?device=' + encodeURIComponent(KC.deviceId())).then((r) => { G.preorders = r.preorders; return r.preorders; }).catch(() => G.preorders || []);
+    KC.preorder = (b) => act('POST', '/api/preorders', Object.assign({ t: R.token, device: KC.deviceId() }, b)).then((r) => { if (r.ok) KC.loadPreorders(); return r; });
+    KC.cancelPreorder = (id) => act('POST', `/api/preorders/${id}/cancel`, { device: KC.deviceId() }).then((r) => { KC.loadPreorders(); return r; });
     KC.rsvp = async (id, seats, name) => { const r = await act('POST', `/api/events/${id}/rsvp`, { t: R.token, device: KC.deviceId(), seats, name: name || '' }); if (r.ok) { G.events = (G.events || []).map((e) => e.id === id ? Object.assign({}, e, { going: r.going, mySeats: r.mySeats, full: e.capacity != null && r.going >= e.capacity }) : e); KC.tx(() => {}); } return r; };
     KC.hostRequest = (b) => act('POST', '/api/venue-requests', Object.assign({ t: R.token }, b));
     KC.reportIssue = (topic, note) => act('POST', '/api/calls', { t: R.token, kind: 'issue', topic, note: note || '' });

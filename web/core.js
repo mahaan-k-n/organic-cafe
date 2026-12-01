@@ -182,7 +182,7 @@
   // ── kitchen load model: two lines, so a coffee never waits behind a dosa queue ──
   const LINES = { k: 3, b: 1 };   // stations: 3 on the main kitchen line, 1 on the bar/dessert line
   const STATIONS = LINES.k;
-  const BAR_CATS = ['bev', 'dessert', 'hot', 'coffee', 'juice', 'bake'];   // TOCB: drinks and bakes go to the bar line
+  const BAR_CATS = ['bev', 'dessert', 'hot', 'coffee', 'juice', 'bake', 'shop'];   // TOCB: drinks and bakes go to the bar line
   const lineOf = id => { const m = byId(id); return m && BAR_CATS.includes(m.cat) ? 'b' : 'k'; };
   const batchFactor = 0.12, singleFactor = 0.35;
   function workOf(items, batch) {

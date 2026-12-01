@@ -17,6 +17,7 @@ import { billingRoutes } from './routes/billing.ts';
 import { extrasRoutes } from './routes/extras.ts';
 import { communityRoutes } from './routes/community.ts';
 import { farmRoutes } from './routes/farm.ts';
+import { takehomeRoutes } from './routes/takehome.ts';
 import { manageRoutes } from './routes/manage.ts';
 import { Limiter } from './limits.ts';
 import { webRoutes } from './web.ts';
@@ -260,6 +261,7 @@ export async function buildApp(db: Db, config: Config): Promise<App> {
   await manageRoutes(app);
   await communityRoutes(app);
   await farmRoutes(app);
+  await takehomeRoutes(app);
   await webRoutes(app, config.webDir);
   return app;
 }

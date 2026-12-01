@@ -38,6 +38,19 @@ for (const [name, place, grows, links] of [
 }
 await db.query("update pack_stock set baked_at = now() - interval '8 minutes' where item_id = 'carrotcake'");
 await db.query("update pack_stock set baked_at = now() - interval '26 minutes', stock = 3 where item_id = 'choctart'");
+// Demo only: two sample shop products (names say "sample"; the owner adds the real ones with real prices) and one pre-order.
+await db.query("insert into menu_category (id, name, sort) values ('shop', 'Take it home', 90) on conflict (id) do nothing");
+for (const [id, name, desc, rupees, stock] of [
+  ['shop_sampleghee', 'Sample A2 ghee, 250 ml', 'Demo product. The owner adds the real shop goods and prices.', 450, 6],
+  ['shop_samplemillet', 'Sample millet mix, 500 g', 'Demo product. The owner adds the real shop goods and prices.', 220, 10],
+] as const) {
+  await db.query("insert into menu_item (id, category_id, name, description, price_paise, prep_min, eat_min, is_pack) values ($1,'shop',$2,$3,$4,0,0,true) on conflict (id) do nothing", [id, name, desc, rupees * 100]);
+  await db.query('insert into pack_stock (item_id, stock, made_on) values ($1,$2,current_date) on conflict (item_id) do nothing', [id, stock]);
+}
+{
+  const p = await db.query<{ id: number }>("insert into preorder (device, place_id, name, contact, pickup_on, slot, note) values ('demo-device-0000000000', 'F02', 'Maya', '+44 7700 900123', (now() at time zone 'Asia/Kolkata')::date + 1, 'morning', 'Flight at noon') returning id");
+  await db.query("insert into preorder_line (preorder_id, item_id, qty, price_paise) select $1, id, case id when 'cookie' then 6 else 1 end, price_paise from menu_item where id in ('cookie', 'shop_sampleghee')", [p.rows[0]!.id]);
+}
 await db.query("update setting set value = '\"TOCB-Guest\"'::jsonb where key = 'wifiName'").catch(() => {});
 const app = await buildApp(db, config);
 await app.listen({ port, host: '127.0.0.1' });

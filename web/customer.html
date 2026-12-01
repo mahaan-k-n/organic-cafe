@@ -539,6 +539,17 @@ h1, h2, h3 { text-wrap: balance; font-weight: inherit; }
 .farm-ic svg { width: 22px; height: 22px; color: #4E6B3D; }
 .farm-g { font-size: 12.5px; margin: 2px 0 0; opacity: .85; }
 .farm-note { margin: 0 16px 12px; }
+/* TOCB leaving Mysore */
+.leave { position: relative; margin: 0 16px 18px; padding: 14px; border-radius: 18px; background: #FFF3D6; border: 1.5px solid #EBCB7A; display: flex; gap: 12px; align-items: center; }
+.leave-art svg { width: 56px; height: 56px; display: block; }
+.leave-h { font-size: 18px; margin: 0; }
+.leave-p { font-size: 13px; margin: 4px 0 0; color: #5A4A1E; line-height: 1.4; }
+.po-row, .po-mine { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.po-row > span:first-child { display: grid; gap: 2px; font-size: 14px; }
+.po-row .num { font-size: 12.5px; color: var(--muted); }
+.po-step { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.po-mine { font-size: 13.5px; }
+.po-mine .dim { color: var(--muted); font-size: 12.5px; }
 /* TOCB what's on */
 .whatson { margin: 0 0 18px; }
 .ev { position: relative; flex: 0 0 236px; scroll-snap-align: start; border-radius: 16px; padding: 14px; background: #FFF8E4; border: 1.5px solid #E9D48C; display: flex; flex-direction: column; gap: 6px; min-height: 150px; }
@@ -1029,7 +1040,7 @@ function renderMenu(animate = true) {
   const bRow = !state.q && !state.budget && !state.farm ? buildRow(state.cat) : '';
   if (!n && !bRow) { list.innerHTML = html + (searched && !hidden ? `<p class="empty">No dish matches “${state.q.replace(/[<>&"]/g, '')}”.<br><button type="button" class="linkish" data-action="clearq">Clear search</button></p>` : state.budget ? '<p class="empty">Nothing fits that time right now. Try a longer stop or takeaway.</p>' : '<p class="empty">Nothing here right now.</p>'); return; }
   if (state.farm) { const f = (KC.farmList ? KC.farmList() : []).find(x => x.id === state.farm); html += `<div class="fit-note farm-note" role="status">${t('Dishes with food from {f}', { f: esc(f ? f.name : '') })}. <button type="button" class="linkish" data-action="nofarm">${t('Show everything')}</button></div>`; }
-  else if (state.cat === 'all' && !state.q && !state.budget) html += stayCardHTML() + ovenHTML() + whatsOnHTML() + farmsHTML();
+  else if (state.cat === 'all' && !state.q && !state.budget) html += stayCardHTML() + ovenHTML() + whatsOnHTML() + farmsHTML() + leaveHTML();
   html += bRow;
   html += comboRow(combos);
   let i = 0;
@@ -1238,7 +1249,7 @@ async function sendIssue() {
 const myOpen = () => (KC.db().orders || []).filter(o => (o.assignedTable || o.place) === PLACE && !['paid', 'cancelled'].includes(o.status));
 const tabTotal = () => myOpen().reduce((s, o) => s + o.items.reduce((a, i) => a + (i.price || 0) * i.qty, 0), 0);
 const awayUntil = () => { const i = KC.placeInfo && KC.placeInfo(); const u = i && i.awayUntil ? Date.parse(i.awayUntil) : 0; return u > Date.now() ? u : 0; };
-const staySig = () => [KC.events ? KC.events().map(e => e.id + ':' + e.going + ':' + e.mySeats).join() : '', myOpen().length, tabTotal(), awayUntil(), !!(KC.placeInfo && KC.placeInfo() && KC.placeInfo().wifi)].join(':');
+const staySig = () => [KC.myPreorders ? KC.myPreorders().map(p => p.id + p.status).join() : '', KC.events ? KC.events().map(e => e.id + ':' + e.going + ':' + e.mySeats).join() : '', myOpen().length, tabTotal(), awayUntil(), !!(KC.placeInfo && KC.placeInfo() && KC.placeInfo().wifi)].join(':');
 const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 function stayCardHTML() {
   if (KIND !== 'table') return '';
@@ -1272,6 +1283,51 @@ function farmsHTML() {
     <div class="cb-scroll">${farms.map(f => `<article class="farm"><button type="button" class="ev-hit" data-action="farm" data-id="${f.id}" aria-label="${t('Dishes with food from {f}', { f: esc(f.name) })}"></button>
       <div class="farm-ic">${LEAF}</div><h3 class="ev-t">${esc(f.name)}</h3>${f.place ? `<div class="ev-w">${esc(f.place)}</div>` : ''}${f.grows ? `<p class="farm-g">${esc(f.grows)}</p>` : ''}
       <div class="ev-f"><span>${t('{n} dishes', { n: f.items.length })} →</span></div></article>`).join('')}</div></section>`;
+}
+// ───────────────────────── LEAVING MYSORE? (TOCB take it home) ─────────────────────────
+const SLOT_NAME = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' };
+const po = { items: {}, day: '', slot: 'morning', name: '', contact: '', note: '', err: '' };
+const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const dayName = s => { const d = new Date(s + 'T12:00:00'), today = ymd(new Date()), tmr = ymd(new Date(Date.now() + 86400000)); return s === today ? t('Today') : s === tmr ? t('Tomorrow') : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }); };
+const takeable = () => MENU.filter(m => m.cat === 'bake' || m.cat === 'shop');
+const PO_STATUS = { new: 'We have it', ready: 'Packed and ready', collected: 'Collected', cancelled: 'Cancelled' };
+function leaveHTML() {
+  if (KIND !== 'table' || !KC.preorder || !takeable().length) return '';
+  const open = KC.myPreorders().filter(p => p.status === 'new' || p.status === 'ready');
+  return `<section class="leave"><button type="button" class="ev-hit" data-action="leave" aria-label="${t('Leaving Mysore? Pre-order to take home')}"></button>
+    <div class="leave-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="10" y="22" width="44" height="32" rx="6" fill="#F6D27A"/><path d="M24 22v-6a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v6" fill="none" stroke="#234B3F" stroke-width="3"/><path d="M10 34h44" stroke="#234B3F" stroke-width="3"/><circle cx="22" cy="44" r="3" fill="#B5642A"/><circle cx="32" cy="44" r="3" fill="#B5642A"/><circle cx="42" cy="44" r="3" fill="#B5642A"/></svg></div>
+    <div><h2 class="leave-h">${t('Leaving Mysore?')}</h2><p class="leave-p">${open.length ? open.map(p => `${dayName(p.pickupOn)}, ${t(SLOT_NAME[p.slot]).toLowerCase()}: <b>${t(PO_STATUS[p.status])}</b>`).join('<br>') : t('Pre-order bakes and shop goods for your suitcase. Pick them up on your way out, pay at the counter.')}</p></div></section>`;
+}
+function leaveSheetHTML() {
+  if (!po.day) po.day = ymd(new Date(Date.now() + 86400000));
+  const days = Array.from({ length: 7 }, (_, i) => ymd(new Date(Date.now() + i * 86400000)));
+  const groups = [['bake', t('From the bakery')], ['shop', t('From the shop')]].map(([c, lab]) => {
+    const list = takeable().filter(m => m.cat === c); if (!list.length) return '';
+    return `<h3 class="dh">${lab}</h3>${list.map(m => { const q = po.items[m.id] || 0; return `<div class="po-row"><span><b>${nameOf(m)}</b><span class="num">${inr(m.price)}</span></span>
+      <span class="po-step">${q ? `<button type="button" class="qbtn press" data-action="poq" data-id="${m.id}" data-d="-1" aria-label="${t('Fewer')} ${nameOf(m)}">−</button><span class="num" aria-live="polite">${q}</span>` : ''}<button type="button" class="qbtn press" data-action="poq" data-id="${m.id}" data-d="1" aria-label="${t('More')} ${nameOf(m)}"${q >= 20 ? ' disabled' : ''}>+</button></span></div>`; }).join('')}`;
+  }).join('');
+  const total = Object.entries(po.items).reduce((s, [id, q]) => s + (byId(id) ? byId(id).price * q : 0), 0), n = Object.values(po.items).reduce((a, b) => a + b, 0);
+  const mine = KC.myPreorders().filter(p => p.status !== 'cancelled');
+  return `<div data-leave-sheet><h2 id="sheet-title">${t('Leaving Mysore?')}</h2><p class="item-desc">${t('Tell us what to keep for you. We pack it fresh for the day you pick. You pay at the counter when you collect.')}</p>
+    ${mine.length ? `<h3 class="dh">${t('Your pre-orders')}</h3>${mine.map(p => `<div class="po-mine"><span><b>${dayName(p.pickupOn)} · ${t(SLOT_NAME[p.slot])}</b> · ${t(PO_STATUS[p.status])}<br><span class="dim">${p.lines.map(l => l.qty + '× ' + esc(l.name)).join(', ')}</span></span>${p.status === 'new' ? `<button type="button" class="btn-ghost press" data-action="pocancel" data-id="${p.id}">${t('Cancel')}</button>` : ''}</div>`).join('')}` : ''}
+    ${groups}
+    <h3 class="dh">${t('When will you pick it up?')}</h3><div class="dchips">${days.map(d => `<button type="button" class="dchip press${po.day === d ? ' on' : ''}" data-action="poday" data-d="${d}" aria-pressed="${po.day === d}">${dayName(d)}</button>`).join('')}</div>
+    <div class="dchips">${Object.keys(SLOT_NAME).map(k => `<button type="button" class="dchip press${po.slot === k ? ' on' : ''}" data-action="poslot" data-k="${k}" aria-pressed="${po.slot === k}">${t(SLOT_NAME[k])}</button>`).join('')}</div>
+    <div class="host-grid"><label>${t('Your name')}<input id="po-name" class="issue-note" maxlength="60" autocomplete="name" value="${esc(po.name)}"></label>
+      <label>${t('Phone or email')}<input id="po-contact" class="issue-note" maxlength="80" autocomplete="tel" value="${esc(po.contact)}"></label></div>
+    <label class="dh" for="po-note">${t('Anything else? (optional)')}</label><input id="po-note" class="issue-note" maxlength="300" value="${esc(po.note)}" placeholder="${t('e.g. packed for a long flight')}">
+    <p class="cart-msg" id="po-err" role="alert">${esc(po.err)}</p>
+    <div class="drow"><button type="button" class="btn-ghost press" data-action="sheetclose">${t('Close')}</button><button type="button" class="btn-gold press" data-action="posend"${n ? '' : ' disabled'}>${n ? t('Keep {n} for me · about {p}', { n, p: inr(total) }) : t('Pick something')}</button></div></div>`;
+}
+function poKeep() { const v = id => ($(id) || {}).value; if (v('#po-name') != null) { po.name = v('#po-name'); po.contact = v('#po-contact'); po.note = v('#po-note'); } }
+function poRedraw() { poKeep(); const sc = $('#sheet-card'), y = sc.scrollTop; sc.innerHTML = leaveSheetHTML(); sc.scrollTop = y; }
+async function poSend() {
+  poKeep();
+  const items = Object.entries(po.items).filter(([, q]) => q > 0).map(([id, qty]) => ({ id, qty }));
+  const r = await KC.preorder({ name: po.name.trim(), contact: po.contact.trim(), pickupOn: po.day, slot: po.slot, note: po.note.trim(), items });
+  if (!r.ok) { po.err = r.error || t("Couldn't send. Please try again."); poRedraw(); return; }
+  store.set('poname', po.name.trim()); store.set('pocontact', po.contact.trim());
+  po.items = {}; po.note = ''; po.err = ''; closeSheet(); renderMenu(false); toast(t("Done. We'll keep it for {d}.", { d: dayName(r.preorder.pickupOn).toLowerCase() }));
 }
 // ───────────────────────── WHAT'S ON (TOCB community board) ─────────────────────────
 const EV_KIND = { music: 'Live music', workshop: 'Workshop', takeover: 'Kitchen takeover', talk: 'Talk', market: 'Market', other: 'Happening' };
@@ -1877,6 +1933,12 @@ document.addEventListener('click', async e => {
     case 'evin': case 'evout': { const id = +b.dataset.id, name = (($('#ev-name') || {}).value || '').trim(); if (name) store.set('evname', name);
       KC.rsvp(id, b.dataset.action === 'evout' ? 0 : evSeats, name).then(r => { if (r.ok) { closeSheet(); renderMenu(false); toast(b.dataset.action === 'evout' ? t('Taken off the list.') : t("You're in. See you there!")); } else { toast(r.error || t("Couldn't save. Please try again.")); if (r.status === 409) { KC.tx(() => {}); } } }); break; }
     case 'host': openSheet(hostHTML(), b); break;
+    case 'leave': po.name = po.name || store.get('poname', '') || store.get('evname', ''); po.contact = po.contact || store.get('pocontact', ''); po.err = ''; openSheet(leaveSheetHTML(), b); KC.loadPreorders().then(() => { if ($('#sheet-card [data-leave-sheet]')) poRedraw(); }); break;
+    case 'poq': { const id = b.dataset.id; po.items[id] = Math.max(0, Math.min(20, (po.items[id] || 0) + +b.dataset.d)); if (!po.items[id]) delete po.items[id]; po.err = ''; poRedraw(); break; }
+    case 'poday': po.day = b.dataset.d; poRedraw(); break;
+    case 'poslot': po.slot = b.dataset.k; poRedraw(); break;
+    case 'posend': poSend(); break;
+    case 'pocancel': KC.cancelPreorder(+b.dataset.id).then(r => { if (!r.ok) toast(r.error); poRedraw(); renderMenu(false); }); break;
     case 'farm': state.farm = +b.dataset.id; state.cat = 'all'; renderChips(); renderMenu(); window.scrollTo({ top: Math.max(0, ($('#menu-list').getBoundingClientRect().top + scrollY) - 120), behavior: 'smooth' }); break;
     case 'nofarm': state.farm = 0; renderMenu(); break;
     case 'hkind': { hostKind = b.dataset.k; $$('#sheet-card [data-action=hkind]').forEach(x => { x.classList.toggle('on', x.dataset.k === hostKind); x.setAttribute('aria-pressed', String(x.dataset.k === hostKind)); }); break; }

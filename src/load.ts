@@ -8,7 +8,7 @@ export type Work = { k: number; b: number };
 export type LoadItem = { cat: string; prep: number; qty: number; pack: boolean };
 
 /** Drinks and bakes go to the bar/counter line, everything else to the kitchen. Kaadu used bev and dessert; TOCB adds its own drink and bakery categories. */
-export const BAR_CATS = new Set(['bev', 'dessert', 'hot', 'coffee', 'juice', 'bake']);
+export const BAR_CATS = new Set(['bev', 'dessert', 'hot', 'coffee', 'juice', 'bake', 'shop']);
 export const lineOf = (cat: string): Line => (BAR_CATS.has(cat) ? 'b' : 'k');
 
 export function workOf(items: LoadItem[], batch: boolean): Work {

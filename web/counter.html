@@ -267,6 +267,9 @@ dialog::backdrop { background: rgba(17,26,20,.6); }
 .issue-box .fixes { display: flex; flex-wrap: wrap; gap: 6px; }
 .alert.issue { display: block; }
 .away-note { font-size: 13px; font-weight: 600; color: #F6D27A; }
+.side form.card .fld { display: grid; gap: 4px; margin-bottom: 10px; }
+.side form.card .fld input, .side form.card .fld select { width: 100%; box-sizing: border-box; min-height: 40px; padding: 6px 10px; border: 1.5px solid #D6DFCB; border-radius: 10px; font: inherit; background: #fff; }
+.po-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; max-width: 360px; }
 .farm-card.dimmed { opacity: .6; }
 .farm-card .links { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .farm-card .x { border: 0; background: none; font-size: 16px; cursor: pointer; padding: 0 2px; color: inherit; }
@@ -281,7 +284,7 @@ dialog::backdrop { background: rgba(17,26,20,.6); }
 <a class="toplink" href="kitchen.html">Kitchen display</a><a class="toplink" href="index.html">All screens</a></div></header>
 <div class="net-down" id="net-down" role="status" hidden>The café network is down. Orders are being kept on this device and will sync when it is back.</div>
 <main class="wrap"><div id="alerts" class="alerts" aria-live="polite"></div>
-<div class="tabs" role="tablist" aria-label="Counter sections"><button class="tab" role="tab" id="tab-floor" data-tab="floor" aria-selected="false" aria-controls="panel">Floor &amp; billing</button><button class="tab" role="tab" id="tab-sale" data-tab="sale" aria-selected="false" aria-controls="panel">New sale</button><button class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false" aria-controls="panel">Orders <span class=badge id=b-orders hidden></span></button><button class="tab" role="tab" id="tab-bills" data-tab="bills" aria-selected="false" aria-controls="panel">Bills</button><button class="tab" role="tab" id="tab-reports" data-tab="reports" aria-selected="false" aria-controls="panel">Reports</button><button class="tab" role="tab" id="tab-guests" data-tab="guests" aria-selected="false" aria-controls="panel">Guests &amp; rewards <span class=badge id=b-guests hidden></span></button><button class="tab" role="tab" id="tab-farms" data-tab="farms" aria-selected="false" aria-controls="panel">Farms</button><button class="tab" role="tab" id="tab-community" data-tab="community" aria-selected="false" aria-controls="panel">Community</button><button class="tab" role="tab" id="tab-rush" data-tab="rush" aria-selected="false" aria-controls="panel">Rush &amp; supply</button><button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-selected="false" aria-controls="panel">Settings</button></div>
+<div class="tabs" role="tablist" aria-label="Counter sections"><button class="tab" role="tab" id="tab-floor" data-tab="floor" aria-selected="false" aria-controls="panel">Floor &amp; billing</button><button class="tab" role="tab" id="tab-sale" data-tab="sale" aria-selected="false" aria-controls="panel">New sale</button><button class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false" aria-controls="panel">Orders <span class=badge id=b-orders hidden></span></button><button class="tab" role="tab" id="tab-bills" data-tab="bills" aria-selected="false" aria-controls="panel">Bills</button><button class="tab" role="tab" id="tab-reports" data-tab="reports" aria-selected="false" aria-controls="panel">Reports</button><button class="tab" role="tab" id="tab-guests" data-tab="guests" aria-selected="false" aria-controls="panel">Guests &amp; rewards <span class=badge id=b-guests hidden></span></button><button class="tab" role="tab" id="tab-pickups" data-tab="pickups" aria-selected="false" aria-controls="panel">Pickups</button><button class="tab" role="tab" id="tab-farms" data-tab="farms" aria-selected="false" aria-controls="panel">Farms</button><button class="tab" role="tab" id="tab-community" data-tab="community" aria-selected="false" aria-controls="panel">Community</button><button class="tab" role="tab" id="tab-rush" data-tab="rush" aria-selected="false" aria-controls="panel">Rush &amp; supply</button><button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-selected="false" aria-controls="panel">Settings</button></div>
 <div id="panel" role="tabpanel" tabindex="-1"></div>
 <div class="demo" id="demo-slot"></div></main>
 <div id="sr-live" class="sr-only" role="status" aria-live="polite"></div><div id="toast" role="status"></div>
@@ -680,9 +683,10 @@ function insightsHTML() {
 
 
 // ── frame ──
-const TABS = ['floor', 'sale', 'orders', 'bills', 'reports', 'guests', 'farms', 'community', 'rush', 'settings'];
+const TABS = ['floor', 'sale', 'orders', 'bills', 'reports', 'guests', 'pickups', 'farms', 'community', 'rush', 'settings'];
 const SKEL = {
   community: '<div class="split"><div id="main"></div><div class="side" id="form"></div></div>',
+  pickups: '<div class="split"><div id="main"></div><div class="side" id="form"></div></div>',
   farms: '<div class="split"><div id="main"></div><div class="side" id="form"></div></div>',
   floor: '<div class="split"><div id="f-map"></div><div class="side"><div id="f-rush"></div><div class="side-in" id="f-side"></div></div></div>',
   sale: `<div class="pos"><div><label class="sr-only" for="sq">Search the menu</label><input id="sq" class="sq" type="search" placeholder="Search the menu" autocomplete="off"><div id="s-chips"></div><div id="s-menu"></div></div>
@@ -694,6 +698,40 @@ const SKEL = {
     <div id="s-total"></div><div class="msg" id="s-msg" role="alert"></div><button class="btn pri big" type="button" id="charge" data-act="charge" disabled>Charge</button></div></div></div>`,
 };
 const ONE = '<div id="main"></div>';
+// ── Pickups (TOCB take it home): "Leaving Mysore?" pre-orders to pack and bill, and shop products ──
+const PO = { list: [], at: 0, busy: false, err: '' };
+function poLoad(force) {
+  if (PO.busy || (!force && Date.now() - PO.at < 10000)) return;
+  PO.busy = true;
+  KC.preorders.load().then(l => { PO.list = l; PO.err = ''; }).catch(e => { PO.err = e.message || 'Could not load'; })
+    .finally(() => { PO.busy = false; PO.at = Date.now(); delete cache.main; render(); });
+}
+const SLOTS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' };
+const poDay = s => { const d = new Date(s + 'T12:00:00'), off = Math.round((d - new Date(new Date().toDateString() + ' 12:00')) / 86400000); return off === 0 ? 'Today' : off === 1 ? 'Tomorrow' : off < 0 ? 'Overdue · ' + d.toLocaleDateString([], { day: 'numeric', month: 'short' }) : d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' }); };
+function pickupsHTML() {
+  const open = PO.list.filter(p => p.status === 'new' || p.status === 'ready'), done = PO.list.filter(p => p.status === 'collected');
+  const days = [...new Set(open.map(p => p.pickupOn))];
+  const card = p => `<div class="ord po"><span><b>#${p.id} ${esc(p.name)}</b> · ${SLOTS[p.slot]} · <span class="pill">${p.status === 'ready' ? 'packed' : 'to pack'}</span>
+      <br>${p.lines.map(l => `${l.qty}× ${esc(l.name)}`).join(', ')}<br><span class="dim">${esc(p.contact)} · asked at ${esc(p.place)} · about ${inr(p.totalPaise / 100)}${p.note ? ' · “' + esc(p.note) + '”' : ''}</span></span>
+      <span class="po-acts">${p.status === 'new' ? `<button class="btn" type="button" data-act="poready" data-id="${p.id}">Packed</button>` : `<button class="btn" type="button" data-act="ponew" data-id="${p.id}">Not packed</button>`}
+      <select class="btn" id="po-m${p.id}" aria-label="Paid by"><option value="upi">UPI</option><option value="cash">Cash</option><option value="card">Card</option></select>
+      <button class="btn pri" type="button" data-act="pocollect" data-id="${p.id}">Collected, bill it</button>
+      <button class="btn" type="button" data-act="pocancel" data-id="${p.id}">Cancel</button></span></div>`;
+  return `<div class="card"><h2 class="h2" style="margin-top:0">Leaving Mysore? pre-orders</h2><p class="sub">Guests ask from their table. Pack it for the day they chose; when they collect, bill it here (today's price, stock checked).</p>${PO.err ? `<p class="msg">${esc(PO.err)}</p>` : ''}${open.length ? '' : '<p class="sub">Nothing to pack.</p>'}</div>
+    ${days.map(d => `<div class="card"><h3 class="h2" style="margin-top:0">${poDay(d)}</h3>${open.filter(p => p.pickupOn === d).map(card).join('')}</div>`).join('')}
+    ${done.length ? `<div class="card"><h3 class="h2" style="margin-top:0">Collected today</h3>${done.map(p => `<div class="ord"><span>#${p.id} ${esc(p.name)} · ${p.lines.map(l => `${l.qty}× ${esc(l.name)}`).join(', ')}</span></div>`).join('')}</div>` : ''}`;
+}
+function shopForm() {
+  const shop = KC.MENU.filter(m => m.cat === 'shop');
+  const list = `<div class="card"><h2 class="h2" style="margin-top:0">In the shop</h2>${shop.length ? shop.map(m => `<div class="ord"><span>${esc(m.name)}</span><span class="num">${inr(m.price)} · ${(KC.db().supply[m.id] || { stock: 0 }).stock} left</span></div>`).join('') : '<p class="sub">No shop products yet.</p>'}<p class="sub">Add stock from Rush → Receive stock.</p></div>`;
+  if (!(KC.me && KC.me.role === 'owner')) return list;
+  return `<form class="card" data-act="shopadd"><h2 class="h2" style="margin-top:0">Add a shop product</h2>
+    <div class="fld"><label for="sh-n">Name</label><input id="sh-n" maxlength="80" required placeholder="A2 ghee, 250 ml"></div>
+    <div class="fld"><label for="sh-d">A line for guests</label><input id="sh-d" maxlength="200"></div>
+    <div class="fld"><label for="sh-p">Price ₹</label><input id="sh-p" type="number" min="1" max="100000" required inputmode="numeric"></div>
+    <div class="fld"><label for="sh-s">In stock now</label><input id="sh-s" type="number" min="0" max="10000" value="0" inputmode="numeric"></div>
+    <div class="msg" id="sh-msg" role="alert"></div><button class="btn pri" type="submit">Add to the menu</button></form>${list}`;
+}
 // ── Farms (TOCB farm to fork): who the café buys from, and which dishes say so on the guest menu ──
 const FARM = { list: [], at: 0, busy: false, err: '' };
 function farmLoad(force) {
@@ -775,6 +813,7 @@ function render() {
   else if (tab === 'reports') put('main', reportsHTML());
   else if (tab === 'guests') put('main', guestsHTML());
   else if (tab === 'rush') { put('main', insightsHTML() + ''); put('form', restockForm()); }
+  else if (tab === 'pickups') { poLoad(); put('main', pickupsHTML()); put('form', shopForm()); }
   else if (tab === 'farms') { farmLoad(); put('main', farmsHTML()); put('form', farmForm()); }
   else if (tab === 'community') { commLoad(); put('main', communityHTML()); put('form', commForm()); }   // the form has its own box, so live updates never wipe what the owner is typing
   else if (tab === 'settings') put('main', settingsHTML());
@@ -810,6 +849,8 @@ document.addEventListener('click', async e => {
     case 'back': KC.back(id); break;
     case 'call': KC.answerCall(p, b.dataset.ck); break;
     case 'resolve': KC.answerCall(p, 'issue', b.dataset.r); break;
+    case 'poready': case 'ponew': case 'pocancel': KC.preorders.status(+b.dataset.id, a === 'poready' ? 'ready' : a === 'ponew' ? 'new' : 'cancelled').then(r => { if (!r.ok) toast(r.error); poLoad(true); }); break;
+    case 'pocollect': { const id = +b.dataset.id; b.disabled = true; KC.preorders.collect(id, $('#po-m' + id).value).then(r => { b.disabled = false; if (r.ok) toast('Billed ' + r.bill.no); else toast(r.error || 'Could not bill'); poLoad(true); }); break; }
     case 'farmshow': KC.farms.show(+b.dataset.id, b.dataset.on === 'true').then(() => farmLoad(true)); break;
     case 'farmunlink': { const id = +b.dataset.id; KC.farms.setItems(id, farmItems(id).filter(x => x.id !== b.dataset.item)).then(() => farmLoad(true)); break; }
     case 'evcancel': KC.community.cancel(+b.dataset.id).then(() => commLoad(true)); break;
@@ -859,6 +900,12 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('submit', async e => {
   const f = e.target;
+  if (f.dataset.act === 'shopadd') {
+    e.preventDefault();
+    const r = await KC.preorders.addShop({ name: $('#sh-n').value.trim(), desc: $('#sh-d').value.trim(), priceRupees: parseInt($('#sh-p').value, 10), stock: parseInt($('#sh-s').value || '0', 10) });
+    if (r.ok) { f.reset(); toast('Added. Guests see it under Take it home.'); } else $('#sh-msg').textContent = r.error;
+    return;
+  }
   if (f.dataset.act === 'farmadd') {
     e.preventDefault();
     const r = await KC.farms.add({ name: $('#fa-n').value.trim(), place: $('#fa-p').value.trim(), grows: $('#fa-g').value.trim(), note: $('#fa-o').value.trim() });
