@@ -23,6 +23,7 @@ export type Harness = {
 };
 
 export async function start(opts: { seed?: boolean; menu?: URL } = {}): Promise<Harness> {
+  if (process.env.TEST_PGLITE === '1') return startPGlite(opts);
   const dir = path.join(os.tmpdir(), 'kaadu-pg-' + Math.random().toString(36).slice(2));   // not pre-created: initdb makes it, which also works when the tests run as root
   const port = await freePort();
   const pg = new EmbeddedPostgres({ databaseDir: dir, user: 'kaadu', password: 'kaadu', port, persistent: false, onLog: () => {}, onError: () => {} });
@@ -44,4 +45,28 @@ export async function start(opts: { seed?: boolean; menu?: URL } = {}): Promise<
     return r.cookie.split(';')[0]!;
   };
   return { app, db, req, login, stop: async () => { await app.close(); await db.end(); await pg.stop(); fs.rmSync(dir, { recursive: true, force: true }); } };
+}
+
+/** The same harness on PGlite (Postgres in WebAssembly), the database the browser version runs on. TEST_PGLITE=1 npm test. */
+async function startPGlite(opts: { seed?: boolean; menu?: URL }): Promise<Harness> {
+  const { PGlite } = await import('@electric-sql/pglite');
+  const shim = await import('../browser/pg.ts');
+  const lite = new PGlite(); shim.usePGlite(lite);
+  const cfg = { ...loadConfig({ NODE_ENV: 'test' }) };
+  const db = new shim.Pool() as unknown as Db;
+  await migrate(db);
+  if (opts.seed !== false) { await seedMenu(db, opts.menu ?? KAADU_FIXTURE); await ensureOwner(db, 'owner', 'Dhanya', '482916'); }
+  const app = await buildApp(db, cfg);
+  const req: Harness['req'] = async (method, url, o = {}) => {
+    const r = await app.inject({ method: method as 'GET', url, payload: o.body as object | undefined, headers: { ...(o.cookie ? { cookie: o.cookie } : {}), ...(o.headers ?? {}) } });
+    const set = r.headers['set-cookie']; const sc = Array.isArray(set) ? set[0] : set;
+    let body: unknown = null; try { body = r.json(); } catch { /* not json */ }
+    return { status: r.statusCode, body, cookie: sc ? String(sc) : null, raw: r.body };
+  };
+  const login = async (handle: string, pin: string) => {
+    const r = await req('POST', '/api/auth/login', { body: { handle, pin } });
+    if (r.status !== 200 || !r.cookie) throw new Error('login failed in test: ' + r.raw);
+    return r.cookie.split(';')[0]!;
+  };
+  return { app, db, req, login, stop: async () => { await app.close(); await lite.close(); } };
 }

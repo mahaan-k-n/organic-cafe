@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOCB café system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the café's own system, switched on: calm, practical, ready to use.
+   IDEA: the café counter seen from above: a guest's phone on the left, the counter screen and the kitchen screens on the right.
+   PICTURE: the live screens themselves, in a phone and a monitor, running the real system.
+   COLOUR and TYPE: TOCB deep green #234B3F frame, mustard #D4B04E accent, cream #FBF6E9; Fraunces for the name, DM Sans for the rest.
+   LAYOUT: a slim top bar with the views; below, phone and monitor side by side; one at a time on narrow screens. */
+:root{color-scheme:light dark;--bg:light-dark(#EFE8D4,#10170F);--bar:#183A30;--ink:light-dark(#1F2A22,#ECE6D6);--mute:light-dark(#566457,#A9B3A6);--card:light-dark(#FBF6E9,#1A231C);--line:light-dark(#DCD3BB,#2B382D);--mustard:#D4B04E;--sun:#F6D27A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'DM Sans',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--bar);color:#FBF6E9;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px}
+.brand{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:650;white-space:nowrap;margin-right:6px}
+.brand small{display:block;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:#BFD0BA}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1 1 auto}
+nav button,.tool{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:#E6EDE2;font:inherit;font-weight:700;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--sun);color:#1F2A22}
+nav button:focus-visible,.tool:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools label{font-size:13px;color:#BFD0BA}
+select{min-height:40px;border-radius:10px;border:1px solid #3F6656;background:#22483B;color:#FBF6E9;font:inherit;padding:0 10px}
+.tool{border:1px solid #3F6656}
+main{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:14px;overflow:hidden}
+.pane{display:flex;flex-direction:column;gap:8px;min-height:0}
+.pane h2{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
+.phone{flex:1;display:flex;justify-content:center;align-items:flex-start;min-height:0}
+.phone .dev{height:100%;max-height:860px;aspect-ratio:390/844;border-radius:38px;padding:10px;background:#0E1A14;box-shadow:0 20px 40px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.1) inset;position:relative}
+.phone iframe{width:100%;height:100%;border:0;border-radius:29px;background:#fff;display:block}
+.mon{flex:1;display:flex;flex-direction:column;min-height:0}
+.mon .dev{flex:1;border-radius:14px;padding:8px;background:#0E1A14;box-shadow:0 20px 40px rgba(0,0,0,.22);position:relative;overflow:hidden;min-height:0}
+.mon .vp{position:absolute;inset:8px;overflow:hidden;border-radius:8px;background:#fff}
+.mon iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;display:none}
+.mon iframe.on{display:block}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#234B3F;border-color:#234B3F;color:#FBF6E9}
+.hint{font-size:13px;color:var(--mute)}
+body[data-view=phone] main{grid-template-columns:1fr}
+body[data-view=phone] .mon,body:not([data-view=phone]):not([data-view=all]) .phonepane{display:none}
+body:not([data-view=phone]):not([data-view=all]) main{grid-template-columns:1fr}
+body[data-view=all] .mon .tabs{display:flex}
+body:not([data-view=all]) .mon .tabs{display:none}
+#boot{position:fixed;inset:0;z-index:20;background:var(--bar);color:#FBF6E9;display:grid;place-items:center;padding:24px;text-align:center}
+#boot h1{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 10px}
+#boot p{color:#C9D6C4;max-width:52ch;margin:0 auto}
+.bar{width:min(420px,80vw);height:10px;border-radius:99px;background:#2C5547;margin:22px auto 10px;overflow:hidden}
+.bar i{display:block;height:100%;width:5%;background:var(--sun);border-radius:99px;transition:width .5s ease}
+#b-step{font-weight:700}
+#b-err{color:#FFC2B0;margin-top:12px}
+#boot button{margin-top:16px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--sun);color:#1F2A22;font:inherit;font-weight:700;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1F2A22;color:#FBF6E9;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:30}
+#toast.on{opacity:1}
+dialog{border:0;border-radius:16px;padding:22px;max-width:440px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,18,12,.6)}
+dialog h2{margin:0 0 8px;font-family:Fraunces,Georgia,serif}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+dialog button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+dialog button.go{background:#9A3B1E;border-color:#9A3B1E;color:#fff}
+@media(max-width:900px){main{grid-template-columns:1fr}body[data-view=all] .mon{display:none}.phone .dev{max-height:none}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body data-view="all">
+<div id="boot" role="status" aria-live="polite">
+  <div>
+    <h1>The Organic Café &amp; Bakehouse</h1>
+    <p>Starting the café system in this browser: the real ordering, kitchen and billing software, with its own database.</p>
+    <div class="bar" aria-hidden="true"><i id="b-bar"></i></div>
+    <div id="b-step">Loading</div>
+    <div id="b-err" hidden></div>
+    <button type="button" id="b-retry" hidden>Start again with a fresh café</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand">TOCB café system<small id="h-sub">Owner signed in · PIN 482916</small></div>
+  <nav aria-label="Screens">
+    <button type="button" data-v="all" aria-pressed="true">Café</button>
+    <button type="button" data-v="phone" aria-pressed="false">Guest phone</button>
+    <button type="button" data-v="counter" aria-pressed="false">Counter</button>
+    <button type="button" data-v="kitchen" aria-pressed="false">Kitchen</button>
+    <button type="button" data-v="kot" aria-pressed="false">Chit printer</button>
+  </nav>
+  <div class="tools">
+    <label for="t-place">Phone at</label><select id="t-place"></select>
+    <button type="button" class="tool" id="t-reset">Reset demo</button>
+  </div>
+</header>
+
+<main>
+  <section class="pane phonepane" aria-label="Guest phone">
+    <h2>Guest phone · <span id="p-label">scanned the table code</span></h2>
+    <div class="phone"><div class="dev"><iframe id="f-phone" title="Guest phone"></iframe></div></div>
+  </section>
+  <section class="pane mon" aria-label="Staff screens">
+    <div class="tabs" role="group" aria-label="Staff screen">
+      <button type="button" data-s="counter" aria-pressed="true">Counter</button>
+      <button type="button" data-s="kitchen" aria-pressed="false">Kitchen</button>
+      <button type="button" data-s="kot" aria-pressed="false">Chit printer</button>
+      <span class="hint" id="m-hint">Order on the phone: it appears here at once.</span>
+    </div>
+    <div class="dev"><div class="vp" id="vp">
+      <iframe id="f-counter" title="Counter screen" class="on"></iframe>
+      <iframe id="f-kitchen" title="Kitchen screen"></iframe>
+      <iframe id="f-kot" title="Kitchen chit printer"></iframe>
+    </div></div>
+  </section>
+</main>
+
+<dialog id="d-reset" aria-labelledby="d-h">
+  <h2 id="d-h">Reset the demo?</h2>
+  <p>Every order, bill, event and setting made in this browser is deleted, and the café starts again with the menu and sample data.</p>
+  <div class="row"><button type="button" id="d-no">Keep it</button><button type="button" class="go" id="d-yes">Reset</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { boot } from './server.js';
+const $ = (s) => document.querySelector(s);
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200); };
+const mem = { get(k, d) { try { return localStorage.getItem('tocb.launch.' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('tocb.launch.' + k, v); } catch { /* fine */ } } };
+const STAFF = { counter: 'app/counter.html', kitchen: 'app/kitchen.html', kot: 'app/kot.html' };
+let staff = mem.get('staff', 'counter'), view = 'all';
+
+function fit() {   // the staff screens are laid out for a 1280 px monitor: draw them at that size, scaled into the frame
+  const vp = $('#vp'), W = vp.clientWidth, H = vp.clientHeight, base = Math.max(1100, Math.min(1440, W)), s = W / base;
+  for (const id of ['f-counter', 'f-kitchen', 'f-kot']) { const f = $('#' + id); f.style.width = base + 'px'; f.style.height = (H / s) + 'px'; f.style.transform = `scale(${s})`; }
+}
+function showStaff(s) {
+  staff = s; mem.set('staff', s);
+  for (const k of Object.keys(STAFF)) $('#f-' + k).classList.toggle('on', k === s);
+  document.querySelectorAll('.tabs [data-s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
+}
+function show(v) {
+  view = v; document.body.dataset.view = v;
+  document.querySelectorAll('nav [data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  if (STAFF[v]) showStaff(v);
+  requestAnimationFrame(fit);
+}
+window.TOCBShow = show;
+let printedOnce = false;
+window.TOCBPrinted = () => !printedOnce && (printedOnce = true) && toast('A chit was sent to the printer. In the café it prints on the kitchen printer; here the preview shows it.');
+
+async function start(fresh) {
+  $('#b-err').hidden = true; $('#b-retry').hidden = true; $('#boot').style.display = '';
+  try {
+    const T = await boot({ wasmUrl: './pglite.wasm', dataUrl: new URL('./pglite-data.js', location.href).href, fresh, onStep: (m, p) => { $('#b-step').textContent = m; $('#b-bar').style.width = p + '%'; } });
+    window.TOCB = T;
+    T.placeList = await T.places();
+    if (!T.signedIn()) await T.request('POST', '/api/auth/login', { handle: 'owner', pin: '482916' });
+    const tables = T.placeList.filter((p) => p.kind === 'table');
+    const sel = $('#t-place'), want = mem.get('place', 'F03');
+    sel.innerHTML = tables.map((p) => `<option value="${p.id}">${p.label.replace(/[<&]/g, '')}</option>`).join('');
+    sel.value = tables.some((p) => p.id === want) ? want : tables[0].id;
+    loadPhone();
+    for (const k of Object.keys(STAFF)) $('#f-' + k).src = STAFF[k];
+    if (!T.persistent) $('#h-sub').textContent = 'Owner signed in · this visit only (browser storage is off)';
+    $('#boot').style.display = 'none';
+    showStaff(staff); show(view);
+  } catch (e) {
+    console.error(e);
+    $('#b-step').textContent = 'The café system could not start here.';
+    $('#b-err').hidden = false; $('#b-err').textContent = String(e && e.message || e);
+    $('#b-retry').hidden = false;
+  }
+}
+function loadPhone() {
+  const id = $('#t-place').value, p = window.TOCB.placeList.find((x) => x.id === id);
+  $('#p-label').textContent = 'scanned the code at ' + (p ? p.label : id);
+  $('#f-phone').src = 'app/customer.html?place=' + encodeURIComponent(id);
+  mem.set('place', id);
+}
+
+document.querySelector('nav').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) show(b.dataset.v); });
+document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) showStaff(b.dataset.s); });
+$('#t-place').addEventListener('change', loadPhone);
+$('#t-reset').addEventListener('click', () => { try { $('#d-reset').showModal(); } catch { $('#d-reset').setAttribute('open', ''); } });
+$('#d-no').addEventListener('click', () => $('#d-reset').close());
+$('#d-yes').addEventListener('click', async () => {
+  $('#d-reset').close();
+  for (const id of ['f-phone', 'f-counter', 'f-kitchen', 'f-kot']) $('#' + id).src = 'about:blank';
+  try { await window.TOCB.reset(); } catch { /* starting fresh anyway */ }
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('tocb.') || k.startsWith('kaadu.')) localStorage.removeItem(k); } catch { /* fine */ }
+  location.reload();
+});
+$('#b-retry').addEventListener('click', () => start(true));
+new ResizeObserver(fit).observe($('#vp'));
+start(false);
+</script>
+</body>
+</html>

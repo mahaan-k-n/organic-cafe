@@ -111,7 +111,8 @@ export async function takehomeRoutes(app: FastifyInstance & App) {
     if (typeof b.mode !== 'string' || !['cash', 'upi', 'card'].includes(b.mode)) throw bad('invalid', 'payment mode must be cash, upi or card');
     const p = (await load('id = $1', [id]))[0];
     if (!p) throw new HttpError(404, 'not_found', 'No such pre-order');
-    if (p.status !== 'new' && p.status !== 'ready') throw new HttpError(409, 'closed', 'This pre-order is already collected or cancelled');
+    // already collected: a repeat tap or a retry gets the same bill back (the sale below replays on its fixed key)
+    if (p.status === 'cancelled') throw new HttpError(409, 'closed', 'This pre-order was cancelled');
     // the idempotency key is fixed per pre-order, so a double tap or a retry bills it once
     const out = await counterSale(app.db, { idem: 'preorder-' + id, items: p.lines.map((l) => ({ id: l.item, qty: l.qty })), note: `Pre-order #${id} · ${p.name}`, phone: '',
       payments: { single: b.mode as 'cash' | 'upi' | 'card', ref: '' }, discount: null, reason: null, actor: req.user! });

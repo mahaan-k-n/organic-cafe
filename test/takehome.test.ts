@@ -65,6 +65,8 @@ test('the counter marks it ready, then collect bills it once as a counter sale a
   assert.equal(a.body.bill.no, b.body.bill.no);                                 // a double tap bills it once
   assert.match(a.body.bill.no, /^TOCB-/);
   assert.equal((await h.req('GET', '/api/menu')).body.items.find((i: any) => i.id === ghee).stock, stockBefore - 1);
+  const later = await h.req('POST', `/api/staff/preorders/${p.id}/collect`, { cookie: waiter, body: { mode: 'upi' } });
+  assert.equal(later.status, 200); assert.equal(later.body.bill.no, a.body.bill.no);   // a retry a moment later: same bill, nothing billed twice
   const after = (await h.req('GET', '/api/staff/preorders', { cookie: waiter })).body.preorders.find((x: any) => x.id === p.id);
   assert.equal(after.status, 'collected');
   assert.equal((await h.req('PATCH', `/api/staff/preorders/${p.id}`, { cookie: waiter, body: { status: 'cancelled' } })).status, 409);
