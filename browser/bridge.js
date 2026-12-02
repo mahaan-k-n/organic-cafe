@@ -15,6 +15,10 @@
   if (page === 'customer.html') {
     var place = q.get('place') || 'G01', p = (T.placeList || []).find(function (x) { return x.id === place; }) || { id: place, label: place, kind: 'table' };
     window.KC_REMOTE = { role: 'guest', place: p.id, placeLabel: p.label, placeKind: p.kind, token: T.token(p.id) };
+    // a real phone hides its scrollbars until you scroll; the desktop browser running the artifact draws them inside the phone frame
+    var hide = document.createElement('style');
+    hide.textContent = '*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}';
+    document.documentElement.appendChild(hide);
   } else window.KC_REMOTE = { role: 'staff' };
 
   var realFetch = window.fetch.bind(window);
